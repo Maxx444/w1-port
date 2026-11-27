@@ -74,7 +74,7 @@ Phase 0 asked: can we read Warcraft I's levels, and what can the Mod Loader carr
      `x86\Maps\0 Warcraft I port\W1 human04.pud` (in a folder of its own, since a file directly in `Maps` was offered as a stock map and did not start; and named to sort first, since the Mod Loader lists only the first 4000 maps it finds, in alphabetical folder order).
 
    - **First test in the game, 2026-11-24: the dungeon loads and shows in HD.** Battle.net was
-     pointed at the test copy (`toolsattlenet-switch.ps1`, then "Locate the game"), since a copy
+     pointed at the test copy (`tools\battlenet-switch.ps1`, then "Locate the game"), since a copy
      started by hand stops at the Battle.net login. Maxx444 started `W1 human04` in a custom game:
      Warcraft I's cave, floor and lit entrance are drawn, the 13 units stand at the entrance, the
      minimap shows the explored part. So the game accepts the tile grouping, the HD sheet, the

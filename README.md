@@ -38,6 +38,7 @@ from Blizzard's art and are ignored by git.
 | `docs/formats.md` | each file format and the evidence for it |
 | `docs/phase0-findings.md` | what is possible through the Mod Loader, and what is not |
 | `docs/resource-ids.tsv` | the game's resource number -> file table |
+| `TRACKER.md` | the build tracker: a checklist of what is done, what was seen working, and what is next |
 | `docs/plan/warcraft-1-port-plan.md` | the overall plan, what is decided and what is still open |
 | `docs/references/` | notes on other people's Warcraft I and II modding work that was read for this project, with licences |
 
