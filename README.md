@@ -1,0 +1,48 @@
+# w1-port
+
+Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader.
+Development build, private, by Maxx444. Work in progress: today it only *reads* Warcraft I.
+
+It converts from **your own installed games**. No Blizzard art, sound or maps are in this repository,
+and nothing it produces may be committed or hosted (see `.gitignore`).
+
+## What works
+
+```
+cargo run -p w1port -- check                       # read every level, list what each uses
+cargo run -p w1port -- info human01                # resources, units, roads, objective
+cargo run -p w1port -- render human01              # out\human01.png: the map as a picture
+cargo run -p w1port -- render one_f01 --variant 3  # custom maps have several possible starts
+cargo run -p w1port -- units                       # every unit type, its hit points, size, where it is used
+cargo run -p w1port -- tileset forest              # a tileset as Warcraft II files (classic, tables, HD, minimap), in out\
+cargo run -p w1port -- pud human01                 # a level as a Warcraft II map with Warcraft I's unit numbers, in out\maps
+cargo run -p w1port -- save <file.SAV>             # say what a saved game of the 1994 game (a fan level) holds
+cargo run -p w1port -- pud <file.SAV>              # a fan level as a Warcraft II map, in out\fan-maps
+cargo run -p w1port -- install --copy <test copy> forest dungeon   # copy built tilesets and maps into a TEST COPY of Warcraft II
+cargo run -p w1port -- frames <sheet.json> --list  # look inside a picture sheet of either game; name frames to cut them out
+```
+
+`seam` and `fit` are measuring tools for HD tile sheets (see `docs/formats.md`).
+
+`out\` holds what the tools write and `share\` pictures kept to show other modders. Both are made
+from Blizzard's art and are ignored by git.
+
+`--game <folder>` points at Warcraft I Remastered (default `C:\Program Files (x86)\Warcraft I Remastered`).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `crates/w1-formats` | readers: tileset, terrain, level, tile tables, resource numbers, picture; writers: Warcraft II tileset and map |
+| `crates/w1port` | the command-line tool |
+| `docs/formats.md` | each file format and the evidence for it |
+| `docs/phase0-findings.md` | what is possible through the Mod Loader, and what is not |
+| `docs/resource-ids.tsv` | the game's resource number -> file table |
+| `docs/plan/warcraft-1-port-plan.md` | the overall plan, what is decided and what is still open |
+| `docs/references/` | notes on other people's Warcraft I and II modding work that was read for this project, with licences |
+
+## References and licences
+
+- Our code is written fresh from the game files. Format knowledge was also read from the Wargus project
+  (`war1gus`, GPL-2.0); no code is copied or translated from it.
+- Warcraft II side: PUDForge (MIT) and Beau's `w2r-sdk` (MIT) may be linked or ported, with credit.

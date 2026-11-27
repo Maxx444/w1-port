@@ -1,0 +1,13 @@
+[package]
+name = "w1port"
+description = "Converts Warcraft: Orcs & Humans levels for Warcraft II Remastered (work in progress)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+w1-formats = { path = "../w1-formats" }
+clap = { version = "4", features = ["derive"] }
+png = "0.18"
+serde_json = "1"

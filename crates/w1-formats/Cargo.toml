@@ -1,0 +1,9 @@
+[package]
+name = "w1-formats"
+description = "Readers for Warcraft: Orcs & Humans (Remastered layout) game files"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]

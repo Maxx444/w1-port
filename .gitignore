@@ -1,0 +1,11 @@
+# build output
+/target/
+# anything the tools write: pictures, converted maps, packages. These are made from Blizzard's
+# files in your own install and must never be committed.
+/out/
+*.pud
+*.w2rx
+*.w2dp
+*.w2cv
+# pictures cut from Blizzard art, kept for showing to other modders; never committed
+/share/
