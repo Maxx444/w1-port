@@ -874,7 +874,8 @@ copy's `Maps\0 Warcraft I fan levels`.
   the action value "land" (never "rock": see "Warcraft II's own tables").
 - A tile number the tileset does not have (one cell in one save) is drawn as the map's commonest
   open tile.
-- Units are placed at their own tiles, stacked ones too. The dead are left out (see "The dead"),
+- Units are placed at their own tiles; men who share a cell are spread out (see the checks of
+  2026-11-28 below). The dead are left out (see "The dead"),
   and so are a computer side's reminders of lost units (see "Reminders of the lost").
   Hit points below full are not carried: a Warcraft II map starts everything at full. Gold in a mine is rounded down to steps of 2,500.
 - Gold, lumber, sides and Warcraft I's unit numbers are written as for the campaign maps.
@@ -897,7 +898,51 @@ copy's `Maps\0 Warcraft I fan levels`.
 - **Stacked buildings stay stacked, and the game will probably leave all but one out.** 86
   buildings in 17 levels stand on exactly the same spot as another of the same kind (farms on
   farms, barracks on barracks; 171 pairs in "Cort's Moat!!" alone): the fan editor let a level's
-  maker pile them up for food and for faster training. Not seen in the game yet.
+  maker pile them up for food and for faster training. Seen in the game on 2026-11-28 (below):
+  **the game keeps one of each pile.**
+
+**Four checks played by Claude on 2026-11-28** (custom games in the test copy, classic graphics;
+pictures in `out\game-test\2026-11-28-*.jpg`). The food line at the top of the screen counts
+both sides of the question: men alive, and room made by the hall (1) and each farm (4).
+
+| Level | In the map file | The game showed | So |
+|---|---|---|---|
+| "Cort's Moat!!" | 54 men, one cell holding two of them; 20 farms, 19 of them on one spot | food 53 of 9 | one man of the two is gone; of the pile of 19 farms one is left (hall 1 + two farms 8) |
+| "Never Give Up" (dc06) | 90 men, three cells holding 9 of them; 8 farms: three on one spot, three on one spot **on water**, two alone | food 84 of 9 | 90 less the 6 extra men on those cells is 84, as predicted; the three farms on water are gone; one farm fewer than the remaining piles predict (13 expected), not looked into |
+| "Sir Lothar" | 27 men, 9 farms, nothing stacked; a Blacksmith at the map's edge whose stand-in is one cell too wide | food 27 of 37; the corner where the Blacksmith should stand is empty | with nothing stacked the counts are exact; a building that reaches off the map is left out |
+| Human mission 3 | the first swamp level built | HD: ground, roads and trees right. Classic: ground right, road tiles look like grey-green speckles | the swamp tileset works in both; the speckles are Warcraft I's own classic road art (see below) |
+
+What follows from it:
+
+- **One unit per cell, one building per spot.** Where the 1995 editor piled units up, Warcraft II
+  keeps one and silently drops the rest. A level that piled 19 farms for food starts 72 food
+  short; one that piled 39 Ogres on a cell would start with one Ogre (that level was not played).
+- **A building that does not fit is dropped**, whether it reaches off the map or stands on water.
+- In four games out of five the setup screen's "Race: Random" gave the player the Orc side, and
+  then every Human unit and building in the map came out as its Orc counterpart (Archers as
+  Axethrowers, farms as Pig Farms). The fifth game came up Human, as the map has it. The dropdown would not open under Claude's clicks, so no game was played
+  with the race set by hand.
+- **Stacked men are now spread out** (2026-11-28). The first man on a cell stays where he is.
+  Each further one goes to the nearest free cell he could walk to from there: the search goes
+  outwards cell by cell through open ground only, never through water, trees, walls or
+  buildings, so a pile stays inside the walls or on the island its maker put it on. If no such
+  cell exists he goes to the nearest free open cell as the crow flies. 552 men in 19 of the 45
+  levels move; no cell holds two men afterwards. Played again the same day: "Never Give Up"
+  shows food 90 of 9, all 90 men (84 before).
+- A big pile, looked at the same day: "Das Moat New" had 39 Ogres, 10 catapults and 5 Grunts of
+  the computer's on one cell in a corner of the map. In the game they stand as one solid block
+  in that corner (`out\game-test\2026-11-28-das-moat-big-pile-spread.jpg`).
+- **Stacked buildings are still written as piles**, so the game keeps one of each. Left for the
+  units and buildings port.
+- **The swamp's classic roads are not a fault.** In classic graphics they look like grey-green
+  speckles on mud, where the HD art shows large pale cobbles, and that was first written down as
+  wrong colours. The road megatiles in the built sheet use palette entries 53-58 (grey-greens,
+  116,132,116 down to 52,64,64) and 72-81 (browns); the tiles match Warcraft I's own pixel for
+  pixel and the colours are at most 8 of 255 from Warcraft I's palette. So this is what the 1994
+  swamp road looks like at twice its size. The forest's roads are the same pattern in grey on
+  red-brown (`out\game-test\2026-11-28-swamp-road-tiles-classic-enlarged.png`, and the forest
+  one beside it). The game's table of rotating palette runs was read again for the swamp: 38-47
+  and 88-95 inside the terrain's entries, as the converter assumes.
 
 All 45 saves convert. PUDForge draws "Lands End" as a real level: a Human town with its roads, an
 Orc base inside walls, seven gold mines, a bridge (`out\fan-lands-end.png`).
@@ -932,7 +977,7 @@ screenshot; pictures in `out\game-test\2026-11-27-lands-end-*.jpg`):
   player's whole starting force when it walked into their base, and used spells doing it. In the
   first 80 minutes it did not come to the player's town. Whether it builds or trains was not
   seen.
-- Not seen: stacked men at the start (this level has none), stacked buildings.
+- Stacked men and stacked buildings: not in this level; see the four checks of 2026-11-28 above.
 
 ### Where the fan levels came from: the Warcraft Saved Game Editor
 

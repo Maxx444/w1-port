@@ -800,7 +800,7 @@ fn source_from_save(path: &Path) -> Result<MapSource, Box<dyn std::error::Error>
     let mut notes = Vec::new();
     if save.stacked > 0 {
         notes.push(format!(
-            "{} units stand on a cell where the save's own map shows another unit (stacked with the editor, or inside a building): kept where they are",
+            "{} units stand on a cell where the save's own map shows another unit (stacked with the editor, or inside a building): see the piles and sizes lines for where they go",
             save.stacked
         ));
     }
@@ -1164,23 +1164,76 @@ fn make_pud(
         }
         where_now[n] = Some((px, py));
     }
+    // One man per cell. Seen in the game on 2026-11-28: where a map puts several men on one cell
+    // (the 1995 editor allowed it, and level makers piled up dozens), Warcraft II keeps one and
+    // drops the rest without a word. So the first man on a cell stays, and each further one goes
+    // to the nearest free cell he could walk to from there, which keeps a pile inside the walls
+    // or on the island its maker put it on.
     let mut men_on = vec![false; cells];
+    let open = |i: usize| sqm[i] & 0x00C0 == 0;
+    let mut waiting: Vec<(usize, usize, bool)> = Vec::new(); // (unit, cell, was inside a building)
     for (n, u) in placed.units.iter().enumerate().filter(|(_, u)| u.kind < 32) {
         if pud::stand_in(u.kind).is_none() {
             continue;
         }
-        let (x, y) = ((u.x / 2) as usize, (u.y / 2) as usize);
-        let mut at = y * MAP_SIZE + x;
-        if built_on[at] {
-            // nearest cell that is open ground, not built on and holds no other man
-            let free = (0..cells)
-                .filter(|i| !built_on[*i] && !men_on[*i] && sqm[*i] & 0x00C0 == 0)
-                .min_by_key(|i| ((i % MAP_SIZE) as i32 - x as i32).pow(2) + ((i / MAP_SIZE) as i32 - y as i32).pow(2));
-            if let Some(free) = free {
-                at = free;
-                moved_men += 1;
+        let at = (u.y / 2) as usize * MAP_SIZE + (u.x / 2) as usize;
+        if built_on[at] || men_on[at] {
+            waiting.push((n, at, built_on[at]));
+            continue;
+        }
+        men_on[at] = true;
+        taken[at] = true;
+        where_now[n] = Some((at % MAP_SIZE, at / MAP_SIZE));
+    }
+    let (mut spread, mut no_cell) = (0usize, 0usize);
+    for (n, from, inside) in waiting {
+        let (x, y) = ((from % MAP_SIZE) as i32, (from / MAP_SIZE) as i32);
+        // walk outwards from the pile, cell by cell, through open ground only
+        let mut found = None;
+        if !inside {
+            let mut seen = vec![false; cells];
+            let mut queue = std::collections::VecDeque::from([from]);
+            seen[from] = true;
+            while let Some(i) = queue.pop_front() {
+                if !men_on[i] && !built_on[i] && open(i) {
+                    found = Some(i);
+                    break;
+                }
+                let (cx, cy) = ((i % MAP_SIZE) as i32, (i / MAP_SIZE) as i32);
+                for (dx, dy) in [(0, -1), (-1, 0), (1, 0), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)] {
+                    let (nx, ny) = (cx + dx, cy + dy);
+                    if nx < 0 || ny < 0 || nx >= MAP_SIZE as i32 || ny >= MAP_SIZE as i32 {
+                        continue;
+                    }
+                    let j = ny as usize * MAP_SIZE + nx as usize;
+                    if !seen[j] && !built_on[j] && open(j) {
+                        seen[j] = true;
+                        queue.push_back(j);
+                    }
+                }
             }
         }
+        // a man inside a building, or a pile with no free ground it can reach: the nearest free
+        // open cell as the crow flies
+        let found = found.or_else(|| {
+            (0..cells)
+                .filter(|i| !built_on[*i] && !men_on[*i] && open(*i))
+                .min_by_key(|i| ((i % MAP_SIZE) as i32 - x).pow(2) + ((i / MAP_SIZE) as i32 - y).pow(2))
+        });
+        let at = match found {
+            Some(at) => {
+                if inside {
+                    moved_men += 1;
+                } else {
+                    spread += 1;
+                }
+                at
+            }
+            None => {
+                no_cell += 1;
+                from
+            }
+        };
         men_on[at] = true;
         taken[at] = true;
         where_now[n] = Some((at % MAP_SIZE, at / MAP_SIZE));
@@ -1340,6 +1393,12 @@ fn make_pud(
     if grown > 0 {
         println!(
             "  sizes      {grown} buildings have a stand-in of another size than Warcraft I's: {shifted} moved up or left to fit, {moved_men} men moved off a building's ground, {crowded} reach onto water, trees or a wall"
+        );
+    }
+    if spread + no_cell > 0 {
+        println!(
+            "  piles      {spread} men who shared a cell with another are moved to the nearest free cell they could walk to (the game keeps one unit per cell){}",
+            if no_cell > 0 { format!("; {no_cell} found no free cell and stay where they are") } else { String::new() }
         );
     }
     if on_roads > 0 {

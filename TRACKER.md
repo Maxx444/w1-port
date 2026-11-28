@@ -1,6 +1,6 @@
 # Build tracker
 
-Where the Warcraft I port stands, as a checklist. Last updated 2026-11-27.
+Where the Warcraft I port stands, as a checklist. Last updated 2026-11-28.
 
 A box is ticked only when the thing was **seen working**, and the line says how: "in the game"
 means played in Warcraft II Remastered, "by the tool" means checked by reading files back.
@@ -11,13 +11,13 @@ is in `docs/formats.md` and `docs/phase0-findings.md`.
 
 | | Total | Built as maps | Played in the game |
 |---|---|---|---|
-| Warcraft I's own levels | 71 | 2 | 2 |
-| Fan levels of 1995-96 | 45 | 45 | 1 |
+| Warcraft I's own levels | 71 | 3 | 3 |
+| Fan levels of 1995-96 | 45 | 45 | 5 |
 
 The 71 are 24 campaign missions, 42 custom maps, 4 demo levels and 1 test level.
 By tileset: 27 forest, 26 swamp, 18 dungeon. All 45 fan levels are forest.
 
-**Next up:** the short round of map checks (section 3), then converting all 71 levels (section 4).
+**Next up:** convert all 71 of Warcraft I's own levels (section 4).
 
 ## 1. Reading Warcraft I (done)
 
@@ -39,7 +39,11 @@ Terrain and tilesets:
 - [x] Forest in the game, classic graphics, with the water colours fixed (2026-11-25)
 - [x] Trees can be cut and leave stumps (in the game, 2026-11-25)
 - [x] Dungeon in the game, HD and classic graphics (2026-11-24, Human mission 4)
-- [ ] Swamp in the game: never looked at. 26 of the 71 levels use it
+- [x] Swamp in the game, HD: ground, roads and trees right (2026-11-28, Human mission 3)
+- [x] Swamp in the game, classic graphics (2026-11-28). The road tiles look like grey-green
+      speckles on mud, which was first logged as a fault. It is not one: that is Warcraft I's own
+      1994 road art, copied pixel for pixel (checked against the tile data; colours at most 8 of
+      255 apart). 26 of the 71 levels use swamp
 - [ ] Rock table: a blast next to rock, in the game
 - [x] Roads drawn by Warcraft I's own piece rule (decoration: Warcraft II has no road rule)
 - [ ] Wall runs from level files, breakable walls, dungeon doors
@@ -52,7 +56,9 @@ Maps:
 - [x] Buildings placed by their stand-in's real size, men moved off a building's ground, ground
       under buildings made buildable (in the game, 2026-11-27: the Town Hall in "Lands End")
 - [x] `w1port install` copies tilesets and maps into a test copy, never the real install
-- [ ] The side the map gives you is kept when the setup screen says "Race: Random"
+- [ ] The side the map gives you is kept when the setup screen says "Race: Random". Seen
+      2026-11-28: it is not. Random made the player Orc in four games out of five, and then every
+      Human unit and building in the map came out as its Orc counterpart
 
 Unit numbers carried inside each map:
 
@@ -76,15 +82,27 @@ Done:
 - [x] The dead and the reminders are left out
 - [x] "Lands End" played, 2026-11-27: loads, plays, numbers right, Orc base as its maker drew it
 
-Open, one game each:
+Checked in the game on 2026-11-28 (Claude playing; details in `docs/formats.md`, "Four checks"):
 
-- [ ] **Stacked buildings.** 86 buildings in 17 levels stand on exactly the same spot as another
-      (farms on farms). What does the game keep? Level to try: "Cort's Moat!!"
-- [ ] **Stacked men.** About 600 men stand on a cell the save's own map gives to another unit.
-      Do they all appear?
-- [ ] **No room.** 4 levels where a bigger Warcraft II building overlaps a neighbour wherever it
-      is put (three Orc Town Halls, one Blacksmith)
-- [ ] 4 buildings in 3 levels that reach onto water, trees or a wall
+- [x] **Stacked buildings: the game keeps one of each pile.** "Cort's Moat!!" has 19 farms on one
+      spot; the food limit showed 9 (a hall and two farms)
+- [x] **Stacked men: the game keeps one per cell.** "Never Give Up" showed 84 men where the map
+      has 90 with 6 extra on shared cells; "Cort's Moat!!" 53 for 54
+- [x] **No room: the building is left out.** "Sir Lothar": the Blacksmith that reaches off the
+      map's edge is not there
+- [x] Buildings on water are left out ("Never Give Up": three farms piled on water)
+
+So what is still to do:
+
+- [x] **Stacked men are spread out** (decided by Maxx444, 2026-11-28). The first man on a cell
+      stays; each further one goes to the nearest free cell he could walk to from there. 552 men
+      in 19 levels. In the game the same day: "Never Give Up" starts with all 90 men (84 before)
+- [ ] **Stacked buildings are still written as piles**, so the game keeps one of each: a level
+      that piled 19 farms starts 72 food short. Left for the units and buildings port
+- [x] A big pile, in the game 2026-11-28: "Das Moat New" had 39 Ogres, 10 catapults and 5 Grunts
+      of the computer's on one cell. They now stand as one solid block in that corner of the map
+- [ ] The three Orc Town Halls with no room (not looked at: they are the computer's, out of sight)
+- [ ] One farm in "Never Give Up" unaccounted for (13 food expected, 9 shown)
 - [ ] "Louis' Revenge": drawn almost wholly with tiles the game's own maps never use
 
 Not known and not blocking:
@@ -96,9 +114,10 @@ Not known and not blocking:
 ## 4. All of Warcraft I's own levels as maps
 
 - [x] Human mission 1
+- [x] Human mission 3 (swamp; started in the game 2026-11-28, not played through)
 - [x] Human mission 4 (dungeon; in the game 2026-11-24: Ogres fight, walls hold, the Lothar
       rescue works)
-- [ ] The other 10 Human missions
+- [ ] The other 9 Human missions
 - [ ] The 12 Orc missions
 - [ ] The 42 custom maps (each has several possible starts)
 - [ ] Decide what to do with the 4 demo levels and the test level
@@ -134,6 +153,9 @@ Through the Mod Loader's extension format. This is where the stand-ins are repla
 
 - [x] Private repository on GitHub
 - [x] No Blizzard art, sound or maps in the repository; everything the tools write is ignored
+- [x] Claude can drive the game itself for tests (2026-11-28). It needed the "run as
+      administrator" compatibility setting taken off Battle.net, and clicks sent as press, short
+      wait, release
 - [ ] Automated tests: there are none yet
 - [ ] Clear the style warnings from the lint
 - [ ] Confirm the unit-data layout against a published PUD format description
