@@ -58,6 +58,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 - Encode mission goals, victory conditions, and **campaign briefings / cinematics**.
 - Briefings and cinematics are content that sit on top of the converted maps; they can be authored once the maps load cleanly and do not block unit or AI work.
 - Package as a Mod Loader total conversion (or campaign data pack once terrain/art path is settled with the loader maintainer).
+- Fog of war (campaign): optional one-time prompt at total-conversion install (“keep current W2R fog” vs “prefer w1r-style while conversion is active”). If the prompt is not built or fails, fall back to the player’s current W2R setting. Detailed w1r-style fog parity deferred. Multiplayer does not override the host’s options.
 
 ### 5. Cross-project reference process
 - Maintain a living “What we take from OdinWar1” section (or companion doc) so later subplans stay aligned.
@@ -71,7 +72,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 4. **Attack routes consumption** (draft exists) — second runtime AI piece.
 5. **Campaign briefings & cinematics** — mission presentation layer (goals, briefings, cutscenes). Can start once maps are playable; does not block units or AI.
 6. **Tileset edge-case checklist** & **Full 71-level conversion status tracker** — supporting / parallel work.
-7. **Multiplayer** — preserve every existing w1r multiplayer function and only add to or enhance it, using the W2R multiplayer system. Comes after single-player content (units, AI, missions) is solid so nothing is lost.
+7. **Multiplayer** — preserve every existing w1r multiplayer function and only add to or enhance it, using the W2R multiplayer system. Comes after single-player content (units, AI, missions) is solid so nothing is lost. Multiplayer defaults to the match host’s options without interference from the conversion.
 
 ## Notes
 - This is a planning document only. No code or repo changes are implied until explicitly requested.
