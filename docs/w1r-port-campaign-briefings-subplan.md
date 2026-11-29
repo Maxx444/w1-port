@@ -23,6 +23,22 @@ Briefings and cinematics sit on top of converted maps. They do not block unit or
 
 Out of scope for the first pass: full voice-over recreation, multiplayer lobby changes, or custom map briefings.
 
+## Review, 2026-11-29
+
+*Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
+
+- **The inventory can be a command.** Every level file holds its objective text (its offset is
+  at 0x94) and its goal flags (0x8E: 01 tutorial, 02 destroy, 04 rescue, 80 reach the exit)
+  with a rescue count (0x92). The flags fit ten levels checked so far; the behaviour behind
+  each flag is War1Edit's description and still has to be read in the program. `w1r-port` can
+  print all 24 missions' text and goal kind in one run.
+- **Name the blocker.** Triggers run only in Arcade games; a plain single-player game ignores
+  them. So goals in a single-player campaign need either a change by Beau or our own plugin
+  (the loader knows `MissionWon` and `MissionLost` by name).
+- **Exits and doors** are terrain markers in the level's terrain file (32 and 12). The rescue
+  and exit goals need them written into the map.
+- Later, as Maxx444 has said: upscaled cutscene videos, once a complete port exists.
+
 ## Goal
 
 A player can start the Human or Orc campaign in W2R, see the correct briefing, play the converted map, and advance to the next mission when the goal is met.

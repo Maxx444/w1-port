@@ -16,10 +16,23 @@ OdinWar1 supplies reverse-engineered native tables as a design reference only.
 
 ## Scope
 
-- Unit stats already partially extracted (types 0–51: HP, armor, damage, range, cost, build time).
-- Remaining gaps: sight, speed, full cost/build-time verification, upgrades, spells, damage luck rule, Keep/Castle upgrade path.
+- **Done:** hit points, armor, both damage parts, range, gold, lumber and time for all 52 types, read from the program's tables; and the hit rule (routine `004DA8FA`: one blow in five misses).
+- **Real gaps:** sight (not a number per unit: a routine per sight width, table at `0x7082C0`), speed (in the unit scripts), the ten research kinds' prices and times, spell costs, the Keep/Castle upgrade path, and the computer's production weights (`004DC560`) and timers (level header, 0x3A).
 - Production priorities and weights (which units the computer prefers to build, and in what order).
 - Alignment with the unit type IDs and footprint sizes established by the units & buildings port.
+
+## Review, 2026-11-29
+
+*Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
+
+- **"Single source" should mean the player's own program.** Today the numbers are typed into
+  `crates/w1-formats/src/level.rs`. The cleaner form for a public repository is to read the
+  tables from the installed `Warcraft.exe` by address when the tool runs (it needs the install
+  anyway), after checking it is the build we know. That also settles "which value when classic
+  and w1r differ": the installed game's.
+- OdinWar1's tables are an index to the addresses, not a source of numbers (broader plan,
+  reuse rule).
+- The luck rule cannot live in a map; it belongs to the plugin, as the plan already says.
 
 ## Goal
 

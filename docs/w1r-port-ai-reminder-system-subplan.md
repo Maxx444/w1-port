@@ -25,6 +25,28 @@ OdinWar1 supplies the reverse-engineered reminder/rebuild system as a design ref
 - Skip workers and the two castles.
 - Prefer buildings over units when choosing what to rebuild next.
 
+## Review, 2026-11-29
+
+*Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
+
+- **Order settled (Maxx444, 2026-11-29):** this is the third job, after the units port and the
+  unit numbers. It is no longer parked.
+- **The mechanism is already read from the program** (`docs/formats.md`, "Reminders of the
+  lost"), so this plan does not rest on OdinWar1 alone:
+  - every unit placed while a level is set up gets a "was there at the start" mark (`0x0400`);
+  - when such a unit of the computer dies, its record becomes a reminder (`0x0200`, routine
+    `00509B20`) that keeps what it was and where its post was;
+  - buildings are rebuilt from reminders (`005057B0`, `00506A5B`); a new unit takes a
+    reminder's post (`00506040`);
+  - workers and unit types 48 and 49 lose the mark, so they are never brought back.
+- **Let the converter write the starting list.** The plugin's safe calls hide what the fog
+  hides from the local player, so `game.read` alone cannot snapshot the computer's base. The
+  converter already knows every unit the computer starts with. It should write that list beside
+  each map, keyed by the map's hash (a map sent to other players may not carry unknown
+  sections). The plugin then needs only "did it die" and "build it again".
+- That changes milestone 1: a logging-only plugin that reads the converter's list and reports
+  which entries are gone, instead of one that snapshots the game.
+
 ## Goal
 
 A converted map played against the computer in W2R shows the computer restoring its starting base instead of permanently losing buildings and fighters. Behavior matches w1r observation as closely as practical.

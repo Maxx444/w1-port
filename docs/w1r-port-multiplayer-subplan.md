@@ -21,6 +21,18 @@ w1r-port stays on the W2R path so w1r multiplayer behavior is retained and can b
 - Future enhancements (balance tweaks, extra options) only after parity is confirmed.
 - Explicitly out of scope: replacing W2R’s multiplayer stack with a custom service.
 
+## Review, 2026-11-29
+
+*Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
+
+- **List what Warcraft I Remastered offers first.** This plan promises to keep every existing
+  w1r multiplayer function without naming one. The game's files have `two_*` maps and a
+  two-player goal flag (0x20). Write down what exists before promising parity.
+- **Facts from the game.** With the port, multiplayer means Arcade games: every machine needs
+  the mod, and the lobby is listed to players with it. A map sent to other players may not
+  carry unknown sections, nor units numbered 34, 36, 37, 48 or 54.
+- On a two-player custom map today, the game gives player 2 to the computer.
+
 ## Goal
 
 A player can host or join a W2R multiplayer game using a converted w1r-port map and experience the same multiplayer functions that exist in w1r, with the option to add enhancements later.

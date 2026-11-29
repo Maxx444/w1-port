@@ -25,6 +25,24 @@ OdinWar1 supplies the reverse-engineered structure and weighting logic as a desi
 
 Related systems (focus/target selection, full production priorities) sit next to routes but are out of scope for the first pass.
 
+## Review, 2026-11-29
+
+*Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
+
+- **Phase 1's first step is done.** The layout is in `docs/formats.md` (checked on all 70
+  levels, 2026-11-24): a first list of `{chance, offset}` pairs, one per route, then each route
+  as points `{units, x, y}` in tiles. 20 levels have routes; the chances add up to exactly 100
+  in every one.
+- **The data model below needs three changes.** A route belongs to the map, not to a player.
+  Each **point** carries a unit count, so there is no `min_force` on the route. The size of an
+  attack group comes from the level header: first group at 0xA2, largest at 0xC0, growth every
+  so many cycles at 0xAC (War1Edit's names; ten levels fit).
+- **Write the route file from the converter now**, beside each map and keyed by its hash. It
+  costs little and gives the plugin real data from its first day.
+- The routines to read before writing the plugin's choice logic: `00505F00` (weighted choice),
+  `00505FC0` (next point), `00506760` (waiting at a point), from OdinWar1's
+  `native_ai_routes.odin`; not read by us yet.
+
 ## Goal
 
 On a converted map the computer periodically sends forces along the original routes toward the player, matching w1r observation as closely as practical.
@@ -53,11 +71,15 @@ Multiplayer sync of AI decisions is deferred; first target is single-player / co
 
 ```rust
 #[derive(Clone, Debug)]
-pub struct AttackRoute {
-    pub player: u8,
-    pub waypoints: Vec<(i16, i16)>, // tile coordinates
-    pub weight: u16,                // selection weight
-    pub min_force: u8,              // optional gate
+pub struct AttackRoute {            // one per route of the map, not per player
+    pub chance: u8,                 // percent; a level's chances add up to 100
+    pub points: Vec<RoutePoint>,
+}
+#[derive(Clone, Debug)]
+pub struct RoutePoint {
+    pub units: i16,                 // the point's unit count, as the level file has it
+    pub x: i16,                     // tile coordinates
+    pub y: i16,
 }
 
 #[derive(Clone, Debug)]
@@ -74,7 +96,7 @@ The converter already has (or can easily emit) the raw route tables. The plugin 
 ## Phased implementation
 
 1. **Data plumbing**
-   - Confirm the exact on-disk layout of routes in w1r level files.
+   - ~~Confirm the exact on-disk layout of routes in w1r level files.~~ Done (see the review above).
    - Make the converter write a simple sidecar (JSON or binary) the plugin can load.
    - Validate a few official levels against w1r observation (which routes the computer actually takes).
 

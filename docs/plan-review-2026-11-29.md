@@ -3,8 +3,14 @@
 Asked for by Maxx444. Read for this: the renamed repository's `main` (20 commits ahead of the
 working folder: the eight `docs/w1r-port-*.md` plans and the renamed crate), the working
 folder's uncommitted work, `guffzilla/war1` (OdinWar1), the Mod Loader limits note, and this
-session's game tests of 2026-11-28 and 29. **Nothing in the plans was changed.** Each item says
-which file it is for.
+session's game tests of 2026-11-28 and 29. Each item says which file it is for.
+
+**Applied on 2026-11-29**, on Maxx444's word, to the plan files named below, after reading his
+conversation with Guffzilla (the permission is recorded in
+`docs/references/odinwar1-reference-2026-11-29.md`). Three items are code work and were only
+written into the plans, not built: E16 (read the tables from the installed program), E19 and
+E22 (the converter writes the reminder list and the route file). The corrections to the loader
+limits note were made in the local copy, which is not in the repository.
 
 ## What the review found
 

@@ -1,7 +1,9 @@
 # w2rML-w1r-port
 
 Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader. MIT licensed.
-Development build by Maxx444. Work in progress: today it only *reads* Warcraft I.
+Development build by Maxx444. Work in progress: it builds every Warcraft I level and tileset as
+Warcraft II Remastered maps and tilesets, and one trial unit; missions, buildings and the computer's
+behaviour are not done. `TRACKER.md` says what has been seen working.
 
 It converts from **your own installed games**. No Blizzard art, sound or maps are in this repository,
 and nothing it produces may be committed or hosted (see `.gitignore`).

@@ -24,6 +24,33 @@ This is the largest remaining content gap. Correct building sizes also let the m
 - (Parked) Warcraft I balance switch
 - (Needs Beau) Terrain art delivered by the loader instead of disk swaps
 
+## Review, 2026-11-29: what is already known
+
+*Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
+
+- **Decided (Maxx444, 2026-11-28).** Units **replace** the stock Warcraft II ones (the loader
+  renames and redraws a stock unit): the maps, the computer's scripts and the buttons all name
+  stock units. Buildings get Warcraft I's size and the cells Warcraft I gives them. Both games'
+  units in one match is a separate project.
+- **The extension format is known and tried.** A unit entry has `slot`, `name`, `like`, `art`,
+  `art_eras`, `train`, `hotkey`; numbers go in `rules.units`; sounds are replaced by game path.
+  `w2r-loader extensions pack` builds the package and `check` reads it back.
+  `w1r-port unit footman` writes one; it was seen in an Arcade game on 2026-11-29.
+- **Limits met in the game.**
+  - No field changes a building's footprint. Until a hook or a loader field exists, the map
+    writer has to keep placing by the stand-in's size.
+  - No field sets a unit's portrait. A new unit in a free number keeps that number's hero
+    portrait and voice (number 20 is Alleria's). So free numbers are for creatures where that
+    is bearable; a portrait per unit is on the list for Beau.
+  - Rules apply only in Arcade games. A plain single-player game did not carry the extension.
+- **Sounds are simpler than they look.** Warcraft I has one voice per race (Human: five "what",
+  two "yes", three annoyed). Replacing Warcraft II's shared Human and Orc sets does every unit
+  at once. The loader accepts Warcraft I's 8-bit 11 kHz files.
+- **The frame order of the Footman was read by eye.** Before more units are converted it must
+  be read from the game's unit script (the script runner is at `004F3500`; OdinWar1's
+  `animation.odin` and War1Edit both point at it). Thirty units on a guessed order would all
+  need redoing.
+
 ## Goal
 
 A converted map loads in W2R and shows authentic W1 units and buildings:
@@ -51,12 +78,13 @@ Everything else (full AI, briefings, multiplayer) can follow once units are real
 
 2. **Sizes & placement**
    - Feed real building sizes back into the map writer.
-   - Stop the current “move men off building ground” workaround once sizes are authoritative.
+   - Keep the current "move men off building ground" workaround until a building's footprint can really be changed in the game (no extension field does it today). Remove it only then.
    - Validate on a few official maps (Human mission 1, Lands End, etc.).
 
-3. **Art pipeline (classic first, then HD)**
-   - Extract or recreate classic sprites/portraits.
-   - HD variants second.
+3. **Art pipeline (HD first; classic comes from it)**
+   - Read the frame order from the game's unit script first (see the review above).
+   - Build the HD sheet and its team-colour masks from Warcraft I Remastered's own HD art.
+   - Classic costs nothing extra: the loader's `pack` makes the classic sprite from the HD sheet.
    - Keep assets out of the repo; deliver via the extension or install step.
 
 4. **Names, tooltips, portraits**
@@ -86,7 +114,7 @@ Everything else (full AI, briefings, multiplayer) can follow once units are real
 
 ## Open questions
 
-- Exact Mod Loader extension format details for units/buildings (art slots, size fields, string overrides). Needs confirmation with the loader maintainer or existing examples.
+- ~~Exact Mod Loader extension format details.~~ Answered: see the review above. Still open: whether a redrawn building can change its size, and how a unit gets a portrait.
 - Source of art assets: extraction from w1r files vs. recreation. Must stay legal and out of the public repo.
 - How many spells/upgrades are required for a first playable pass vs. later completeness.
 - Whether classic and HD can share the same metadata and only swap art packs.

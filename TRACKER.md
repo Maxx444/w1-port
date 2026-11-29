@@ -219,7 +219,10 @@ After the trial:
 
 ## 8. Housekeeping
 
-- [x] Private repository on GitHub
+- [x] Repository on GitHub: `Maxx444/w2rML-w1r-port`, public since 2026-11-29, our code under
+      the MIT licence
+- [x] Plans reviewed and corrected, 2026-11-29 (`docs/plan-review-2026-11-29.md`; the sub-plans
+      are `docs/w1r-port-*.md`)
 - [x] No Blizzard art, sound or maps in the repository; everything the tools write is ignored
 - [x] Claude can drive the game itself for tests (2026-11-28). It needed the "run as
       administrator" compatibility setting taken off Battle.net, and clicks sent as press, short
@@ -232,7 +235,7 @@ After the trial:
 
 See "Open questions" in `docs/plan/warcraft-1-port-plan.md`.
 
-- How the computer should play (item 4)
+- ~~How the computer should play (item 4)~~ decided 2026-11-29: the third job
 - A Warcraft I balance switch (item 5)
 - When to talk to Beau about a total conversion entry (item 3)
 

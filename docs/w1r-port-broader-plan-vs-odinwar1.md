@@ -18,6 +18,83 @@ All behavior, stats, AI (reminders, rebuilds, routes, focus, production), unit r
 
 OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native logic and recovered tables from classic **war1**, but it is not the authority. Every concrete claim taken from it must be validated against w1r before it is treated as correct for w1r-port.
 
+## State on 2026-11-29
+
+*Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
+
+- **Maps:** all 71 of Warcraft I's own levels are built, 187 maps (one per possible start of a
+  custom map); 6 played. 45 fan levels built, 5 played. Roads, trees and wall runs are placed;
+  walls do not break yet. Men that the level stacks on one cell are spread out.
+- **Tilesets:** forest, swamp and dungeon, classic and HD, checked in the game.
+- **Units:** one trial unit, the Human Footman, built as a Mod Loader extension
+  (`w1r-port unit footman`) and seen in an Arcade game on 2026-11-29 beside Warcraft II's.
+- **Not started:** buildings, mission goals, the computer's behaviour, briefings, packaging.
+
+`TRACKER.md` is the checklist; this section only keeps the plans from quoting old counts.
+
+## Reuse rule
+
+- Code from a public source, or a source we have permission to use, may be used or ported:
+  under its licence where it has one, and where it has none with its author's recorded
+  permission.
+- **OdinWar1 has no licence file.** Guffzilla gave Maxx444 permission on 2026-11-28 to do
+  whatever he wants with it (recorded in `docs/references/odinwar1-reference-2026-11-29.md`).
+  His permission covers his own writing. It cannot cover what is Blizzard's in it (the tables
+  taken from the executable), and its own provenance note says so.
+- **Working rule: take the address from OdinWar1, read the behaviour and the numbers from the
+  program ourselves.** OdinWar1 is taken from the same `Warcraft.exe` the port reads and its
+  addresses match ours, so this costs minutes per routine. Its author says much of it is
+  untested; this is also how we find out which parts are right.
+- Tables of game values are read from the player's own install, not copied from anyone.
+- Our own code is under the MIT licence (`LICENSE`).
+
+### What we take from OdinWar1
+
+A claim without a date in the last column is a lead, not a fact.
+
+| OdinWar1 file | Address | What it says | Read by us |
+|---|---|---|---|
+| `rules.odin` | `0070842C`, `00708464` | gold and lumber tables, in tens | 2026-11 (`level.rs`) |
+| `rules.odin` | `00708288`, `005095A0` | summoned creature's lifetime; unit creation | 2026-11-26 (`docs/formats.md`, reminders) |
+| `rules.odin` | `004DA880`, `004DAB70` | the hit rule and its random draw | 2026-11 (`level.rs`, routine `004DA8FA`) |
+| `native_ai_routes.odin` | `004EB6B0`, `00505F00`, `00505FC0`, `00506760` | route table, weighted choice, next point, waiting at a point | layout only, 2026-11-24 (`docs/formats.md`) |
+| `native_ai_routes.odin` | `00506040` | the computer's new unit draws a route | 2026-11-26 (reminders) |
+| `native_ai_production.odin` | `004DB460`, `004DC560` | production timers from the level header; weights 4, 6, 2, 8 | not yet |
+| `native_vision_data.odin` | `0070A508` | fog tables | not yet |
+| `animation.odin` | `004F3500` | the unit script runner (frame order) | not yet |
+| `native_wall_attack.odin` | `004EDF70`, `004EE200` | attacking a wall | not yet |
+
+## Other references
+
+- **War1Edit** (a third-party map editor for Warcraft I Remastered; no licence seen, read not
+  run): names the level-header fields the port had not understood: mission flags, rescue count,
+  the computer's group sizes and building timings, the start camera, and the terrain markers
+  for doors and exits. Ten levels of the game's files fit its names. See
+  `docs/references/war1edit-war1load-reference-2026-11-29.md`. Hints only, checked on the
+  game's files before use.
+
+## How things are tested
+
+- An extension (`.w2rx`) runs only in an **Arcade game**: Multiplayer, Games tab, Host Arcade.
+  A plain lobby and a plain single-player game do not carry it.
+- An Arcade lobby is listed to players with the mod. Maxx444 hosts, or says to.
+- The game must be signed in to Battle.net's multiplayer, or Create does nothing.
+- On the test copy, whose tileset files are Warcraft I's, play `W1 ...` maps only: a stock
+  forest map crashes there when a tree is cut.
+- A tick in the tracker means "seen working", with the date.
+
+## Who is working on what (2026-11-29)
+
+- **Maxx444:** the units port (sub-plan 1) first.
+- **Guffzilla** has offered to work on the port from a fork, on whatever Maxx444 is not working
+  on, and to keep to Rust so the code matches Beau's. His work comes in as branches that
+  Maxx444 merges or declines.
+- For anyone contributing: no Blizzard art, sound, maps or tables in the repository; say where
+  ported code came from; check behaviour against Warcraft I Remastered; tick the tracker only
+  for what was seen working.
+- **Needs Beau:** terrain art through the loader, extensions in single-player, a portrait per
+  extension unit, a building's footprint. The list is in the loader limits note (kept locally).
+
 ## Comparison Table
 
 | Aspect | w1r-port (Maxx444/w2rML-w1r-port) | OdinWar1 (guffzilla/war1) | Reuse / Value for w1r-port | Adjustments / Notes | Use Cases |
@@ -31,18 +108,19 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 | **AI — routes / focus / production** | Routes present in level files; not yet consumed | Weighted attack routes, focus/target selection, worker allocation | Route data + priority logic | Routes may need triggers or plugin | Authentic computer attacks |
 | **Map editing** | Converter + PUDForge for validation | Integrated map editors | Placement rules, stacked unit handling | Spreading already done for units | Clean PUDs |
 | **Multiplayer** | Via W2R (stock + Mod Loader). Must preserve all existing **w1r** multiplayer functions; only add to or enhance them. Goal: keep using the W2R multiplayer system. | Custom authoritative services (Go) separate from the client; full multiplayer reimplementation for OdinWar1. | Less direct (different stack). w1r-port stays on the W2R path so **w1r** multiplayer behavior is retained and can be extended. | Single-player / computer AI first; multiplayer later via existing W2R systems. No loss of **w1r** multiplayer features. | Custom games and campaigns against computer or other players inside W2R, with full **w1r** multiplayer compatibility |
-| **Status / maturity** | Converter strong on terrain/maps; AI and full units pending | Advanced AI reverse-engineering; full engines WIP | Provenance-tracked native behavior | Cite source of borrowed ideas/code; port allowed under license | Evidence for design decisions |
+| **Status / maturity** | Converter strong on terrain/maps; AI and full units pending | Advanced AI reverse-engineering; full engines WIP | Provenance-tracked native behavior | Cite source of borrowed ideas/code; port allowed by the author's permission | Evidence for design decisions |
 
 ## Broader Plan
 
 ### 1. Foundation (current focus)
-- Finish converting all 71 official Warcraft I levels.
-- Resolve remaining terrain edge cases (rock table blasts, wall runs, dungeon doors).
+- ~~Finish converting all 71 official Warcraft I levels.~~ Done 2026-11-28 (187 maps). What is left is playing them: 6 of 71 played.
+- Resolve remaining terrain edge cases: a blast next to rock; walls that break (wall runs are placed already); dungeon doors and mission exits (terrain markers 12 and 32).
+- Cut a tree on a Warcraft I map (not tried yet).
 - Address stacked buildings (currently written as piles; game keeps only one).
 - Keep the existing unit-spreading logic for stacked men.
 
 ### 2. Units & content fidelity
-- Extract unit stats, priorities, costs, and production weights from OdinWar1 native tables.
+- Read unit stats, priorities, costs and production weights from the program, using OdinWar1's addresses as the index (see the reuse rule). Hit points, armor, damage, range, costs and time are done.
 - Align them with what w1r-port currently embeds in PUDs.
 - Prepare the data for the future .w2rx extension (art, sounds, names, spells) so numbers live in one place.
 
@@ -55,14 +133,15 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 - All runtime AI that cannot live in a PUD goes into a W2R Mod Loader plugin (`game.read` + likely `hooks.raw`, `affects_simulation: true`).
 
 ### 4. Missions & packaging
-- Encode mission goals, victory conditions, and **campaign briefings / cinematics**.
+- **Mission goals first.** Each level's header has a flags byte (0x8E) that says what kind of goal it has (tutorial, destroy, rescue, reach the exit) and a rescue count (0x92). Reading them for all 24 missions is a small converter job and unblocks the briefings sub-plan.
+- Encode victory conditions, and **campaign briefings / cinematics**.
 - Briefings and cinematics are content that sit on top of the converted maps; they can be authored once the maps load cleanly and do not block unit or AI work.
 - Package as a Mod Loader total conversion (or campaign data pack once terrain/art path is settled with the loader maintainer).
 - Fog of war (campaign): optional one-time prompt at total-conversion install (“keep current W2R fog” vs “prefer w1r-style while conversion is active”). If the prompt is not built or fails, fall back to the player’s current W2R setting. Detailed w1r-style fog parity deferred. Multiplayer does not override the host’s options.
 
 ### 5. Cross-project reference process
 - Maintain a living “What we take from OdinWar1” section (or companion doc) so later subplans stay aligned.
-- Note the source of any borrowed ideas or ported code so they can be checked against w1r. Code from any public source, or any source we have permission to use, may be used or ported under its license.
+- Note the source of any borrowed ideas or ported code so they can be checked against w1r. Code may be used or ported as the reuse rule above says.
 
 ## Suggested Subplans (ordered)
 
@@ -76,12 +155,12 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 
 ## Notes
 - This is a planning document only. No code or repo changes are implied until explicitly requested.
-- Code from any public source, or any source we have permission to use, may be used or ported where it fits w1r-port’s architecture and under its license. All behavior must still be validated against w1r.
+- Code may be used or ported where it fits w1r-port's architecture, as the reuse rule above says. All behavior must still be validated against w1r.
 
 ## Credits / Acknowledgments
 
 - **Warcraft I Remastered (w1r)** — functional baseline for all behavior, stats, AI, and conversion output.
-- **OdinWar1 (guffzilla/war1)** — reference for reverse-engineered native AI logic (AI Reminder System, attack routes, focus, production priorities) and recovered data tables from classic war1. Relevant logic and code may be ported where it fits w1r-port’s architecture and is validated against w1r. Guffzilla has given permission to use the source as we see fit under the license.
+- **OdinWar1 (guffzilla/war1)** — reference for reverse-engineered native AI logic (AI Reminder System, attack routes, focus, production priorities) and recovered data tables from classic war1. Relevant logic and code may be ported where it fits w1r-port’s architecture and is validated against w1r. Guffzilla gave Maxx444 permission on 2026-11-28 to use the source as we see fit; it has no licence file (see the reuse rule).
 - **W2R Mod Loader** — runtime platform for playing converted w1r-port content inside Warcraft II Remastered.
 
 ---

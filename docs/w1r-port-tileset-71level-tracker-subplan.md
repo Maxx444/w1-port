@@ -21,11 +21,24 @@ This work can proceed in parallel with unit ports, stats tables, and AI plugins.
 - Any remaining visual mismatches on forest, swamp, or dungeon after the current exports.
 
 **71-level conversion tracker (from TRACKER §4):**
-- Human missions (9 remaining after 1, 3, 4).
-- 12 Orc missions.
-- 42 custom maps (each with possible alternate starts).
+- **Built, 2026-11-28:** all 12 Human missions, all 12 Orc missions, the 4 demo levels, the test level and the 42 custom maps, with one map for each possible start: 187 maps, none failing. What remains is **playing** them: 6 of 71 played.
 - Decision on the 4 demo levels and the test level.
 - Stacked buildings still written as piles (game keeps only one); stacked men already spread.
+
+## Review, 2026-11-29
+
+*Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
+
+- **A shipping rule found by a crash.** With Warcraft I's forest files in place of Warcraft
+  II's, a **stock** forest map crashes when a tree is cut (twice on 2026-11-28; the routine at
+  `0x4EB464` swaps a tree's tile for its stump). So Warcraft I terrain must be switched in per
+  map, never left in place of a stock tileset. A plain file swap is for the test copy only.
+- **One more test:** cut a tree on a Warcraft I map.
+- **Closed:** alternate starts are separate maps (`<level> start <n>`).
+- **Doors and exits:** terrain markers 12 and 32 in the level's terrain file (War1Edit's
+  names; to be confirmed in the program). Wall runs are placed; walls do not break yet. How a
+  wall takes damage is described in `docs/references/war1edit-war1load-reference-2026-11-29.md`
+  and has to be read in the program before it is built.
 
 ## Goal
 
