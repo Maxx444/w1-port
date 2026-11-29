@@ -5,6 +5,12 @@
 **Status:** Draft for review  
 **Priority:** Fourth subplan (after units port, stats tables, and reminder/rebuild plugin)
 
+## Standing, 2026-11-29: waits for its turn (not ONHOLD)
+
+The fourth job, after the computer's rebuild behaviour. It does not wait for Beau's answer.
+One piece is converter work that needs nothing from the loader, the route file written beside
+each map. It can be brought forward on Maxx444's word (`TRACKER.md`, "Do it now").
+
 ## Purpose
 
 Warcraft I levels contain attack route data (waypoints / weighted routes the computer uses to send groups against the player).  

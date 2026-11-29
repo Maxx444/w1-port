@@ -98,8 +98,26 @@ A claim without a date in the last column is a lead, not a fact.
 - For anyone contributing: no Blizzard art, sound, maps or tables in the repository; say where
   ported code came from; check behaviour against Warcraft I Remastered; tick the tracker only
   for what was seen working.
-- **Needs Beau:** terrain art through the loader, extensions in single-player, a portrait per
-  extension unit, a building's footprint. The list is in the loader limits note (kept locally).
+- **Needs Beau (ONHOLD):** terrain art through the loader, extensions in single-player, a
+  portrait per extension unit, a building's footprint. The list is in the loader limits note
+  (kept locally). Notes and questions went to him on 2026-11-29, with four routes for single
+  player; his answer is awaited.
+
+## What goes on while the answer is awaited (2026-11-29)
+
+`TRACKER.md`, "Do it now", has the numbered list. By sub-plan:
+
+| Sub-plan | Standing |
+|---|---|
+| 1. Units & buildings port | **DO IT NOW** for art, frame rows, sounds, names. **ONHOLD** for the single-player route, a building's size in the game, portraits, spells and upgrades |
+| 2. Unit stats, priorities & production tables | **DO IT NOW**, all of it |
+| 3. AI Reminder System | waits for its turn; not on hold |
+| 4. Attack routes | waits for its turn; not on hold |
+| 5. Campaign briefings & cinematics | **ONHOLD**, except reading every mission's goal and the door and exit markers |
+| 6. Tileset edge cases & the 71 levels | **DO IT NOW** |
+| 7. Multiplayer | waits for its turn; not on hold |
+
+Packaging is **ONHOLD**. The balance switch stays parked.
 
 ## Comparison Table
 
@@ -121,7 +139,7 @@ A claim without a date in the last column is a lead, not a fact.
 ### 1. Foundation (current focus)
 - ~~Finish converting all 71 official Warcraft I levels.~~ Done 2026-11-28 (187 maps). What is left is playing them: 6 of 71 played.
 - Resolve remaining terrain edge cases: a blast next to rock; walls that break (wall runs are placed already); dungeon doors and mission exits (terrain markers 12 and 32).
-- Cut a tree on a Warcraft I map (not tried yet).
+- ~~Cut a tree on a Warcraft I map.~~ Seen on 2026-11-25: trees are cut and leave stumps.
 - Address stacked buildings (currently written as piles; game keeps only one).
 - Keep the existing unit-spreading logic for stacked men.
 

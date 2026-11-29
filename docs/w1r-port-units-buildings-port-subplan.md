@@ -5,6 +5,18 @@
 **Status:** Draft for review  
 **Priority:** First subplan (before stats tables, AI, or missions)
 
+## Standing, 2026-11-29: part DO IT NOW, part ONHOLD
+
+Notes and questions went to Beau on 2026-11-29; his answer decides the single-player route.
+The numbered list is in `TRACKER.md`, "Do it now".
+
+- **DO IT NOW:** everything that serves any route. Seeing the first eight units in a game, the
+  three left out (Ogre, Skeleton, Daemon), the units with only a stand-in, building art, the
+  pictures of a loaded worker, weapon and building sounds, names and tooltips (phases 1, 3, 4
+  without portraits, and 5).
+- **ONHOLD:** how any of it reaches a single-player game, a building's size in the game
+  (phase 2), portraits, spells and upgrades (phase 6), and the final check (phase 7).
+
 ## Purpose
 
 Replace the current Warcraft II stand-in units and buildings with real Warcraft I units and buildings inside Warcraft II Remastered, delivered through the W2R Mod Loader’s extension format (`.w2rx` or equivalent).

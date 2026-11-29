@@ -5,6 +5,14 @@
 **Status:** Draft for review  
 **Priority:** Fifth subplan (after units port, stats tables, reminder/rebuild, and attack routes)
 
+## Standing, 2026-11-29: ONHOLD, except the inventory
+
+- **DO IT NOW:** phase 1, the inventory. The goal kind, rescue count and objective text of all
+  24 missions by one command, and the door and exit markers confirmed in the program and
+  written into the maps (`TRACKER.md`, "Do it now", items 18 and 19).
+- **ONHOLD:** everything after it. A goal that ends a single-player mission, the briefing
+  screen and the campaign order all depend on Beau's answer to the notes of 2026-11-29.
+
 ## Purpose
 
 Encode Warcraft I campaign mission goals, briefings, and cinematics so a converted campaign can be played in order inside Warcraft II Remastered with the original presentation layer.

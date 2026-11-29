@@ -1,6 +1,6 @@
 # Build tracker
 
-Where the Warcraft I port stands, as a checklist. Last updated 2026-11-28.
+Where the Warcraft I port stands, as a checklist. Last updated 2026-11-29.
 
 A box is ticked only when the thing was **seen working**, and the line says how: "in the game"
 means played in Warcraft II Remastered, "by the tool" means checked by reading files back.
@@ -18,8 +18,92 @@ The 71 are 24 campaign missions, 42 custom maps, 4 demo levels and 1 test level.
 with several possible starts gives one map per start, which is how 71 levels make 187 maps.
 By tileset: 27 forest, 26 swamp, 18 dungeon. All 45 fan levels are forest.
 
-**Next up:** the units and buildings port (section 5). Before it, if wanted: start more of the
-187 maps in the game (section 4).
+**Next up:** the list under "Do it now" just below.
+
+## Do it now (set 2026-11-29)
+
+Notes and questions went to Beau, the Mod Loader's author, on 2026-11-29. His answer decides how
+Warcraft I's units, terrain and mission goals reach a **single-player** game. Two flags are used
+in this file from here on:
+
+- **DO IT NOW**: does not depend on that answer. The numbered list below, in the order proposed.
+- **ONHOLD**: waits for that answer. Not to be built until it comes.
+
+Nothing in the list chooses the single-player route.
+
+**A. Units: work that serves whatever route is chosen**
+
+1. See the first eight units in a game. Open today in an Arcade game with the two packages
+   (Maxx444 hosts), or by item 2.
+2. A trial of one unit, the Footman, as files on disk in the test copy: its picture sheet, old
+   sprite, voice and name. For testing only. It shows a Warcraft I unit in a plain Custom
+   Scenario and tells what files on disk can and cannot do, whatever the answer is.
+3. The three left out of the first batch: Skeleton (explain the size of its HD sheet), Daemon
+   (decode its walking script), Ogre (waits for the stand-in suggestion, item 23).
+4. The units that have only a stand-in: Raider, Spearman, Conjurer, Warlock, Cleric, Necrolyte,
+   Human Catapult, and the summoned Scorpion, Spider and Water Elemental. Frame rows from the
+   unit scripts, then the HD sheet and its masks.
+5. Building art: every Warcraft I building as an HD sheet with masks, at Warcraft I's size.
+6. The pictures of a worker carrying gold or lumber.
+7. Sounds still missing: weapons and buildings.
+8. Names and tooltips: Warcraft I's own text for every unit and building, read from the install.
+
+**B. Unit numbers (the second job; no part of it waits on Beau)**
+
+9. Read the number tables from the installed `Warcraft.exe` when the tool runs, in place of
+   the numbers typed into `level.rs`, after checking it is the build we know.
+10. The gaps: sight, speed, the ten research kinds' prices and times, spell costs, the Keep and
+    Castle step.
+11. Checks in the game still open: the Footman's damage line, costs and build times for the rest.
+
+**C. Maps and terrain (alongside)**
+
+12. Start more of the 187 maps in the game: 20 missions and 41 custom maps are not started.
+13. The rock table: a blast next to rock, in the game.
+14. Walls that can be knocked down, and dungeon doors. How a wall takes damage is read in the
+    program first.
+15. Stacked buildings: decide whether to spread them, drop the extras or leave them (**Maxx444
+    decides**), then build it.
+16. Leftovers: the three Orc Town Halls with no room, the farm not accounted for in "Never Give
+    Up", "Louis' Revenge", the four custom starts where a Blacksmith has no room, two-player
+    custom maps, and whether the demo and test levels are kept.
+17. "Race: Random" replaces the side the map gives: look for a way to hold the side from the map
+    itself.
+
+**D. Missions: reading only**
+
+18. The kind of goal and the rescue count of all 24 missions, read from the level header (0x8E,
+    0x92) and printed with the objective text by one command.
+19. Doors and exits (terrain markers 12 and 32): confirm them in the program, then write them
+    into the map.
+
+**E. Housekeeping**
+
+20. Automated tests for the readers and the map writer. There are none.
+21. Clear the style warnings from the lint.
+22. Confirm the unit-data layout against a published PUD format description.
+23. The stand-in suggestion (pull request 1) waits for Maxx444's review. It no longer merges
+    cleanly with `main` and needs a small merge by hand.
+
+**ONHOLD, waiting for Beau's answer**
+
+- The route by which units reach single player (section 5).
+- Terrain art through the loader instead of files swapped on disk (section 5).
+- A portrait per unit, where the carrying pictures go, and a building's size in the game
+  (section 5). The art itself is items 5 and 6.
+- Spells, summoned creatures' timed life and upgrades: where such rules live depends on the route.
+- A goal that ends a single-player mission, briefings, and the missions played in order
+  (section 6). Reading the goals is item 18.
+- Packaging (section 7).
+
+**Waiting, but not on Beau**
+
+- How the computer plays (keeps and rebuilds its starting force), and after it the Orc attack
+  routes: the third and fourth jobs, in their turn. Two pieces of them are converter work and
+  need nothing from the loader (the list of what the computer starts with, and the route file,
+  written beside each map); they can be brought forward on Maxx444's word.
+- The Warcraft I balance switch: **parked**.
+- Warcraft I and Warcraft II units in one match: a separate project.
 
 ## 1. Reading Warcraft I (done)
 
@@ -46,11 +130,11 @@ Terrain and tilesets:
       speckles on mud, which was first logged as a fault. It is not one: that is Warcraft I's own
       1994 road art, copied pixel for pixel (checked against the tile data; colours at most 8 of
       255 apart). 26 of the 71 levels use swamp
-- [ ] Rock table: a blast next to rock, in the game
+- [ ] **DO IT NOW (13)** Rock table: a blast next to rock, in the game
 - [x] Roads drawn by Warcraft I's own piece rule (decoration: Warcraft II has no road rule)
 - [x] Wall runs from level files: laid by Warcraft I's own piece rule, as terrain that blocks
       (in the game 2026-11-28, Human mission 9: the walls round the Orc base stand)
-- [ ] Walls that can be knocked down, dungeon doors
+- [ ] **DO IT NOW (14)** Walls that can be knocked down, dungeon doors
 
 Maps:
 
@@ -184,7 +268,7 @@ First trial, one unit (the Human Footman):
 - [x] The order of the frames now comes from the two games' unit scripts, not from the eye
       (2026-11-29). The by-eye order had two walking rows the wrong way round (9 and 11). The
       trial package in the loader's folder (0.3.0) still has the old order
-- [ ] **Portrait.** As a new unit in number 20 it wears Alleria's portrait: 20 is her number,
+- [ ] **ONHOLD** **Portrait.** As a new unit in number 20 it wears Alleria's portrait: 20 is her number,
       and the loader (tool 2.3.0) has no setting for a unit's portrait. As a replacement it will
       wear the Warcraft II Footman's. A Warcraft I portrait needs something from the loader.
       Maxx444 asked on 2026-11-29 to try Danath's number, 46, for a footman-like face:
@@ -201,44 +285,54 @@ After the trial:
       Peon, Catapult (`w1r-port unit orc`), each in place of its counterpart, with Warcraft I's
       voice and numbers. The tick is for building: the loader's tool packs both packages and
       reads them back, and nothing more is known
-- [ ] **Seen in a game:** none of the eight yet. As extensions they can only be seen in an Arcade
-      game (multiplayer) with both packages added
-- [ ] **A route for single player** for these units (see the decision of 2026-11-29 above): not
-      chosen, not started
-- [ ] Left out of the first batch: Ogre (it shares a stand-in with the Raider; a suggestion is
-      open), Skeleton (its HD sheet has a size the rule does not explain), Daemon (Warcraft II's
-      flies, and its walking script is not decoded)
-- [ ] A worker carrying gold or lumber: separate sprites, no place for them in a unit entry
-- [ ] The units with only a stand-in (Raider, Spearman, Conjurer, Warlock, Cleric, Necrolyte,
-      Human Catapult ...): their rows can be worked out the same way
-- [ ] Warcraft I's unit art, HD and classic, for all of them
+- [ ] **DO IT NOW (1, 2)** **Seen in a game:** none of the eight yet. As extensions they can only
+      be seen in an Arcade game (multiplayer) with both packages added
+- [ ] **ONHOLD** **A route for single player** for these units (see the decision of 2026-11-29
+      above): not chosen, not started. Four routes were put to Beau on 2026-11-29: files on disk
+      in a copy of the game, a Warcraft I conversion in the loader (preferred), a plugin of our
+      own, and extensions made to apply in single player
+- [ ] **DO IT NOW (3)** Left out of the first batch: Ogre (it shares a stand-in with the Raider;
+      a suggestion is open), Skeleton (its HD sheet has a size the rule does not explain), Daemon
+      (Warcraft II's flies, and its walking script is not decoded)
+- [ ] A worker carrying gold or lumber: separate sprites, no place for them in a unit entry.
+      **DO IT NOW (6)** for the pictures; **ONHOLD** for where they go
+- [ ] **DO IT NOW (4)** The units with only a stand-in (Raider, Spearman, Conjurer, Warlock,
+      Cleric, Necrolyte, Human Catapult ...): their rows can be worked out the same way
+- [ ] **DO IT NOW (4)** Warcraft I's unit art, HD and classic, for all of them
 - [ ] Warcraft I's building art at Warcraft I's sizes and cells (decided, see above); the map
-      writer then reads the port's sizes and stops moving things. Not checked: whether the loader
-      lets a redrawn building change its size
-- [ ] Names, tooltips, portraits
-- [ ] Sounds (the Human voice is done with the Footman trial; the Orc voice, weapons, buildings are not)
-- [ ] Spells, and summoned creatures with a timed life
-- [ ] Upgrades
+      writer then reads the port's sizes and stops moving things. **DO IT NOW (5)** for the art.
+      **ONHOLD** for the size in the game: an extension has no setting for it, and Beau was asked
+- [ ] Names, tooltips, portraits. **DO IT NOW (8)** for names and tooltips; **ONHOLD** for
+      portraits
+- [ ] Sounds. Built and not heard in a game: the Human and Orc voices, in the first batch's two
+      packages. **DO IT NOW (7)** for what is missing: weapons and buildings
+- [ ] **ONHOLD** Spells, and summoned creatures with a timed life
+- [ ] **ONHOLD** Upgrades
 - [ ] The Warcraft I balance switch (**parked**, plan item 5)
-- [ ] Terrain art delivered by the loader instead of files swapped on disk (**needs Beau**)
+- [ ] **ONHOLD** Terrain art delivered by the loader instead of files swapped on disk (**needs
+      Beau**; asked 2026-11-29)
 
 ## 6. Missions (not started)
 
 - [ ] Goals (Human mission 1: build 6 farms and a barracks). Lead, 2026-11-29: the level header
       has a mission-flags byte (0x8E) and a rescue count (0x92); the flags fit ten levels
-      (tutorial, destroy, rescue). See `docs/references/war1edit-war1load-reference-2026-11-29.md`
-- [ ] Dungeon doors and mission exits (terrain markers 12 and 32, same reference)
-- [ ] Orc attack routes
+      (tutorial, destroy, rescue). See `docs/references/war1edit-war1load-reference-2026-11-29.md`.
+      **DO IT NOW (18)** for reading them. **ONHOLD** for a goal that ends the mission: triggers
+      run only in an Arcade game
+- [ ] **DO IT NOW (19)** Dungeon doors and mission exits (terrain markers 12 and 32, same
+      reference)
+- [ ] Orc attack routes (the fourth job, in its turn)
 - [ ] How the computer plays: keeps and rebuilds what the level gave it. **Third job** after the
       units port and the unit numbers (Maxx444, 2026-11-29; plan item 4;
       `docs/w1r-port-ai-reminder-system-subplan.md`)
-- [ ] Briefings
-- [ ] All 24 missions playable in order
+- [ ] **ONHOLD** Briefings
+- [ ] **ONHOLD** All 24 missions playable in order
 
 ## 7. Packaging (not started)
 
-- [ ] Campaign data pack
-- [ ] Offer it to Beau as a total conversion on the Mod Loader page, or install by file
+- [ ] **ONHOLD** Campaign data pack
+- [ ] **ONHOLD** Offer it to Beau as a total conversion on the Mod Loader page, or install by
+      file. Whether he would accept a Warcraft I conversion was asked on 2026-11-29
 
 ## 8. Housekeeping
 
@@ -260,7 +354,10 @@ See "Open questions" in `docs/plan/warcraft-1-port-plan.md`.
 
 - ~~How the computer should play (item 4)~~ decided 2026-11-29: the third job
 - A Warcraft I balance switch (item 5)
-- When to talk to Beau about a total conversion entry (item 3)
+- ~~When to talk to Beau about a total conversion entry (item 3)~~ done 2026-11-29: notes and
+  questions sent; his answer is awaited
+- Stacked buildings: spread them, drop the extras or leave them ("Do it now", item 15)
+- The stand-in suggestion in pull request 1 ("Do it now", item 23)
 
 ## How to keep this file
 

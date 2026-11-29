@@ -5,6 +5,13 @@
 **Status:** Draft for review  
 **Priority:** Second subplan (after units & buildings port)
 
+## Standing, 2026-11-29: DO IT NOW
+
+No part of this plan waits for Beau's answer (see `TRACKER.md`, "Do it now", items 9 to 11).
+Proposed order: read the tables from the installed program; then the gaps (sight, speed,
+research, spell costs, the Keep and Castle step); then the checks in the game. The computer's
+production weights go with the third job and wait for its turn.
+
 ## Purpose
 
 Centralize accurate Warcraft I unit and building stats (HP, armor, damage, range, cost, build time, sight, speed) plus production priorities and weights so the converter and any future AI plugin read from one authoritative set of tables.

@@ -212,8 +212,10 @@ Done, in `w2rML-w1r-port` (see its `docs/phase0-findings.md` and `docs/formats.m
    HD mode, classic art from the `.grp` sprites (W1R `art\unit`, or the DOS edition's `DATA.WAR`) for Classic
    Graphics mode. The loader's `extensions hdart` / `grp` tools convert between the two where one is missing.
 2. Is the first milestone "Human mission 1 playable with stock W2 units" the right one?
-3. Talk to Beau now about a Total conversions entry, or only once Layer 1 works? (Terrain art of our
-   own depends on it: see the Phase 0 result.)
+3. ~~Talk to Beau now about a Total conversions entry, or only once Layer 1 works?~~ **Done
+   2026-11-29:** notes and questions sent to Beau, with four routes for single player and the
+   question whether he would accept a Warcraft I conversion. His answer is awaited. What waits for
+   it is marked **ONHOLD** in `TRACKER.md`; what goes on meanwhile is its "Do it now" list.
 6. **Decided (Maxx444, 2026-11-28): how units and buildings come in.**
    - Units replace the stock Warcraft II ones (the loader renames and redraws a stock unit). The
      maps, the computer's scripts and the buttons name stock units, and Warcraft I's roster does

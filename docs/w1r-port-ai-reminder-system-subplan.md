@@ -5,6 +5,13 @@
 **Status:** Draft for review  
 **Priority:** Third subplan (after units & buildings port and unit stats tables)
 
+## Standing, 2026-11-29: waits for its turn (not ONHOLD)
+
+This is the third job and is not started before the first two. It does not wait for Beau's
+answer: plugins run in single-player games. One piece is converter work that needs nothing from
+the loader, the list of what the computer starts with, written beside each map. It can be
+brought forward on Maxx444's word (`TRACKER.md`, "Do it now").
+
 ## Purpose
 
 Approximate original Warcraft I computer AI behavior: when a computer player loses a building or fighter that was present at match start, rebuild or retrain it on (or as close as possible to) the original tile/post.

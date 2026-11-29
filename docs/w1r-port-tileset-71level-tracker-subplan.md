@@ -5,6 +5,13 @@
 **Status:** Draft for review  
 **Priority:** Sixth subplan (supporting / parallel work)
 
+## Standing, 2026-11-29: DO IT NOW
+
+None of this waits for Beau's answer (`TRACKER.md`, "Do it now", items 12 to 17): starting
+more of the 187 maps, the blast next to rock, walls that break and dungeon doors, stacked
+buildings (Maxx444 decides how), and the leftovers. Only one thing here is **ONHOLD**: terrain
+painted by the loader for players, in place of files swapped on disk.
+
 ## Purpose
 
 Finish the foundation work that is still open: remaining tileset and terrain edge cases, plus a clear tracker for converting all 71 official Warcraft I levels.
@@ -33,7 +40,8 @@ This work can proceed in parallel with unit ports, stats tables, and AI plugins.
   II's, a **stock** forest map crashes when a tree is cut (twice on 2026-11-28; the routine at
   `0x4EB464` swaps a tree's tile for its stump). So Warcraft I terrain must be switched in per
   map, never left in place of a stock tileset. A plain file swap is for the test copy only.
-- **One more test:** cut a tree on a Warcraft I map.
+- ~~**One more test:** cut a tree on a Warcraft I map.~~ Already seen on 2026-11-25, in HD and
+  in classic graphics: workers cut trees and stumps appear (`TRACKER.md`, section 2).
 - **Closed:** alternate starts are separate maps (`<level> start <n>`).
 - **Doors and exits:** terrain markers 12 and 32 in the level's terrain file (War1Edit's
   names; to be confirmed in the program). Wall runs are placed; walls do not break yet. How a
