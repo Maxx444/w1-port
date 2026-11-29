@@ -62,7 +62,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 
 ### 5. Cross-project reference process
 - Maintain a living “What we take from OdinWar1” section (or companion doc) so later subplans stay aligned.
-- Note the source of any borrowed ideas or ported code so they can be checked against w1r. Code from OdinWar1 may be used or ported under its license and with Guffzilla’s permission.
+- Note the source of any borrowed ideas or ported code so they can be checked against w1r. Code from any public source, or any source we have permission to use, may be used or ported under its license.
 
 ## Suggested Subplans (ordered)
 
@@ -76,7 +76,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 
 ## Notes
 - This is a planning document only. No code or repo changes are implied until explicitly requested.
-- OdinWar1 code may be used or ported where it fits w1port’s architecture, under its license and with Guffzilla’s permission. All behavior must still be validated against w1r.
+- Code from any public source, or any source we have permission to use, may be used or ported where it fits w1port’s architecture and under its license. All behavior must still be validated against w1r.
 
 ## Credits / Acknowledgments
 
