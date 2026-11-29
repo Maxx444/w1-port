@@ -9,7 +9,7 @@
 
 This document provides a structured comparison between **w1port** (the Rust converter that lets Warcraft I content run inside Warcraft II Remastered via the W2R Mod Loader) and **OdinWar1** (the Odin/SDL3 + Go from-scratch recreation of Warcraft I and II).  
 
-It identifies what can be reused, what must be adjusted, and how the comparison informs a phased plan. Subplans for individual topics (AI reminder plugin, attack routes, unit tables, etc.) can be derived from this document later.
+It identifies what can be reused, what must be adjusted, and how the comparison informs a phased plan. Subplans for individual topics (AI reminder system, attack routes, unit tables, etc.) can be derived from this document later.
 
 ## Baseline
 
@@ -47,7 +47,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 - Prepare the data for the future .w2rx extension (art, sounds, names, spells) so numbers live in one place.
 
 ### 3. Computer AI (plugin path)
-- Implement the reminder/rebuild plugin first (design already drafted).
+- Implement the AI Reminder System first (design already drafted).
   - Snapshot starting buildings and fighters on match start.
   - Rebuild on original coordinates / retrain fighters to posts.
   - Skip workers and the two castles.
@@ -68,7 +68,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 
 1. **Units & buildings port** (art, sizes, names, tooltips, portraits, sounds, basic spells/upgrades) — highest priority; establishes real W1 units and correct placement sizes.
 2. **Unit stats, priorities & production tables** — data fidelity for HP/armor/damage/cost and production weights (feeds converter and AI).
-3. **Reminder / rebuild plugin** (design draft already exists) — first runtime AI piece.
+3. **AI Reminder System** (design draft already exists) — first runtime AI piece.
 4. **Attack routes consumption** (draft exists) — second runtime AI piece.
 5. **Campaign briefings & cinematics** — mission presentation layer (goals, briefings, cutscenes). Can start once maps are playable; does not block units or AI.
 6. **Tileset edge-case checklist** & **Full 71-level conversion status tracker** — supporting / parallel work.
@@ -81,7 +81,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 ## Credits / Acknowledgments
 
 - **Warcraft I Remastered (w1r)** — functional baseline for all behavior, stats, AI, and conversion output.
-- **OdinWar1 (guffzilla/war1)** — reference for reverse-engineered native AI logic (reminder/rebuild system, attack routes, focus, production priorities) and recovered data tables from classic war1. Used as a design reference; relevant logic may be ported where it fits w1port’s architecture and is validated against w1r.
+- **OdinWar1 (guffzilla/war1)** — reference for reverse-engineered native AI logic (AI Reminder System, attack routes, focus, production priorities) and recovered data tables from classic war1. Used as a design reference; relevant logic may be ported where it fits w1port’s architecture and is validated against w1r.
 - **W2R Mod Loader** — runtime platform for playing converted w1port content inside Warcraft II Remastered.
 
 ---
