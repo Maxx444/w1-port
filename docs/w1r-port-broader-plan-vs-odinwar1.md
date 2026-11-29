@@ -28,6 +28,12 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 - **Tilesets:** forest, swamp and dungeon, classic and HD, checked in the game.
 - **Units:** one trial unit, the Human Footman, built as a Mod Loader extension
   (`w1r-port unit footman`) and seen in an Arcade game on 2026-11-29 beside Warcraft II's.
+  A first batch of eight units with a true Warcraft II counterpart is built the same way
+  (Footman, Peasant, Knight, Archer, Lothar, Grunt, Peon, Catapult) and is **untested in the
+  game**.
+- **Decided by Maxx444, 2026-11-29: extensions (`.w2rx`) are not the route for single player.**
+  They run only in an Arcade game, so they keep their uses in multiplayer for now. Single
+  player needs a different approach; it is not chosen yet.
 - **Not started:** buildings, mission goals, the computer's behaviour, briefings, packaging.
 
 `TRACKER.md` is the checklist; this section only keeps the plans from quoting old counts.

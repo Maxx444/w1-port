@@ -1,5 +1,6 @@
 mod atlas;
 mod unitart;
+mod unitscript;
 
 use clap::{Parser, Subcommand};
 use std::collections::BTreeMap;
@@ -198,8 +199,12 @@ enum Command {
     /// A trial: write one Warcraft I unit's art as a Mod Loader extension folder, into out\ext.
     /// It takes the place of its Warcraft II counterpart unless --new-slot is given
     Unit {
-        /// Which unit: footman
+        /// Which unit (footman, grunt, peasant, peon, catapult, knight, archer, lothar), or
+        /// human / orc for one package with all of a side's
         name: String,
+        /// Warcraft II Remastered, for its unit script (the order it plays a unit's frames in)
+        #[arg(long, default_value = r"C:\Program Files (x86)\Warcraft II Remastered")]
+        w2: PathBuf,
         /// Make it a new unit beside the Warcraft II one instead, in this free unit number
         /// (20-25, 34-37, 44, 46-48 or 54)
         #[arg(long)]
@@ -1698,7 +1703,7 @@ fn main() {
             source.and_then(|source| make_pud(&root, source, slot.as_deref(), &w2, out, stock_units))
         }
         Command::All { w2, stock_units } => make_all(&root, &w2, stock_units),
-        Command::Unit { name, new_slot, out } => unitart::build(&root, &name, new_slot, out),
+        Command::Unit { name, new_slot, w2, out } => unitart::build(&root, &w2_data_dir(&w2), &name, new_slot, out),
         Command::Install { copy, tilesets } => install(&copy, &tilesets),
         Command::Seam { sheet, first, second, vertical } => seam(&sheet, &first, &second, vertical),
         Command::Fit { hd, hd_prefix, classic, classic_prefix } => fit(&hd, &hd_prefix, &classic, &classic_prefix),

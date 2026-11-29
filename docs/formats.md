@@ -1094,8 +1094,83 @@ and cutting a tree on a Warcraft I map there still has to be tried.
 place and is left out). Each frame is shrunk from 16 to 13.5 HD pixels per old pixel, the same
 step as the terrain (a cell is 259 HD pixels in one game and 216 in the other), and put on the
 608 canvas so that the middle of the old 48 x 48 canvas is the middle of the new one. Masks go
-the same way. The row order was read off the frames by eye, not from the game's animation
-tables, so the walk cycle's order is a guess until it is seen moving.
+the same way. The row order in this paragraph was read off the frames by eye on 2026-11-28 and
+two of its rows were the wrong way round (9 and 11); since 2026-11-29 the tool works the rows
+out from the games' unit scripts, below.
+
+### Unit scripts: `script.bin` in both games, and the order of a unit's frames
+
+`data\scripts\script.bin` (Warcraft I Remastered, 4964 bytes, resource 199) and
+`Data\Rez\script.bin` (Warcraft II Remastered, 4998 bytes) have the same layout:
+
+- a table of `u16`, one per unit type: where that type's six state pointers are;
+- six `u16` pointers: state 1 is dying, 2 standing, 3 walking, 4 attacking;
+- byte code. A frame number in it is `row * 5`: the game adds the facing.
+
+| Code | Warcraft I | Warcraft II |
+|---|---|---|
+| 0 | checkpoint: a new order may start | the same |
+| 1 n | wait | the same |
+| 2 | stop | the same |
+| 3 nn | jump | the same |
+| 4 f | show frame f | the same |
+| 5 n | move n pixels | the same |
+| 6 n f | move n pixels and show frame f | the same |
+| 7 n | wait, shorter with the speed upgrade | the same |
+| 8 | sound | not seen |
+| 9 | the blow lands | wait n |
+| 10 | wait n, one longer when carrying | sound |
+| 11 | | the blow lands |
+| 12 | | wait n |
+
+Warcraft I's codes were first named by OdinWar1 (`animation.odin`, `native_motion.odin`).
+Evidence that both tables are right: fifteen unit types of each game decode without an unknown
+code, every frame number is a multiple of five, and the rows come out as the sprites show them
+(Warcraft II's Footman: walking rows 0-4, attacking 5-8, dying 9-11). Not decoded: Warcraft
+II's flying units (the Daemon's walking state uses a code 13).
+
+What the scripts say, as rows:
+
+| Unit | Warcraft I: walk / attack before the blow, after / death | Warcraft II |
+|---|---|---|
+| Footman | 0 3 6 3 0 11 9 11 / 1 4 7, 10 12 / 2 5 8 | 0 1 2 0 3 4 / 5 6 7, 8 / 9 10 11 |
+| Grunt | 0 3 6 3 0 11 9 11 / 4 7 10 12, none / 2 5 8 | as the Footman |
+| Peasant | 0 3 6 3 0 11 9 11 / 10 12 1, 4 7 / 2 5 8 | 0 1 2 0 3 4 / 5 6 7, 8 9 / 10 11 12 |
+| Peon | as the Peasant, attack 4 7 10, 12 1 | as the Peasant |
+| Knight | 0 3 6 9 12 / 1 4 7 10, 13 / 2 5 8 11 14 | 0 1 2 3 4 / 5 6 7, 8 / 9 to 13 |
+| Archer | 0 3 6 3 0 9 8 9 / none, 4 / 5 7 | 0 1 2 0 3 4 / 5, 6 / 7 8 9 |
+| Catapult | 0 3 / none, 4 6 8 9 8 9 ... / 2 5 7 | 0 1 / none, 3 2 3 2 ... / none |
+
+Warcraft I walks one leg out and back (0, 3, 6, 3, 0) and then the other (11, 9, 11); Warcraft
+II shows each row once (0, 1, 2, 0, 3, 4). So Warcraft II's rows 1 to 4 take Warcraft I's 3, 6,
+11, 9: the order the script first shows them in.
+
+**How the tool lines them up** (`unitscript.rs`): walking rows in the order each script first
+shows them; the attack split at the blow, so the blow lands on the same picture in both games;
+dying rows in order. Where Warcraft II wants fewer rows than Warcraft I has, the rows the
+script shows most often are kept (the catapult's arm swinging between 8 and 9), or else they
+are taken evenly; where it wants more, rows are held twice. Every such case is printed.
+
+**The eight units built on 2026-11-29** (`w1r-port unit human`, `w1r-port unit orc`): Footman,
+Peasant, Knight, Archer and Lothar in one package, Grunt, Peon and Catapult in another, each
+taking the place of its Warcraft II counterpart. The loader's tool packs both and reads them
+back ("Renames Knight to Knight with its own art", 63 and 23 game sounds replaced). **Untested
+in the game: none of the eight has been seen in one.** As extensions they can run only in an
+Arcade game, which is multiplayer; single player needs a different route, not chosen yet
+(Maxx444, 2026-11-29). Their numbers (hit points, armor, both damage parts, range, gold, lumber) go
+into the package's rules; build time does not, because the two games count it differently.
+
+A Warcraft II unit's HD canvas is its old sprite's width at 6.75 to 1 plus 122: 608 for the
+72-pixel units, 554 for the catapult's 64 (read off the game's own HD sheets). The Skeleton's
+sheet does not follow that rule (225 for 56), so it is not built yet.
+
+**Voices.** In Warcraft II the Footman speaks with a shared Human voice, but the Knight, the
+Archer (the Elves' voice) and the Peasant have their own, and the Peon has its own "ready".
+Each unit's own files are replaced by its race's Warcraft I lines.
+
+**Known gaps.** A worker carrying gold or lumber is a separate sprite in both games; a unit
+entry has one `art`, so a loaded Peasant or Peon still shows Warcraft II's picture. Portraits
+stay Warcraft II's.
 
 Frame counts of the other Human units, for later: Knight 75 for Warcraft II's 70, Peasant 65 for
 65, Archer 50 for 50, Conjurer 65 for the Mage's 80, Cleric 60, catapult 50 for the Ballista's 20.

@@ -32,6 +32,14 @@ This is the largest remaining content gap. Correct building sizes also let the m
   renames and redraws a stock unit): the maps, the computer's scripts and the buttons all name
   stock units. Buildings get Warcraft I's size and the cells Warcraft I gives them. Both games'
   units in one match is a separate project.
+- **Decided (Maxx444, 2026-11-29): the extension route is not the way for single player.** An
+  extension runs only in an Arcade game, which is multiplayer; it keeps its uses there for now.
+  Single player needs a different approach, **not chosen yet**. Where this plan says "delivered
+  through the extension", read that as the multiplayer route only. The converted art, the frame
+  order, the voice lists and the numbers carry over to whatever the single-player route is.
+- **First batch built, untested in the game (2026-11-29).** Eight units with a true Warcraft II
+  counterpart: Footman, Peasant, Knight, Archer, Lothar, Grunt, Peon, Catapult. The loader's
+  tool packs them and reads them back; none has been seen in a game.
 - **The extension format is known and tried.** A unit entry has `slot`, `name`, `like`, `art`,
   `art_eras`, `train`, `hotkey`; numbers go in `rules.units`; sounds are replaced by game path.
   `w2r-loader extensions pack` builds the package and `check` reads it back.

@@ -2,8 +2,9 @@
 
 Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader. MIT licensed.
 Development build by Maxx444. Work in progress: it builds every Warcraft I level and tileset as
-Warcraft II Remastered maps and tilesets, and one trial unit; missions, buildings and the computer's
-behaviour are not done. `TRACKER.md` says what has been seen working.
+Warcraft II Remastered maps and tilesets, and a first batch of eight units that is **built but
+untested in the game**; missions, buildings and the computer's behaviour are not done. `TRACKER.md`
+says what has been seen working.
 
 It converts from **your own installed games**. No Blizzard art, sound or maps are in this repository,
 and nothing it produces may be committed or hosted (see `.gitignore`).
@@ -19,13 +20,21 @@ cargo run -p w1r-port -- units                       # every unit type, its hit 
 cargo run -p w1r-port -- tileset forest              # a tileset as Warcraft II files (classic, tables, HD, minimap), in out\
 cargo run -p w1r-port -- pud human01                 # a level as a Warcraft II map with Warcraft I's unit numbers, in out\maps
 cargo run -p w1r-port -- all                         # every level and every start of every custom map: 187 maps
-cargo run -p w1r-port -- unit footman                # a trial: Warcraft I's Footman in place of Warcraft II's, as a Mod Loader extension folder in out\ext
+cargo run -p w1r-port -- unit human                  # Footman, Peasant, Knight, Archer and Lothar in place of Warcraft II's, as one Mod Loader extension folder in out\ext
+cargo run -p w1r-port -- unit orc                    # Grunt, Peon and Catapult the same way
+cargo run -p w1r-port -- unit footman                # one unit alone
 cargo run -p w1r-port -- unit footman --new-slot 20  # the same art as a new unit beside Warcraft II's
 cargo run -p w1r-port -- save <file.SAV>             # say what a saved game of the 1994 game (a fan level) holds
 cargo run -p w1r-port -- pud <file.SAV>              # a fan level as a Warcraft II map, in out\fan-maps
 cargo run -p w1r-port -- install --copy <test copy> forest dungeon   # copy built tilesets and maps into a TEST COPY of Warcraft II
 cargo run -p w1r-port -- frames <sheet.json> --list  # look inside a picture sheet of either game; name frames to cut them out
 ```
+
+**The `unit` commands write Mod Loader extensions (`.w2rx` once packed), and those are for
+multiplayer only at this time.** The loader runs an extension only in an Arcade game; a
+single-player game does not carry one. The eight units of `unit human` and `unit orc` have not
+been tested in a game. Single player will get the units by a different route, which is not chosen
+yet.
 
 `seam` and `fit` are measuring tools for HD tile sheets (see `docs/formats.md`).
 

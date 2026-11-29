@@ -144,7 +144,15 @@ Known gaps in these maps:
 
 ## 5. Units and buildings port (started 2026-11-28)
 
-Through the Mod Loader's extension format. This is where the stand-ins are replaced.
+This is where the stand-ins are replaced. So far it is built through the Mod Loader's extension
+format (`.w2rx`).
+
+**Decided by Maxx444 on 2026-11-29: the extension route is not the way for single player.** An
+extension runs only in an Arcade game, which is a multiplayer game. It keeps its uses in
+multiplayer for now. Single player (the campaign, a custom scenario against the computer) needs
+a different approach. **Which one is not chosen yet**, and nothing is built for it. What carries
+over whatever the route: the converted art, the frame order read from the unit scripts, the
+voice lists and the numbers.
 
 Decided by Maxx444 on 2026-11-28:
 
@@ -173,7 +181,9 @@ First trial, one unit (the Human Footman):
       on its shield. Pictures in `out\game-test\2026-11-29-*.jpg`
 - [x] Size beside a Warcraft II Footman in the game: the two stand the same size, Warcraft I's
       wider and squatter, as the mock-up said
-- [ ] Does the walk cycle run in the right order, and the attack? Not looked at frame by frame
+- [x] The order of the frames now comes from the two games' unit scripts, not from the eye
+      (2026-11-29). The by-eye order had two walking rows the wrong way round (9 and 11). The
+      trial package in the loader's folder (0.3.0) still has the old order
 - [ ] **Portrait.** As a new unit in number 20 it wears Alleria's portrait: 20 is her number,
       and the loader (tool 2.3.0) has no setting for a unit's portrait. As a replacement it will
       wear the Warcraft II Footman's. A Warcraft I portrait needs something from the loader.
@@ -186,8 +196,21 @@ First trial, one unit (the Human Footman):
 
 After the trial:
 
-- [ ] The other Warcraft I units, each with its own row order (Knight 15 rows for Warcraft II's
-      14, Conjurer 13 for the Mage's 16, catapult 10 for the Ballista's 4)
+- [x] **Units with a true Warcraft II counterpart, first batch, built (2026-11-29). UNTESTED IN
+      THE GAME:** Footman, Peasant, Knight, Archer, Lothar (`w1r-port unit human`) and Grunt,
+      Peon, Catapult (`w1r-port unit orc`), each in place of its counterpart, with Warcraft I's
+      voice and numbers. The tick is for building: the loader's tool packs both packages and
+      reads them back, and nothing more is known
+- [ ] **Seen in a game:** none of the eight yet. As extensions they can only be seen in an Arcade
+      game (multiplayer) with both packages added
+- [ ] **A route for single player** for these units (see the decision of 2026-11-29 above): not
+      chosen, not started
+- [ ] Left out of the first batch: Ogre (it shares a stand-in with the Raider; a suggestion is
+      open), Skeleton (its HD sheet has a size the rule does not explain), Daemon (Warcraft II's
+      flies, and its walking script is not decoded)
+- [ ] A worker carrying gold or lumber: separate sprites, no place for them in a unit entry
+- [ ] The units with only a stand-in (Raider, Spearman, Conjurer, Warlock, Cleric, Necrolyte,
+      Human Catapult ...): their rows can be worked out the same way
 - [ ] Warcraft I's unit art, HD and classic, for all of them
 - [ ] Warcraft I's building art at Warcraft I's sizes and cells (decided, see above); the map
       writer then reads the port's sizes and stops moving things. Not checked: whether the loader

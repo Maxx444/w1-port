@@ -18,6 +18,7 @@
 //!   become 13.5 of Warcraft II.
 
 use crate::atlas::{Frame, Rgba};
+use crate::unitscript::{self, Game};
 use std::path::{Path, PathBuf};
 
 type AnyError = Box<dyn std::error::Error>;
@@ -26,43 +27,76 @@ type AnyError = Box<dyn std::error::Error>;
 const W1_HD_PER_PIXEL: f64 = 16.0;
 /// The same Warcraft I pixel in Warcraft II Remastered's HD pixels (a 16-pixel cell is 216).
 const W2_HD_PER_W1_PIXEL: f64 = 13.5;
-/// The square canvas Warcraft II Remastered uses for a 72 x 72 unit.
-const W2_CANVAS: usize = 608;
+/// The square HD canvas Warcraft II Remastered uses for a unit whose old sprite is `pixels` wide:
+/// 6.75 HD pixels to one, plus 122 (608 for 72, 554 for the catapult's 64; read off the game's
+/// own HD sheets).
+fn w2_canvas(pixels: usize) -> usize {
+    pixels * 27 / 4 + 122
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Side {
+    Human,
+    Orc,
+}
 
 /// One unit this tool knows how to convert.
 pub struct UnitArt {
     /// Name on the command line.
     pub key: &'static str,
+    pub side: Side,
     /// The old sprite, relative to the game's `x86` folder, without `.grp`.
     pub w1_sprite: &'static str,
     /// The HD sheet it is in (`hd\units\units_<sheet>_sprites.json`) and its frame-name prefix.
     pub w1_sheet: &'static str,
     pub w1_prefix: &'static str,
-    /// The Warcraft II unit whose behaviour and frame layout it takes.
+    /// The Warcraft II unit whose behaviour and frame layout it takes (the loader's name for it).
     pub like: &'static str,
-    /// For each Warcraft II row of five frames, the Warcraft I row to take.
-    pub rows: &'static [usize],
     pub name: &'static str,
-    /// Warcraft I's unit type, for its hit points and cost.
+    /// Warcraft I's unit type, for its numbers and its script.
     pub w1_kind: u8,
-    /// The stock Warcraft II unit number it takes the place of in the port.
+    /// The stock Warcraft II unit number it takes the place of in the port (also its script).
     pub w2_slot: u8,
+    /// Width of the Warcraft II unit's old sprite canvas, in its own pixels (72, or 64 for the
+    /// catapult). Its HD canvas is that at 6.75 to 1 plus 122: 608 and 554.
+    pub w2_pixels: usize,
+    /// The Warcraft II voice files this unit speaks with, to be replaced by Warcraft I's.
+    pub voice: &'static [&'static VoiceSet],
 }
 
-/// Footman: Warcraft II has 5 walk rows, 4 attack rows, 3 death rows. Warcraft I has 13 rows in
-/// the order walk, attack, death, walk, attack, death, walk, attack, death, walk, attack, walk,
-/// attack (read off the frames by eye), so its fifth attack row has no place and is left out.
-pub const UNITS: &[UnitArt] = &[UnitArt {
-    key: "footman",
-    w1_sprite: "data/art/unit/human/grunt",
-    w1_sheet: "human",
-    w1_prefix: "human/grunt.grp/grunt_",
-    like: "Footman",
-    rows: &[0, 3, 6, 9, 11, 1, 4, 7, 10, 2, 5, 8],
-    name: "Footman",
-    w1_kind: 0,
-    w2_slot: 0,
-}];
+/// The units that have a true counterpart in Warcraft II (the port's own pairing, `stand_in` in
+/// `w1-formats`). Their rows are not listed here: they are worked out from the two games' unit
+/// scripts (`unitscript.rs`). Left out for now, each for a reason given in the tracker: Ogre,
+/// Skeleton, Daemon.
+pub const UNITS: &[UnitArt] = &[
+    UnitArt { key: "footman", side: Side::Human, w1_sprite: "data/art/unit/human/grunt", w1_sheet: "human", w1_prefix: "human/grunt.grp/grunt_", like: "Footman", name: "Footman", w1_kind: 0, w2_slot: 0, w2_pixels: 72, voice: &[&HUMAN_VOICE] },
+    UnitArt { key: "grunt", side: Side::Orc, w1_sprite: "data/art/unit/orc/grunt", w1_sheet: "orc", w1_prefix: "orc/grunt.grp/grunt_", like: "Grunt", name: "Grunt", w1_kind: 1, w2_slot: 1, w2_pixels: 72, voice: &[&ORC_VOICE] },
+    UnitArt { key: "peasant", side: Side::Human, w1_sprite: "data/art/unit/human/peon", w1_sheet: "human", w1_prefix: "human/peon.grp/peon_", like: "Peasant", name: "Peasant", w1_kind: 2, w2_slot: 2, w2_pixels: 72, voice: &[&PEASANT_VOICE] },
+    UnitArt { key: "peon", side: Side::Orc, w1_sprite: "data/art/unit/orc/peon", w1_sheet: "orc", w1_prefix: "orc/peon.grp/peon_", like: "Peon", name: "Peon", w1_kind: 3, w2_slot: 3, w2_pixels: 72, voice: &[&ORC_VOICE, &PEON_VOICE] },
+    UnitArt { key: "catapult", side: Side::Orc, w1_sprite: "data/art/unit/orc/catapult", w1_sheet: "orc", w1_prefix: "orc/catapult.grp/catapult_", like: "Catapult", name: "Catapult", w1_kind: 5, w2_slot: 5, w2_pixels: 64, voice: &[] },
+    UnitArt { key: "knight", side: Side::Human, w1_sprite: "data/art/unit/human/knight", w1_sheet: "human", w1_prefix: "human/knight.grp/knight_", like: "Knight", name: "Knight", w1_kind: 6, w2_slot: 6, w2_pixels: 72, voice: &[&KNIGHT_VOICE] },
+    UnitArt { key: "archer", side: Side::Human, w1_sprite: "data/art/unit/human/spear", w1_sheet: "human", w1_prefix: "human/spear.grp/spear_", like: "Archer", name: "Archer", w1_kind: 8, w2_slot: 8, w2_pixels: 72, voice: &[&ELF_VOICE] },
+    UnitArt { key: "lothar", side: Side::Human, w1_sprite: "data/art/unit/monster/lothar", w1_sheet: "special", w1_prefix: "lothar.grp/lothar_", like: "Lothar", name: "Lothar", w1_kind: 15, w2_slot: 50, w2_pixels: 72, voice: &[] },
+];
+
+/// One of Warcraft II's voices: its folder under `Data\Gamesfx`, and its files. `what`, `yes`
+/// and `annoyed` are numbered from 1; `single` pairs a file with the kind of Warcraft I line
+/// that replaces it.
+pub struct VoiceSet {
+    folder: &'static str,
+    what: (&'static str, usize),
+    yes: (&'static str, usize),
+    annoyed: (&'static str, usize),
+    single: &'static [(&'static str, &'static str)],
+}
+
+/// File names as in the game's own `Data\Gamesfx` folders (read 2026-11-29).
+const HUMAN_VOICE: VoiceSet = VoiceSet { folder: "human", what: ("hwhat", 6), yes: ("hyessir", 4), annoyed: ("hpissed", 7), single: &[("hready", "ready"), ("hhelp1", "help1"), ("hhelp2", "help2"), ("hdead", "dead"), ("hwrkdone", "wrkdone")] };
+const ORC_VOICE: VoiceSet = VoiceSet { folder: "orc", what: ("owhat", 6), yes: ("oyessir", 4), annoyed: ("opissed", 7), single: &[("oready", "ready"), ("ohelp1", "help1"), ("ohelp2", "help2"), ("odead", "dead"), ("owrkdone", "wrkdone")] };
+const PEASANT_VOICE: VoiceSet = VoiceSet { folder: "peasant", what: ("pswhat", 4), yes: ("psyessr", 4), annoyed: ("pspissd", 7), single: &[("psready", "ready"), ("pswrkdon", "wrkdone")] };
+const PEON_VOICE: VoiceSet = VoiceSet { folder: "peon", what: ("", 0), yes: ("", 0), annoyed: ("", 0), single: &[("pnready", "ready")] };
+const KNIGHT_VOICE: VoiceSet = VoiceSet { folder: "knight", what: ("knwhat", 4), yes: ("knyessr", 4), annoyed: ("knpissd", 3), single: &[("knready", "ready")] };
+const ELF_VOICE: VoiceSet = VoiceSet { folder: "elves", what: ("ewhat", 4), yes: ("eyessir", 4), annoyed: ("epissed", 3), single: &[("eready", "ready")] };
 
 /// Warcraft II's free unit numbers are mostly its heroes' numbers, and the game still gives a
 /// unit there the hero's portrait and the hero's own nine voice lines (three "what", three "yes",
@@ -83,40 +117,48 @@ fn hero_voice(slot: u8) -> Option<(&'static str, &'static str, &'static str)> {
 /// Which Warcraft I voice line (in `data\sound\sfx`, without `.wav`) goes in place of which
 /// Warcraft II sound file (path under `Data`, lower case, as the loader wants it).
 ///
-/// Warcraft I has one voice for all Human men: five "what", two "yes", three annoyed. A new unit
-/// in a hero's number gets them over the hero's nine lines. A unit that takes a stock unit's
-/// place speaks with Warcraft II's shared Human voice, so the whole shared set is replaced, which
-/// is what the port wants: every Human man in Warcraft I speaks with this voice.
-fn voice_lines(new_slot: Option<u8>) -> Vec<(String, &'static str)> {
-    const WHAT: [&str; 5] = ["hwhat1", "hwhat2", "hwhat3", "hwhat4", "hwhat5"];
-    const YES: [&str; 2] = ["hyessir1", "hyessir2"];
-    const ANNOYED: [&str; 3] = ["hpissed1", "hpissed2", "hpissed3"];
-    let mut lines = Vec::new();
-    match new_slot {
-        Some(slot) => {
-            if let Some((folder, prefix, annoyed)) = hero_voice(slot) {
-                for n in 0..3 {
-                    lines.push((format!("gamesfx/{folder}/{prefix}what{}.wav", n + 1), WHAT[n]));
-                    lines.push((format!("gamesfx/{folder}/{prefix}yessr{}.wav", n + 1), YES[n % YES.len()]));
-                    lines.push((format!("gamesfx/{folder}/{prefix}{annoyed}{}.wav", n + 1), ANNOYED[n]));
-                }
+/// Warcraft I has one voice for each race: five "what", two "yes" (Orc: four), three annoyed,
+/// and one each for ready, work done, help and death. In Warcraft II the Footman speaks with a
+/// shared Human voice, but the Knight, the Archer and the Peasant have voices of their own. So
+/// each unit's own Warcraft II files are replaced by its race's Warcraft I lines, going round
+/// again where Warcraft II has more files than Warcraft I has lines.
+///
+/// A new unit in a hero's number speaks with the hero's nine lines instead; those are replaced.
+fn voice_lines(units: &[&UnitArt], new_slot: Option<u8>) -> Vec<(String, String)> {
+    let ours = |side: Side, kind: &str, n: usize| -> String {
+        let p = if side == Side::Human { "h" } else { "o" };
+        match kind {
+            "what" => format!("{p}what{}", n % 5 + 1),
+            "yes" => format!("{p}yessir{}", n % (if side == Side::Human { 2 } else { 4 }) + 1),
+            "annoyed" => format!("{p}pissed{}", n % 3 + 1),
+            other => format!("{p}{other}"),
+        }
+    };
+    let mut lines: Vec<(String, String)> = Vec::new();
+    if let Some(slot) = new_slot {
+        if let (Some((folder, prefix, annoyed)), Some(unit)) = (hero_voice(slot), units.first()) {
+            for n in 0..3 {
+                lines.push((format!("gamesfx/{folder}/{prefix}what{}.wav", n + 1), ours(unit.side, "what", n)));
+                lines.push((format!("gamesfx/{folder}/{prefix}yessr{}.wav", n + 1), ours(unit.side, "yes", n)));
+                lines.push((format!("gamesfx/{folder}/{prefix}{annoyed}{}.wav", n + 1), ours(unit.side, "annoyed", n)));
             }
         }
-        None => {
-            for n in 0..6 {
-                lines.push((format!("gamesfx/human/hwhat{}.wav", n + 1), WHAT[n % WHAT.len()]));
+        return lines;
+    }
+    for unit in units {
+        for set in unit.voice {
+            for (kind, (stem, count)) in [("what", set.what), ("yes", set.yes), ("annoyed", set.annoyed)] {
+                for n in 0..count {
+                    lines.push((format!("gamesfx/{}/{stem}{}.wav", set.folder, n + 1), ours(unit.side, kind, n)));
+                }
             }
-            for n in 0..4 {
-                lines.push((format!("gamesfx/human/hyessir{}.wav", n + 1), YES[n % YES.len()]));
-            }
-            for n in 0..7 {
-                lines.push((format!("gamesfx/human/hpissed{}.wav", n + 1), ANNOYED[n % ANNOYED.len()]));
-            }
-            for (theirs, ours) in [("hready", "hready"), ("hhelp1", "hhelp1"), ("hhelp2", "hhelp2"), ("hdead", "hdead"), ("hwrkdone", "hwrkdone")] {
-                lines.push((format!("gamesfx/human/{theirs}.wav"), ours));
+            for (theirs, kind) in set.single {
+                lines.push((format!("gamesfx/{}/{theirs}.wav", set.folder), ours(unit.side, kind, 0)));
             }
         }
     }
+    lines.sort();
+    lines.dedup_by(|a, b| a.0 == b.0);
     lines
 }
 
@@ -255,7 +297,7 @@ struct Placed {
 }
 
 /// Takes one Warcraft I frame to its place on the Warcraft II canvas.
-fn place(sheet: &Sheet, name: &str, old: &OldSprite, index: usize) -> Result<Option<Placed>, AnyError> {
+fn place(sheet: &Sheet, name: &str, old: &OldSprite, index: usize, canvas: usize) -> Result<Option<Placed>, AnyError> {
     let Some(f) = sheet.frames.get(name) else { return Ok(None) };
     if f.rect.w == 0 || f.rect.h == 0 {
         return Ok(None);
@@ -268,14 +310,14 @@ fn place(sheet: &Sheet, name: &str, old: &OldSprite, index: usize) -> Result<Opt
     let from_middle = |offset: usize, border: f64, trim: usize, canvas: usize| {
         offset as f64 * W1_HD_PER_PIXEL - border + trim as f64 - canvas as f64 * W1_HD_PER_PIXEL / 2.0
     };
-    let x = W2_CANVAS as f64 / 2.0 + from_middle(ox, border(f.source.0, ow), f.at.0, old.canvas.0) * scale;
-    let y = W2_CANVAS as f64 / 2.0 + from_middle(oy, border(f.source.1, oh), f.at.1, old.canvas.1) * scale;
+    let x = canvas as f64 / 2.0 + from_middle(ox, border(f.source.0, ow), f.at.0, old.canvas.0) * scale;
+    let y = canvas as f64 / 2.0 + from_middle(oy, border(f.source.1, oh), f.at.1, old.canvas.1) * scale;
     let (w, h) = (((f.rect.w as f64 * scale).round() as usize).max(1), ((f.rect.h as f64 * scale).round() as usize).max(1));
     let shrunk = sheet.picture.crop(f.rect).resized(w, h);
     // cut to the canvas
     let (x, y) = (x.round() as i64, y.round() as i64);
     let (left, top) = ((-x).max(0) as usize, (-y).max(0) as usize);
-    let (right, bottom) = (w.min((W2_CANVAS as i64 - x).max(0) as usize), h.min((W2_CANVAS as i64 - y).max(0) as usize));
+    let (right, bottom) = (w.min((canvas as i64 - x).max(0) as usize), h.min((canvas as i64 - y).max(0) as usize));
     if left >= right || top >= bottom {
         return Ok(None);
     }
@@ -285,7 +327,7 @@ fn place(sheet: &Sheet, name: &str, old: &OldSprite, index: usize) -> Result<Opt
 
 /// Writes placed frames as a sheet: a grid of cells as large as the largest frame, each frame
 /// recorded as trimmed, with its place on the canvas.
-fn write_sheet(path: &Path, frames: &[(String, Placed)]) -> Result<(usize, usize), AnyError> {
+fn write_sheet(path: &Path, frames: &[(String, Placed)], canvas: usize) -> Result<(usize, usize), AnyError> {
     let cell_w = frames.iter().map(|(_, p)| p.picture.width).max().unwrap_or(1) + 2;
     let cell_h = frames.iter().map(|(_, p)| p.picture.height).max().unwrap_or(1) + 2;
     let columns = (4096 / cell_w).max(1);
@@ -302,7 +344,7 @@ fn write_sheet(path: &Path, frames: &[(String, Placed)]) -> Result<(usize, usize
                 "rotated": false,
                 "trimmed": true,
                 "spriteSourceSize": {"x": p.at.0, "y": p.at.1, "w": p.picture.width, "h": p.picture.height},
-                "sourceSize": {"w": W2_CANVAS, "h": W2_CANVAS}
+                "sourceSize": {"w": canvas, "h": canvas}
             }),
         );
     }
@@ -323,68 +365,113 @@ fn write_sheet(path: &Path, frames: &[(String, Placed)]) -> Result<(usize, usize
     Ok((page.width, page.height))
 }
 
-/// Builds the extension folder for one unit.
-///
-/// The loader takes a unit entry in two ways (asked of its tool on 2026-11-28). With no `like`
-/// and a stock unit's number, that unit is renamed and redrawn: **this is what the port does**
-/// (decided by Maxx444 the same day), because the maps, the computer's scripts and the buttons
-/// all name stock units. With a `like` and one of the fifteen free numbers (20-25, 34-37, 44,
-/// 46-48, 54) it is a new unit beside the stock ones: `new_slot` asks for that, for trying a unit
-/// next to its Warcraft II counterpart, and for a later project that keeps both games' units.
-pub fn build(root: &Path, key: &str, new_slot: Option<u8>, out: Option<PathBuf>) -> Result<(), AnyError> {
-    let unit = UNITS
-        .iter()
-        .find(|u| u.key == key)
-        .ok_or_else(|| format!("'{key}' is not a unit this tool can convert yet: {}", UNITS.iter().map(|u| u.key).collect::<Vec<_>>().join(", ")))?;
+/// What converting one unit's art gave, for the report.
+struct Converted {
+    rows: Vec<usize>,
+    notes: Vec<String>,
+    old_frames: usize,
+    old_canvas: (usize, usize),
+    frames: usize,
+    masks: usize,
+    cut_off: usize,
+    sheet: (usize, usize),
+}
+
+/// Writes one unit's two sheets into `dir\art`, its frames in the order Warcraft II's script
+/// for the unit `w2_unit` plays them.
+fn convert(root: &Path, scripts: (&[u8], &[u8]), unit: &UnitArt, w2_unit: u8, dir: &Path) -> Result<Converted, AnyError> {
     let old_path = root.join(format!("{}.grp", unit.w1_sprite));
     let old = read_old_sprite(&std::fs::read(&old_path).map_err(|e| format!("{}: {e}", old_path.display()))?)?;
     let sheets = root.join("data").join("hd").join("units");
     let sprites = read_sheet(&sheets.join(format!("units_{}_sprites.json", unit.w1_sheet)))?;
     let masks = read_sheet(&sheets.join(format!("units_{}_masks.json", unit.w1_sheet)))?;
-
+    let ours = unitscript::moves(scripts.0, unit.w1_kind as usize, Game::One).map_err(|e| format!("Warcraft I's script for {}: {e}", unit.name))?;
+    let theirs = unitscript::moves(scripts.1, w2_unit as usize, Game::Two).map_err(|e| format!("Warcraft II's script for unit {w2_unit}: {e}"))?;
+    let (rows, notes) = unitscript::row_map(&ours, &theirs);
+    let canvas = w2_canvas(unit.w2_pixels);
     let art = format!("w1{}", unit.key);
-    let id = match new_slot {
-        None => format!("w1-{}", unit.key),
-        Some(_) => format!("w1-{}-new", unit.key),
-    };
-    let slot = new_slot.unwrap_or(unit.w2_slot);
-    let dir = out.unwrap_or_else(|| PathBuf::from("out").join("ext").join(&id));
-    std::fs::create_dir_all(dir.join("art"))?;
     let (mut pictures, mut team) = (Vec::new(), Vec::new());
     let mut cut_off = 0;
-    for (row, &w1_row) in unit.rows.iter().enumerate() {
+    for (row, &w1_row) in rows.iter().enumerate() {
         for column in 0..5 {
             let (target, source) = (row * 5 + column, w1_row * 5 + column);
             let name = format!("{}{source}", unit.w1_prefix);
-            let placed = place(&sprites, &name, &old, source)?.ok_or_else(|| format!("frame {name} is missing or empty"))?;
+            let placed = place(&sprites, &name, &old, source, canvas)?.ok_or_else(|| format!("frame {name} is missing or empty"))?;
             let f = &sprites.frames[&name];
             let scale = W2_HD_PER_W1_PIXEL / W1_HD_PER_PIXEL;
             if placed.picture.width + 1 < (f.rect.w as f64 * scale) as usize || placed.picture.height + 1 < (f.rect.h as f64 * scale) as usize {
                 cut_off += 1;
             }
             pictures.push((format!("{art}_{target}"), placed));
-            if let Some(mask) = place(&masks, &format!("{name}_team"), &old, source)? {
+            if let Some(mask) = place(&masks, &format!("{name}_team"), &old, source, canvas)? {
                 team.push((format!("{art}_{target}_team"), mask));
             }
         }
     }
-    let size = write_sheet(&dir.join("art").join(format!("{art}.json")), &pictures)?;
-    let mask_size = write_sheet(&dir.join("art").join(format!("{art}_masks.json")), &team)?;
+    let sheet = write_sheet(&dir.join("art").join(format!("{art}.json")), &pictures, canvas)?;
+    write_sheet(&dir.join("art").join(format!("{art}_masks.json")), &team, canvas)?;
+    Ok(Converted { rows, notes, old_frames: old.frames.len(), old_canvas: old.canvas, frames: pictures.len(), masks: team.len(), cut_off, sheet })
+}
 
-    let stats = w1_formats::level::stats(unit.w1_kind).ok_or("no numbers for this unit type")?;
-    let (title, shown_name, description, entry) = match new_slot {
-        None => (
-            format!("Warcraft I {}", unit.name),
-            unit.name.to_string(),
-            format!("A trial for the Warcraft I port: Warcraft II's {} drawn with Warcraft I's art and given its numbers.", unit.like),
-            serde_json::json!({ "slot": slot, "name": unit.name, "art": art }),
-        ),
-        Some(_) => (
+/// Builds an extension folder: one unit (`footman`), or every unit of a side that has a true
+/// Warcraft II counterpart (`human`, `orc`).
+///
+/// The loader takes a unit entry in two ways (asked of its tool on 2026-11-28). With no `like`
+/// and a stock unit's number, that unit is renamed and redrawn: **this is what the port does**
+/// (decided by Maxx444 the same day), because the maps, the computer's scripts and the buttons
+/// all name stock units. With a `like` and one of the fifteen free numbers (20-25, 34-37, 44,
+/// 46-48, 54) it is a new unit beside the stock ones: `new_slot` asks for that, for trying one
+/// unit next to its Warcraft II counterpart, and for a later project that keeps both games' units.
+pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: Option<PathBuf>) -> Result<(), AnyError> {
+    let group = match key {
+        "human" => Some(Side::Human),
+        "orc" => Some(Side::Orc),
+        _ => None,
+    };
+    let units: Vec<&UnitArt> = match group {
+        Some(side) => UNITS.iter().filter(|u| u.side == side).collect(),
+        None => vec![UNITS.iter().find(|u| u.key == key).ok_or_else(|| {
+            format!("'{key}' is not a unit this tool can convert yet: {}, or human / orc for all of a side", UNITS.iter().map(|u| u.key).collect::<Vec<_>>().join(", "))
+        })?],
+    };
+    if group.is_some() && new_slot.is_some() {
+        return Err("--new-slot is for one unit at a time".into());
+    }
+    let w1_script = std::fs::read(root.join("data").join("scripts").join("script.bin")).map_err(|e| format!("Warcraft I's unit script: {e}"))?;
+    let w2_path = w2_data.join("Rez").join("script.bin");
+    let w2_script = std::fs::read(&w2_path).map_err(|e| format!("{}: {e}", w2_path.display()))?;
+
+    let side_name = |s: Side| if s == Side::Human { "Human" } else { "Orc" };
+    let (id, title, description) = match (group, new_slot) {
+        (Some(side), _) => (
+            format!("w1-units-{}", side_name(side).to_lowercase()),
             // the loader allows an extension's name 40 bytes
-            format!("Warcraft I {} (new unit)", unit.name),
-            format!("{} (Warcraft I)", unit.name),
-            format!("A trial: Warcraft I's {} as a new unit, trained at the Barracks beside the Warcraft II one.", unit.name),
-            serde_json::json!({
+            format!("Warcraft I units: {}", side_name(side)),
+            format!("For the Warcraft I port: Warcraft II's {} units that Warcraft I also has, drawn with Warcraft I's art, speaking with its voice and given its numbers.", side_name(side)),
+        ),
+        (None, None) => (
+            format!("w1-{}", units[0].key),
+            format!("Warcraft I {}", units[0].name),
+            format!("For the Warcraft I port: Warcraft II's {} drawn with Warcraft I's art and given its numbers.", units[0].like),
+        ),
+        (None, Some(_)) => (
+            format!("w1-{}-new", units[0].key),
+            format!("Warcraft I {} (new unit)", units[0].name),
+            format!("A trial: Warcraft I's {} as a new unit, trained at the Barracks beside the Warcraft II one.", units[0].name),
+        ),
+    };
+    let dir = out.unwrap_or_else(|| PathBuf::from("out").join("ext").join(&id));
+    std::fs::create_dir_all(dir.join("art"))?;
+    println!("wrote {}", dir.display());
+
+    let (mut entries, mut rules) = (Vec::new(), serde_json::Map::new());
+    for unit in &units {
+        let slot = new_slot.unwrap_or(unit.w2_slot);
+        let art = format!("w1{}", unit.key);
+        let done = convert(root, (&w1_script[..], &w2_script[..]), unit, unit.w2_slot, &dir)?;
+        entries.push(match new_slot {
+            None => serde_json::json!({ "slot": slot, "name": unit.name, "art": art }),
+            Some(_) => serde_json::json!({
                 "slot": slot,
                 "name": format!("{} (Warcraft I)", unit.name),
                 "like": unit.like,
@@ -392,10 +479,49 @@ pub fn build(root: &Path, key: &str, new_slot: Option<u8>, out: Option<PathBuf>)
                 "train": ["Barracks"],
                 "hotkey": "w"
             }),
-        ),
-    };
-    // the voice: Warcraft I's own lines over the Warcraft II files this unit would play
-    let lines = voice_lines(new_slot);
+        });
+        let stats = w1_formats::level::stats(unit.w1_kind).ok_or("no numbers for this unit type")?;
+        rules.insert(
+            slot.to_string(),
+            serde_json::json!({
+                "hp": stats.hit_points,
+                "armor": stats.armor,
+                "basic": stats.basic_damage,
+                "pierce": stats.piercing_damage,
+                "range": stats.range,
+                "gold": stats.gold as u32 * 10,
+                "lumber": stats.lumber as u32 * 10
+            }),
+        );
+        match new_slot {
+            None => println!("  {:<9} Warcraft I type {}: takes the place of Warcraft II's {} (unit {slot})", unit.name, unit.w1_kind, unit.like),
+            Some(_) => println!("  {:<9} Warcraft I type {}: a new unit in free slot {slot}, behaving like Warcraft II's {}", unit.name, unit.w1_kind, unit.like),
+        }
+        println!(
+            "            {} frames from {} ({} x {} canvas); Warcraft II rows take Warcraft I rows {:?}; {} team-colour masks; sheet {} x {}",
+            done.frames, done.old_frames, done.old_canvas.0, done.old_canvas.1, done.rows, done.masks, done.sheet.0, done.sheet.1
+        );
+        for note in &done.notes {
+            println!("            {note}");
+        }
+        if done.cut_off > 0 {
+            let canvas = w2_canvas(unit.w2_pixels);
+            println!("            {} frames reach past the {canvas} x {canvas} canvas and are cut at its edge", done.cut_off);
+        }
+        println!(
+            "            hit points {}, armor {}, damage {} + {}, range {}, gold {}, lumber {}",
+            stats.hit_points,
+            stats.armor,
+            stats.basic_damage,
+            stats.piercing_damage,
+            stats.range,
+            stats.gold as u32 * 10,
+            stats.lumber as u32 * 10
+        );
+    }
+
+    // the voice: Warcraft I's own lines over the Warcraft II files these units would play
+    let lines = voice_lines(&units, new_slot);
     let mut sounds = serde_json::Map::new();
     if !lines.is_empty() {
         std::fs::create_dir_all(dir.join("sounds"))?;
@@ -415,12 +541,12 @@ pub fn build(root: &Path, key: &str, new_slot: Option<u8>, out: Option<PathBuf>)
     let mut extension = serde_json::json!({
         "schema": 1,
         "id": id,
-        "version": "0.3.0",
+        "version": "0.4.0",
         "name": title,
         "description": description,
         "author": "Maxx444",
-        "units": [entry],
-        "rules": { "units": { slot.to_string(): { "hp": stats.hit_points, "gold": stats.gold as u32 * 10 } } }
+        "units": entries,
+        "rules": { "units": rules }
     });
     if !sounds.is_empty() {
         extension["sounds"] = serde_json::Value::Object(sounds);
@@ -429,51 +555,16 @@ pub fn build(root: &Path, key: &str, new_slot: Option<u8>, out: Option<PathBuf>)
     std::fs::write(
         dir.join("README.md"),
         format!(
-            "# {title}\n\nA trial unit for the Warcraft I port: Warcraft I's own art, rebuilt in Warcraft II's frame layout\nfrom the Warcraft I Remastered files on this computer. Not for sharing: the art is Blizzard's.\n"
+            "# {title}\n\nUnits for the Warcraft I port: Warcraft I's own art, rebuilt in Warcraft II's frame layout\nfrom the Warcraft I Remastered files on this computer. Not for sharing: the art is Blizzard's.\n"
         ),
     )?;
-
-    println!("wrote {}", dir.display());
-    match new_slot {
-        None => println!(
-            "  unit       {shown_name} (Warcraft I type {}): takes the place of Warcraft II's {} (unit {slot}), which is renamed and redrawn",
-            unit.w1_kind, unit.like
-        ),
-        Some(_) => println!(
-            "  unit       {shown_name} (Warcraft I type {}): a new unit in free slot {slot}, behaving like Warcraft II's {}",
-            unit.w1_kind, unit.like
-        ),
-    }
-    println!(
-        "  old sprite {} frames on a {} x {} canvas: {} rows of five",
-        old.frames.len(),
-        old.canvas.0,
-        old.canvas.1,
-        old.frames.len() / 5
-    );
-    println!(
-        "  frames     {} written ({} rows of five in Warcraft II's order: Warcraft I rows {:?}), {} team-colour masks",
-        pictures.len(),
-        unit.rows.len(),
-        unit.rows,
-        team.len()
-    );
-    let left_out: Vec<usize> = (0..old.frames.len() / 5).filter(|r| !unit.rows.contains(r)).collect();
-    if !left_out.is_empty() {
-        println!("             Warcraft I rows with no place in Warcraft II's layout, left out: {left_out:?}");
-    }
-    if cut_off > 0 {
-        println!("             {cut_off} frames reach past the {W2_CANVAS} x {W2_CANVAS} canvas and are cut at its edge");
-    }
-    println!("  sheets     art\\{art}.png {} x {}, art\\{art}_masks.png {} x {}", size.0, size.1, mask_size.0, mask_size.1);
-    println!("  numbers    hit points {}, gold {}", stats.hit_points, stats.gold as u32 * 10);
     match (lines.len(), new_slot) {
-        (0, Some(slot)) => println!("  voice      none: which voice files unit number {slot} plays is not known"),
+        (0, _) => println!("  voice      none replaced"),
         (n, Some(slot)) => println!(
             "  voice      {} Warcraft I lines over the {n} voice files of the hero whose number {slot} is; its portrait stays the hero's (the loader has no setting for it)",
             written.len()
         ),
-        (n, None) => println!("  voice      {} Warcraft I lines over {n} files of Warcraft II's shared Human voice (every Human man speaks with it)", written.len()),
+        (n, None) => println!("  voice      {} Warcraft I lines over {n} Warcraft II voice files of these units", written.len()),
     }
     println!("  next       w2r-loader extensions pack \"{}\"", dir.display());
     Ok(())
