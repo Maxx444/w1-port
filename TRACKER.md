@@ -186,6 +186,9 @@ First trial, one unit (the Human Footman):
 
 After the trial:
 
+- [ ] **Suggestion, needs review:** change five groups of stand-ins before giving them art: the Ogre, the dungeon monsters,
+      the elementals, Griselda and Garona, and the two upgrades that would turn Knights into the
+      Cleric's stand-in (proposed 2026-11-29, `docs/w1r-port-units-buildings-port-subplan.md`)
 - [ ] The other Warcraft I units, each with its own row order (Knight 15 rows for Warcraft II's
       14, Conjurer 13 for the Mage's 16, catapult 10 for the Ballista's 4)
 - [ ] Warcraft I's unit art, HD and classic, for all of them
