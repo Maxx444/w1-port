@@ -4,6 +4,7 @@ description = "Converts Warcraft: Orcs & Humans levels for Warcraft II Remastere
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

@@ -6,4 +6,5 @@ members = ["crates/w1-formats", "crates/w1r-port"]
 version = "0.0.1"
 edition = "2021"
 authors = ["Maxx444"]
+license = "MIT"
 publish = false

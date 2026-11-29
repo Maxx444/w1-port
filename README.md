@@ -47,6 +47,9 @@ from Blizzard's art and are ignored by git.
 
 ## References and licences
 
+- **Our own code and notes are under the MIT licence** (`LICENSE`). That covers what is written
+  in this repository. It does not cover Blizzard's games or anything made from their files, and
+  it does not change the terms of other people's projects named below.
 - Our code is written fresh from the game files. Format knowledge was also read from the Wargus project
   (`war1gus`, GPL-2.0); no code is copied or translated from it.
 - Warcraft II side: PUDForge (MIT) and Beau's `w2r-sdk` (MIT) may be linked or ported, with credit.

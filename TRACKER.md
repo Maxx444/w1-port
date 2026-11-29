@@ -206,7 +206,9 @@ After the trial:
       (tutorial, destroy, rescue). See `docs/references/war1edit-war1load-reference-2026-11-29.md`
 - [ ] Dungeon doors and mission exits (terrain markers 12 and 32, same reference)
 - [ ] Orc attack routes
-- [ ] How the computer plays: keeps and rebuilds what the level gave it (**parked**, plan item 4)
+- [ ] How the computer plays: keeps and rebuilds what the level gave it. **Third job** after the
+      units port and the unit numbers (Maxx444, 2026-11-29; plan item 4;
+      `docs/w1r-port-ai-reminder-system-subplan.md`)
 - [ ] Briefings
 - [ ] All 24 missions playable in order
 

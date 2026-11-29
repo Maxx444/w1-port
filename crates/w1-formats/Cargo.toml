@@ -4,6 +4,7 @@ description = "Readers for Warcraft: Orcs & Humans (Remastered layout) game file
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

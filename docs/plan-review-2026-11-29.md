@@ -97,7 +97,7 @@ which file it is for.
 
 ### AI reminder system (`...ai-reminder-system-subplan.md`)
 
-- **E17. Decide whether this is parked.** The broader plan makes it the third job; Maxx444
+- **E17. Settled 2026-11-29: it is the third job** (Maxx444). The question was: The broader plan makes it the third job; Maxx444
   parked "how the Warcraft I computer plays" earlier (plan, open question 4). One of the
   two has to change.
 - **E18. Use what is already read.** `docs/formats.md`, "Reminders of the lost", has the

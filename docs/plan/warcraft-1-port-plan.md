@@ -238,7 +238,9 @@ Done, in `w2rML-w1r-port` (see its `docs/phase0-findings.md` and `docs/formats.m
      section it does not know?).
    - Not checked: whether a plugin of ours can add its own lobby setting; what happens on our
      maps when the host turns Classic Balance on.
-4. **For later review (Maxx444 asked on 2026-11-26 to save this): how the computer should play.**
+4. **Decided 2026-11-29 (Maxx444): how the computer should play is the third job**, after the units
+   port and the unit numbers, as `docs/w1r-port-ai-reminder-system-subplan.md` orders it. (Saved
+   for review on 2026-11-26; no longer parked.)
    - Warcraft I's computer has no build order. It keeps what the level gave it: it rebuilds each
      lost building where it stood and retrains each lost fighter for the same post. A level's
      starting units are also the computer's plan.
