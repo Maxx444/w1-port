@@ -11,13 +11,15 @@ is in `docs/formats.md` and `docs/phase0-findings.md`.
 
 | | Total | Built as maps | Played in the game |
 |---|---|---|---|
-| Warcraft I's own levels | 71 | 3 | 3 |
+| Warcraft I's own levels | 71 | 71 (187 maps) | 6 |
 | Fan levels of 1995-96 | 45 | 45 | 5 |
 
-The 71 are 24 campaign missions, 42 custom maps, 4 demo levels and 1 test level.
+The 71 are 24 campaign missions, 42 custom maps, 4 demo levels and 1 test level. A custom map
+with several possible starts gives one map per start, which is how 71 levels make 187 maps.
 By tileset: 27 forest, 26 swamp, 18 dungeon. All 45 fan levels are forest.
 
-**Next up:** convert all 71 of Warcraft I's own levels (section 4).
+**Next up:** the units and buildings port (section 5). Before it, if wanted: start more of the
+187 maps in the game (section 4).
 
 ## 1. Reading Warcraft I (done)
 
@@ -46,7 +48,9 @@ Terrain and tilesets:
       255 apart). 26 of the 71 levels use swamp
 - [ ] Rock table: a blast next to rock, in the game
 - [x] Roads drawn by Warcraft I's own piece rule (decoration: Warcraft II has no road rule)
-- [ ] Wall runs from level files, breakable walls, dungeon doors
+- [x] Wall runs from level files: laid by Warcraft I's own piece rule, as terrain that blocks
+      (in the game 2026-11-28, Human mission 9: the walls round the Orc base stand)
+- [ ] Walls that can be knocked down, dungeon doors
 
 Maps:
 
@@ -113,24 +117,83 @@ Not known and not blocking:
 
 ## 4. All of Warcraft I's own levels as maps
 
-- [x] Human mission 1
-- [x] Human mission 3 (swamp; started in the game 2026-11-28, not played through)
-- [x] Human mission 4 (dungeon; in the game 2026-11-24: Ogres fight, walls hold, the Lothar
-      rescue works)
-- [ ] The other 9 Human missions
-- [ ] The 12 Orc missions
-- [ ] The 42 custom maps (each has several possible starts)
-- [ ] Decide what to do with the 4 demo levels and the test level
+Built (by the tool, 2026-11-28: `w1port all` writes 187 maps, none fails, no unit left out):
 
-## 5. Units and buildings port (not started)
+- [x] All 12 Human missions
+- [x] All 12 Orc missions
+- [x] All 42 custom maps, one map per possible start (158 maps)
+- [x] The 4 demo levels and the test level (built like the rest; whether they are worth keeping
+      is not decided)
+
+Started in the game (it loads, the ground, buildings and units are right at the start):
+
+- [x] Human mission 1 (played to victory twice)
+- [x] Human mission 3 (swamp, 2026-11-28)
+- [x] Human mission 4 (dungeon; 2026-11-24: Ogres fight, walls hold, the Lothar rescue works)
+- [x] Human mission 9 (swamp, two computer sides, walls; 2026-11-28)
+- [x] Orc mission 1 (swamp, the player is Orc; 2026-11-28)
+- [x] Custom map one_d01 (dungeon; 2026-11-28)
+- [ ] The other 20 missions and 41 custom maps: built, not started in the game
+- [ ] Any mission played through other than Human mission 1
+
+Known gaps in these maps:
+
+- [ ] 4 custom-map starts where a Human Blacksmith has no room (one_f01 starts 2 and 4, one_s01
+      starts 1 and 3): the game will leave it out
+- [ ] Two-player custom maps make the second player a computer
+
+## 5. Units and buildings port (started 2026-11-28)
 
 Through the Mod Loader's extension format. This is where the stand-ins are replaced.
 
-- [ ] Warcraft I's unit art, HD and classic
-- [ ] Warcraft I's building art at Warcraft I's sizes (Town Hall 3 x 3, Blacksmith 2 x 2); the
-      map writer then reads the port's sizes and stops moving things
+Decided by Maxx444 on 2026-11-28:
+
+- **Units replace the stock Warcraft II ones** (the loader renames and redraws a stock unit),
+  because the maps, the computer's scripts and the buttons all name stock units. Adding them as
+  new units beside Warcraft II's is for a separate project (both games' units in one match),
+  which has its own session. The art is built once and serves both.
+- **Buildings get Warcraft I's size and the cells Warcraft I gives them** (Town Hall 3 x 3,
+  Blacksmith 2 x 2), not the stand-in's.
+
+First trial, one unit (the Human Footman):
+
+- [x] How the loader takes a unit with its own art, read from its sample extension: an HD sheet,
+      a sheet of team-colour masks, and a classic sprite it can make itself from the HD sheet
+- [x] Warcraft I's Footman art rebuilt in Warcraft II's frame layout (`w1port unit footman`):
+      60 frames and 60 masks, checked by eye as a grid
+- [x] The loader's own tool packs it and reads it back, both ways: as a replacement ("Renames
+      Footman to Footman with its own art") and as a new unit (`--new-slot 20`: "Adds Footman
+      (Warcraft I) (type 20, like Footman), trained at Barracks, with its own art")
+- [x] Size beside Warcraft II's Footman, as a mock-up at game scale
+      (`out\game-test\2026-11-28-footman-size-mockup.png`): shorter (248 pixels against 321,
+      facing down) but wider (285 against 225); the two read as much the same size
+- [x] **Seen in the game, 2026-11-29** (an Arcade game on `W1 human06` against the computer,
+      hosted with Maxx444): the Barracks has a fifth button, W, "Train Footman (Warcraft I)",
+      400 gold; the unit comes out with 60 hit points, Warcraft I's art and the player's colour
+      on its shield. Pictures in `out\game-test\2026-11-29-*.jpg`
+- [x] Size beside a Warcraft II Footman in the game: the two stand the same size, Warcraft I's
+      wider and squatter, as the mock-up said
+- [ ] Does the walk cycle run in the right order, and the attack? Not looked at frame by frame
+- [ ] **Portrait.** As a new unit in number 20 it wears Alleria's portrait: 20 is her number,
+      and the loader (tool 2.3.0) has no setting for a unit's portrait. As a replacement it will
+      wear the Warcraft II Footman's. A Warcraft I portrait needs something from the loader.
+      Maxx444 asked on 2026-11-29 to try Danath's number, 46, for a footman-like face:
+      `w1port unit footman --new-slot 46`, package 0.3.0, installed; not seen in a game yet
+- [x] **Voice.** In number 20 it spoke with Alleria's nine lines (Maxx444, 2026-11-29). Fixed in
+      the package: Warcraft I's Human lines go over them (`w1-footman-new` 0.2.0, "Replaces 9
+      game sounds"). The replacement package puts them over Warcraft II's shared Human voice
+      (22 files). Not heard in a game yet
+
+After the trial:
+
+- [ ] The other Warcraft I units, each with its own row order (Knight 15 rows for Warcraft II's
+      14, Conjurer 13 for the Mage's 16, catapult 10 for the Ballista's 4)
+- [ ] Warcraft I's unit art, HD and classic, for all of them
+- [ ] Warcraft I's building art at Warcraft I's sizes and cells (decided, see above); the map
+      writer then reads the port's sizes and stops moving things. Not checked: whether the loader
+      lets a redrawn building change its size
 - [ ] Names, tooltips, portraits
-- [ ] Sounds
+- [ ] Sounds (the Human voice is done with the Footman trial; the Orc voice, weapons, buildings are not)
 - [ ] Spells, and summoned creatures with a timed life
 - [ ] Upgrades
 - [ ] The Warcraft I balance switch (**parked**, plan item 5)
@@ -138,7 +201,10 @@ Through the Mod Loader's extension format. This is where the stand-ins are repla
 
 ## 6. Missions (not started)
 
-- [ ] Goals (Human mission 1: build 6 farms and a barracks)
+- [ ] Goals (Human mission 1: build 6 farms and a barracks). Lead, 2026-11-29: the level header
+      has a mission-flags byte (0x8E) and a rescue count (0x92); the flags fit ten levels
+      (tutorial, destroy, rescue). See `docs/references/war1edit-war1load-reference-2026-11-29.md`
+- [ ] Dungeon doors and mission exits (terrain markers 12 and 32, same reference)
 - [ ] Orc attack routes
 - [ ] How the computer plays: keeps and rebuilds what the level gave it (**parked**, plan item 4)
 - [ ] Briefings

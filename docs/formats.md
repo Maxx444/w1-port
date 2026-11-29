@@ -239,6 +239,12 @@ Three tables in the game give one entry per type, and `w1port units` prints them
 - Header fields 0x3A-0x5B, 0x88-0x93, 0x98-0xC9, 0xCC, 0xCE.
 - `.vcm` values 12 and 32 (dungeons).
 
+**Leads for all of these, 2026-11-29:** the third-party editor War1Edit names them (mission
+flags at 0x8E, rescue count at 0x92, the computer's attack settings, building timings, music,
+start camera; 12 = dungeon door, 32 = mission exit). Ten levels of the game's own files fit its
+names. See `docs/references/war1edit-war1load-reference-2026-11-29.md`. The reader has not been
+changed yet: each field is to be checked on all 71 files first.
+
 ### The older layout: `test.bin`
 
 `test.bin` (resource numbers 132 and 133) is an early draft of Human mission 1: the same map
@@ -944,6 +950,23 @@ What follows from it:
   one beside it). The game's table of rotating palette runs was read again for the swamp: 38-47
   and 88-95 inside the terrain's entries, as the converter assumes.
 
+**All 71 of the game's own levels, 2026-11-28.** `w1port all` writes every level, and every
+start of every custom map, into `out\maps`: 187 maps, none fails, no unit is left without a
+stand-in. A custom map with several possible starts (Warcraft I picks one each time the map is
+played) gives one map per start, named `W1 one_f01 start 2`.
+
+Wall runs are now laid: listed like road runs and walked the same way, each wall cell getting
+the piece that fits its four neighbours (`WALL_PIECE`; the wall tiles are the twelve after the
+ten fog tiles). They are written as terrain that blocks; knocking them down is not built. 13
+levels have walls (Human missions 7 and 9 to 12, Orc missions 7 and 9 to 12, custom maps
+one_f05, one_f07 and one_s05).
+
+Started in the game the same day (Claude playing, classic graphics): Orc mission 1 (swamp, the
+player Orc: hall, farm, four men, food 4 of 5, as the level has), Human mission 9 (swamp, two
+computer sides in two colours, food 9 of 13; the Orc base in the south-west has its road grid,
+its buildings and its walls), custom map one_d01 (dungeon: the room, its carpet and shelves,
+the one unit). Not started: the other 20 missions and 41 custom maps.
+
 All 45 saves convert. PUDForge draws "Lands End" as a real level: a Human town with its roads, an
 Orc base inside walls, seven gold mines, a bridge (`out\fan-lands-end.png`).
 
@@ -978,6 +1001,104 @@ screenshot; pictures in `out\game-test\2026-11-27-lands-end-*.jpg`):
   first 80 minutes it did not come to the player's town. Whether it builds or trains was not
   seen.
 - Stacked men and stacked buildings: not in this level; see the four checks of 2026-11-28 above.
+
+## Unit art: a Warcraft I unit as a Mod Loader extension
+
+First worked out on 2026-11-28 with one unit, the Human Footman (`w1port unit footman`,
+`crates/w1port/src/unitart.rs`). **Not seen in the game yet.**
+
+**What the loader wants** (read from its sample extension "Ranger Captain", version 0.1.0, and
+its own tool's messages; loader tool 2.3.0):
+
+- `extension.json` with a `units` entry: `slot` (a free Warcraft II unit number, 20 in the
+  sample), `name`, `like` (the Warcraft II unit whose behaviour it copies), `art` (a file name),
+  `train` (where it is trained), `hotkey`; and `rules.units.<slot>` for its numbers (`hp` and
+  `gold` are the two keys seen).
+- `art/<art>.png` + `.json`: the HD frames, a TexturePacker sheet, frames named `<art>_0` up.
+- `art/<art>_masks.png` + `.json`: the team-colour masks, frames named `<art>_0_team` up. Not
+  every frame needs one.
+- `art/<art>.grp`: the classic sprite. `extensions pack` makes it from the HD sheet when it is
+  missing ("made from the HD art, 60 frames of 72x72").
+- The loader's template says rules "only apply in a lobby game, a computer opponent is fine;
+  single-player ignores them".
+- **A unit entry either adds a unit or redraws one.** Asked of the loader's tool for every unit
+  number (2026-11-28): there are 110, numbered 0 to 109, and no more ("there is no unit 110").
+  Fifteen are free and take a new unit with a `like`: **20-25, 34-37, 44, 46-48 and 54**. The
+  other 95 are stock units; an entry for one of them must have no `like` ("a stock type is only
+  renamed and redrawn"), which is how an existing unit gets another name and other art.
+  Warcraft I has 14 army units, 5 heroes and special units, 10 creatures and 21 buildings: as
+  new units only the 14 army units would fit beside all of Warcraft II's.
+
+**How the two games' unit sheets differ:**
+
+| | Warcraft I Remastered | Warcraft II Remastered |
+|---|---|---|
+| Sheets | `hd\units\units_human_sprites` (+ `_masks`), frames `human/grunt.grp/grunt_N` | `hd\unit\units_human_common_sprites`, frames `grunt_N` |
+| Frames per row | 5 facings (the game mirrors the rest) | the same |
+| Footman | 65 frames, 13 rows | 60 frames, 12 rows |
+| Row order | walk, attack, death, walk, attack, death, walk, attack, death, walk, attack, walk, attack | 5 walk rows, 4 attack rows, 3 death rows |
+| A frame's canvas | only as large as that frame of the old sprite: 16 HD pixels per old pixel plus a border (340 for a 17-pixel frame; the border is 34 a side, 32 in one case seen) | a fixed square, 608 for a 72-pixel unit, the unit at its middle |
+| Where the frame sits | in the old sprite file, `art\unit\human\grunt.grp`: 2 bytes frame count, 1 byte each canvas width and height, then per frame 1 byte each x offset, y offset, width, height and 4 bytes of data offset | in the sheet's JSON (`spriteSourceSize`) |
+
+The Human Footman's files are called `grunt` in both games.
+
+**Two ways to write it.** `w1port unit footman` writes a replacement: an entry for the stock
+Footman's number with a name and art and no `like`, which the loader reads back as "Renames
+Footman to Footman with its own art". This is the port's way (Maxx444, 2026-11-28).
+`w1port unit footman --new-slot 20` writes the same art as a new unit in a free number, trained
+at the Barracks. The art files are the same either way. (An extension's name may be 40 bytes.)
+
+**Size beside Warcraft II's Footman**, drawn as a mock-up with each 608 canvas on the middle of
+a 216-pixel cell (`out\game-test\2026-11-28-footman-size-mockup.png`). Trimmed frames: facing
+down, Warcraft II 225 x 321 and Warcraft I 285 x 248; facing right, 276 x 261 and 214 x 245. So
+at the port's scale Warcraft I's Footman is shorter but wider, and the two read as much the same
+size. (An earlier note that Warcraft I's units would look clearly smaller was a guess, and wrong
+for this unit.) Both overhang their cell; the frames include border and shadow.
+
+**Seen in the game, 2026-11-29.** How an extension gets into a game, found by doing it:
+
+- The loader runs extensions only in an **Arcade game** (its log says "not an Arcade game: every
+  mod feature is off" in any other lobby). Multiplayer, Games tab, **Host Arcade**: a `.w2rx`
+  lying in `Saved Games\Warcraft2Remastered\w2r\extensions` shows in the Library; Add, Next,
+  pick the map, Create. A plain single-player game does not carry one.
+- An Arcade lobby is listed on Community's Games tab for players with the mod, with an automatic
+  password they do not have to type. The loader option "List Games I Host On Community" is what
+  lists it.
+- The game has to be signed in to Battle.net's multiplayer or Create does nothing (log:
+  "connected 0"). Twice the first start after Battle.net came up was not signed in and the second
+  was.
+- In the game the Barracks has a fifth button, W, and the unit works: its own art, team colour,
+  60 hit points, 400 gold. Beside a Warcraft II Footman it stands the same size.
+- **Number 20 is Alleria's.** The free unit numbers are mostly the heroes' (20 Alleria, 21 Teron,
+  22 Kurdran, 23 Dentarg, 24 Khadgar, 25 Grom, 44 Turalyon, 46 Danath, 47 Kargath). A new unit
+  there still gets the hero's portrait and the hero's own voice (`Data\Gamesfx\Aleria`: three
+  "what", three "yes", three annoyed). A unit entry has only `slot`, `name`, `like`, `art`,
+  `art_eras`, `train`, `hotkey`: no portrait. Sounds can be replaced by path, so the tool now
+  writes Warcraft I's Human lines (`data\sound\sfx\hwhat1.wav` and so on, 8-bit at 11025, made
+  16-bit at 22050 like Warcraft II's own) over the hero's nine files, or over the shared Human
+  voice (`Gamesfx\Human`, 22 files) when the unit takes a stock unit's place.
+- The loader also has a larger package kind it calls a **conversion** (its own example is
+  "Rituals of Rebirth": maps with their unit rules, names, art, sounds, computer opponents and a
+  campaign as maps). Its file names include portraits and icons. Not tried; the loader seems to
+  know conversions by name, so this is a question for Beau.
+
+**A crash that was not the Footman's.** Two Arcade games on 2026-11-28 crashed a minute in, at
+the same instruction (`0x4EB464` with the game loaded at `0x400000`). That routine swaps a tree's
+tile for its stump when the tree is cut. Both games were stock maps played on the test copy,
+whose forest tileset files are the Warcraft I ones, and a stock map's tree tile numbers do not
+fit them. So: **no stock forest maps on the test copy** while it holds the Warcraft I tileset,
+and cutting a tree on a Warcraft I map there still has to be tried.
+
+**What the tool does:** for each Warcraft II row it takes one Warcraft I row (Footman: rows 0, 3,
+6, 9, 11 walking, 1, 4, 7, 10 attacking, 2, 5, 8 dying; row 12, a fifth attack frame, has no
+place and is left out). Each frame is shrunk from 16 to 13.5 HD pixels per old pixel, the same
+step as the terrain (a cell is 259 HD pixels in one game and 216 in the other), and put on the
+608 canvas so that the middle of the old 48 x 48 canvas is the middle of the new one. Masks go
+the same way. The row order was read off the frames by eye, not from the game's animation
+tables, so the walk cycle's order is a guess until it is seen moving.
+
+Frame counts of the other Human units, for later: Knight 75 for Warcraft II's 70, Peasant 65 for
+65, Archer 50 for 50, Conjurer 65 for the Mage's 80, Cleric 60, catapult 50 for the Ballista's 20.
 
 ### Where the fan levels came from: the Warcraft Saved Game Editor
 

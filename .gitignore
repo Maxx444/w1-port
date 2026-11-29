@@ -9,3 +9,11 @@
 *.w2cv
 # pictures cut from Blizzard art, kept for showing to other modders; never committed
 /share/
+
+# third-party tools dropped in for a look (no licence seen): never commit
+/War1Edit*
+/War1Load*
+
+# a session's working note on the Mod Loader's limits; kept locally, not for the repository
+/docs/w2r-mod-loader-limits.md
+/docs/comparison.md

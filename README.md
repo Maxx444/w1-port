@@ -16,6 +16,9 @@ cargo run -p w1port -- render one_f01 --variant 3  # custom maps have several po
 cargo run -p w1port -- units                       # every unit type, its hit points, size, where it is used
 cargo run -p w1port -- tileset forest              # a tileset as Warcraft II files (classic, tables, HD, minimap), in out\
 cargo run -p w1port -- pud human01                 # a level as a Warcraft II map with Warcraft I's unit numbers, in out\maps
+cargo run -p w1port -- all                         # every level and every start of every custom map: 187 maps
+cargo run -p w1port -- unit footman                # a trial: Warcraft I's Footman in place of Warcraft II's, as a Mod Loader extension folder in out\ext
+cargo run -p w1port -- unit footman --new-slot 20  # the same art as a new unit beside Warcraft II's
 cargo run -p w1port -- save <file.SAV>             # say what a saved game of the 1994 game (a fan level) holds
 cargo run -p w1port -- pud <file.SAV>              # a fan level as a Warcraft II map, in out\fan-maps
 cargo run -p w1port -- install --copy <test copy> forest dungeon   # copy built tilesets and maps into a TEST COPY of Warcraft II

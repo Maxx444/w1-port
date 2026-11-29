@@ -1,4 +1,5 @@
 mod atlas;
+mod unitart;
 
 use clap::{Parser, Subcommand};
 use std::collections::BTreeMap;
@@ -183,6 +184,29 @@ enum Command {
         /// Leave Warcraft II's own unit numbers in the map instead of writing Warcraft I's
         #[arg(long)]
         stock_units: bool,
+    },
+    /// Write every level of the game as a Warcraft II map, into out\maps. A custom map with
+    /// several possible starts gives one map per start
+    All {
+        /// The Warcraft II Remastered folder
+        #[arg(long, default_value = DEFAULT_W2)]
+        w2: PathBuf,
+        /// Leave Warcraft II's own unit numbers in the maps instead of writing Warcraft I's
+        #[arg(long)]
+        stock_units: bool,
+    },
+    /// A trial: write one Warcraft I unit's art as a Mod Loader extension folder, into out\ext.
+    /// It takes the place of its Warcraft II counterpart unless --new-slot is given
+    Unit {
+        /// Which unit: footman
+        name: String,
+        /// Make it a new unit beside the Warcraft II one instead, in this free unit number
+        /// (20-25, 34-37, 44, 46-48 or 54)
+        #[arg(long)]
+        new_slot: Option<u8>,
+        /// Folder to write into (default: out/ext/w1-<name>)
+        #[arg(long)]
+        out: Option<PathBuf>,
     },
     /// Write a Warcraft I tileset as Warcraft II tileset files (classic files, sheets, minimap colours), into the out folder
     Tileset {
@@ -439,6 +463,8 @@ struct Built {
     /// The road table and the tile its first row stands for.
     road: TileTable,
     road_first: usize,
+    /// The wall table: rows 1-12 are the standing wall pieces, tiles 10-21.
+    wall: TileTable,
 }
 
 fn build_tileset(root: &Path, name: &str, slot: &Slot, w2_data: &Path) -> Result<Built, Box<dyn std::error::Error>> {
@@ -484,7 +510,7 @@ fn build_tileset(root: &Path, name: &str, slot: &Slot, w2_data: &Path) -> Result
     let trees = (tree.tiles() > 1).then_some((&tree_bytes[..], road_first + road.tiles()));
     let made = W2Tileset::convert(&w1, &classes, &base_ppl, animated, &W2_LOOPS[slot.era as usize], trees)?;
     let checked = made.verify(&w1)?;
-    Ok(Built { file, w1, made, checked, road, road_first })
+    Ok(Built { file, w1, made, checked, road, road_first, wall })
 }
 
 fn tileset(root: &Path, name: &str, slot: Option<&str>, w2: &Path, out: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
@@ -764,8 +790,11 @@ fn source_from_level(root: &Path, level_name: &str, variant: usize) -> Result<Ma
         182 => "dungeon",
         other => return Err(format!("resource {other} is not a tileset this tool knows").into()),
     };
+    // A custom map has several possible starts (the game picks one each time it is played). Each
+    // becomes a map of its own, named by its start, counted from 1.
+    let name = if l.level.variants() > 1 { format!("{level_name} start {}", variant + 1) } else { level_name.to_string() };
     Ok(MapSource {
-        name: level_name.to_string(),
+        name,
         tileset_name,
         placed: l.level.placement(variant),
         race: l.level.race,
@@ -776,6 +805,34 @@ fn source_from_level(root: &Path, level_name: &str, variant: usize) -> Result<Ma
         folder: "maps",
         trust_passability: false,
     })
+}
+
+/// Writes every level, and every start of every custom map, as maps. One that fails does not
+/// stop the rest; the failures are listed at the end.
+fn make_all(root: &Path, w2: &Path, stock_units: bool) -> Result<(), Box<dyn std::error::Error>> {
+    let (mut written, mut failed) = (0, Vec::new());
+    for name in level_names(root)? {
+        let starts = match load(root, &name) {
+            Ok(l) => l.level.variants(),
+            Err(e) => {
+                failed.push(format!("{name}: {e}"));
+                continue;
+            }
+        };
+        for variant in 0..starts {
+            let made = source_from_level(root, &name, variant).and_then(|source| make_pud(root, source, None, w2, None, stock_units));
+            match made {
+                Ok(()) => written += 1,
+                Err(e) => failed.push(format!("{name}, start {}: {e}", variant + 1)),
+            }
+        }
+    }
+    println!();
+    println!("{written} maps written, {} failed", failed.len());
+    for f in &failed {
+        println!("  FAILED  {f}");
+    }
+    Ok(())
 }
 
 /// A short fingerprint of a file's bytes (FNV-1a, 16 bits shown), so two fan levels with the same
@@ -1004,6 +1061,44 @@ fn make_pud(
             sqm[i] = class.movement();
             regm[i] = class.action();
         }
+    }
+
+    // Walls. Listed as runs like the roads and laid by the same walker; each wall cell gets the
+    // piece that fits which of its four neighbours are wall too (`WALL_PIECE`, a row of the wall
+    // table; the wall tiles come straight after the ten fog tiles). They are written as terrain
+    // that blocks. Warcraft I's walls can be knocked down; these cannot yet.
+    let mut is_wall = vec![false; cells];
+    for run in &placed.walls {
+        for (x, y) in run.cells() {
+            if x < MAP_SIZE && y < MAP_SIZE {
+                is_wall[y * MAP_SIZE + x] = true;
+            }
+        }
+    }
+    let mut wall_cells = 0;
+    for i in 0..cells {
+        if !is_wall[i] {
+            continue;
+        }
+        let (x, y) = ((i % MAP_SIZE) as i32, (i / MAP_SIZE) as i32);
+        let wall_at = |dx: i32, dy: i32| {
+            let (nx, ny) = (x + dx, y + dy);
+            (0..MAP_SIZE as i32).contains(&nx) && (0..MAP_SIZE as i32).contains(&ny) && is_wall[ny as usize * MAP_SIZE + nx as usize]
+        };
+        let neighbours = wall_at(0, -1) as usize | (wall_at(-1, 0) as usize) << 1 | (wall_at(1, 0) as usize) << 2 | (wall_at(0, 1) as usize) << 3;
+        let row = built
+            .wall
+            .rows
+            .get(tiletables::WALL_PIECE[neighbours] as usize)
+            .map(|r| (r[0] & 0x0FFF) as usize)
+            .filter(|r| *r >= 1)
+            .ok_or("the wall table has no row for a wall piece")?;
+        let tile = tiletables::FOG_TILES + row - 1;
+        let class = *built.made.classes.get(tile).ok_or_else(|| format!("wall tile {tile} is past the tileset"))?;
+        mtxm[i] = built.made.tile_ids[tile];
+        sqm[i] = class.movement();
+        regm[i] = class.action();
+        wall_cells += 1;
     }
 
     // Players. Warcraft I's player 0 is the person. Player 4 holds neutral things: gold mines go
@@ -1385,7 +1480,10 @@ fn make_pud(
         println!("  trees      {cuttable} cells of forest that can be cut");
     }
     if !placed.walls.is_empty() {
-        println!("  NOT WRITTEN: {} wall runs (placing them is not built yet)", placed.walls.len());
+        println!(
+            "  walls      {} runs -> {wall_cells} wall cells (they block; knocking them down is not built yet)",
+            placed.walls.len()
+        );
     }
     for note in &source.notes {
         println!("  note       {note}");
@@ -1599,6 +1697,8 @@ fn main() {
             let source = if is_save { source_from_save(Path::new(&level)) } else { source_from_level(&root, &level, variant) };
             source.and_then(|source| make_pud(&root, source, slot.as_deref(), &w2, out, stock_units))
         }
+        Command::All { w2, stock_units } => make_all(&root, &w2, stock_units),
+        Command::Unit { name, new_slot, out } => unitart::build(&root, &name, new_slot, out),
         Command::Install { copy, tilesets } => install(&copy, &tilesets),
         Command::Seam { sheet, first, second, vertical } => seam(&sheet, &first, &second, vertical),
         Command::Fit { hd, hd_prefix, classic, classic_prefix } => fit(&hd, &hd_prefix, &classic, &classic_prefix),

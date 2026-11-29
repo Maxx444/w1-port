@@ -214,6 +214,13 @@ Done, in `w1-port` (see its `docs/phase0-findings.md` and `docs/formats.md`):
 2. Is the first milestone "Human mission 1 playable with stock W2 units" the right one?
 3. Talk to Beau now about a Total conversions entry, or only once Layer 1 works? (Terrain art of our
    own depends on it: see the Phase 0 result.)
+6. **Decided (Maxx444, 2026-11-28): how units and buildings come in.**
+   - Units replace the stock Warcraft II ones (the loader renames and redraws a stock unit). The
+     maps, the computer's scripts and the buttons name stock units, and Warcraft I's roster does
+     not fit in the loader's 15 free unit numbers anyway.
+   - Buildings get Warcraft I's size and the cells Warcraft I gives them, not the stand-in's.
+   - Both games' units in one match is a separate project with its own session. The port builds
+     each unit's art once so that project can reuse it.
 5. **Parked with the units port (Maxx444, 2026-11-27): a Warcraft I balance switch.**
    - Wanted: on a Warcraft I map the balance defaults to Warcraft I's, unless the host selects
      otherwise.
