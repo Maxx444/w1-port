@@ -62,7 +62,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 
 ### 5. Cross-project reference process
 - Maintain a living “What we take from OdinWar1” section (or companion doc) so later subplans stay aligned.
-- Note the source of any borrowed ideas or ported code so they can be checked against w1r. Code from OdinWar1 may be used or ported under its license and with Guffzilla’s permission, provided it does not contain leaked PlayStation source code.
+- Note the source of any borrowed ideas or ported code so they can be checked against w1r. Code from OdinWar1 may be used or ported under its license and with Guffzilla’s permission.
 
 ## Suggested Subplans (ordered)
 
@@ -76,12 +76,12 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 
 ## Notes
 - This is a planning document only. No code or repo changes are implied until explicitly requested.
-- OdinWar1 code may be used or ported where it fits w1port’s architecture, under its license and with Guffzilla’s permission. Exclude any leaked PlayStation source code. All behavior must still be validated against w1r.
+- OdinWar1 code may be used or ported where it fits w1port’s architecture, under its license and with Guffzilla’s permission. All behavior must still be validated against w1r.
 
 ## Credits / Acknowledgments
 
 - **Warcraft I Remastered (w1r)** — functional baseline for all behavior, stats, AI, and conversion output.
-- **OdinWar1 (guffzilla/war1)** — reference for reverse-engineered native AI logic (AI Reminder System, attack routes, focus, production priorities) and recovered data tables from classic war1. Relevant logic and code may be ported where it fits w1port’s architecture and is validated against w1r. Guffzilla has given permission to use the source as we see fit under the license, excluding any leaked PlayStation source code.
+- **OdinWar1 (guffzilla/war1)** — reference for reverse-engineered native AI logic (AI Reminder System, attack routes, focus, production priorities) and recovered data tables from classic war1. Relevant logic and code may be ported where it fits w1port’s architecture and is validated against w1r. Guffzilla has given permission to use the source as we see fit under the license.
 - **W2R Mod Loader** — runtime platform for playing converted w1port content inside Warcraft II Remastered.
 
 ---
