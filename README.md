@@ -1,7 +1,7 @@
 # w2rML-w1r-port
 
 Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader.
-Development build, private, by Maxx444. Work in progress: today it only *reads* Warcraft I.
+Development build by Maxx444. Work in progress: today it only *reads* Warcraft I.
 
 It converts from **your own installed games**. No Blizzard art, sound or maps are in this repository,
 and nothing it produces may be committed or hosted (see `.gitignore`).
