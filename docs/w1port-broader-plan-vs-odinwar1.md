@@ -55,19 +55,23 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 - All runtime AI that cannot live in a PUD goes into a W2R Mod Loader plugin (`game.read` + likely `hooks.raw`, `affects_simulation: true`).
 
 ### 4. Missions & packaging
-- Encode mission goals, briefings, and victory conditions.
+- Encode mission goals, victory conditions, and **campaign briefings / cinematics**.
+- Briefings and cinematics are content that sit on top of the converted maps; they can be authored once the maps load cleanly and do not block unit or AI work.
 - Package as a Mod Loader total conversion (or campaign data pack once terrain/art path is settled with the loader maintainer).
 
 ### 5. Cross-project reference process
 - Maintain a living “What we take from OdinWar1” section (or companion doc) so later subplans stay aligned.
 - Cite provenance; do not copy code.
 
-## Suggested Subplans (to draft next)
-1. Reminder / rebuild plugin (design draft already exists).
-2. Attack routes consumption.
-3. Unit priority / production tables.
-4. Tileset edge-case checklist.
-5. Full 71-level conversion status tracker.
+## Suggested Subplans (ordered)
+
+1. **Units & buildings port** (art, sizes, names, tooltips, portraits, sounds, basic spells/upgrades) — highest priority; establishes real W1 units and correct placement sizes.
+2. **Unit stats, priorities & production tables** — data fidelity for HP/armor/damage/cost and production weights (feeds converter and AI).
+3. **Reminder / rebuild plugin** (design draft already exists) — first runtime AI piece.
+4. **Attack routes consumption** (draft exists) — second runtime AI piece.
+5. **Campaign briefings & cinematics** — mission presentation layer (goals, briefings, cutscenes). Can start once maps are playable; does not block units or AI.
+6. **Tileset edge-case checklist** & **Full 71-level conversion status tracker** — supporting / parallel work.
+7. **Multiplayer** — preserve every existing w1r multiplayer function and only add to or enhance it, using the W2R multiplayer system. Comes after single-player content (units, AI, missions) is solid so nothing is lost.
 
 ## Notes
 - This is a planning document only. No code or repo changes are implied until explicitly requested.
