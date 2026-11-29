@@ -1,6 +1,6 @@
 # w2rML-w1r-port
 
-Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader.
+Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader. MIT licensed.
 Development build by Maxx444. Work in progress: today it only *reads* Warcraft I.
 
 It converts from **your own installed games**. No Blizzard art, sound or maps are in this repository,
@@ -53,3 +53,7 @@ from Blizzard's art and are ignored by git.
 - Our code is written fresh from the game files. Format knowledge was also read from the Wargus project
   (`war1gus`, GPL-2.0); no code is copied or translated from it.
 - Warcraft II side: PUDForge (MIT) and Beau's `w2r-sdk` (MIT) may be linked or ported, with credit.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Each crate also carries a `LICENSE-MIT`.
