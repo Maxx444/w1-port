@@ -1,0 +1,84 @@
+# Draft: Unit Stats, Priorities & Production Tables for w1r-port
+
+**Project:** Maxx444/w2rML-w1r-port (w1r-port)  
+**Date:** 2026-11-29  
+**Status:** Draft for review  
+**Priority:** Second subplan (after units & buildings port)
+
+## Purpose
+
+Centralize accurate Warcraft I unit and building stats (HP, armor, damage, range, cost, build time, sight, speed) plus production priorities and weights so the converter and any future AI plugin read from one authoritative set of tables.
+
+Today the converter embeds a subset of numbers directly into PUDs. The goal is to move that data into a single source (later consumed by `.w2rx` or the plugin) that matches w1r.
+
+**Baseline rule:** Every number and priority must be checked against **w1r (Warcraft I Remastered)**.  
+OdinWar1 supplies reverse-engineered native tables as a design reference only.
+
+## Scope
+
+- Unit stats already partially extracted (types 0–51: HP, armor, damage, range, cost, build time).
+- Remaining gaps: sight, speed, full cost/build-time verification, upgrades, spells, damage luck rule, Keep/Castle upgrade path.
+- Production priorities and weights (which units the computer prefers to build, and in what order).
+- Alignment with the unit type IDs and footprint sizes established by the units & buildings port.
+
+## Goal
+
+- One data file (or set of tables) that the converter and AI plugin both consume.
+- PUDs written with correct stats without hard-coded stand-ins.
+- Computer production behavior that can later be driven by the same tables.
+- Clear provenance: each value notes whether it came from w1r observation, classic war1, or OdinWar1 reference (and was validated).
+
+## Architecture
+
+- Converter reads the tables when writing unit records into PUDs.
+- Future Mod Loader extension or AI plugin reads the same tables for runtime decisions (rebuild costs, production choices).
+- Tables live in the repo as data (TOML, JSON, or Rust constants generated from a source file). No Blizzard assets.
+
+## Phased implementation
+
+1. **Inventory existing numbers**
+   - List every stat the converter currently embeds.
+   - Cross-check against TRACKER notes and in-game observations already recorded.
+   - Flag missing or unconfirmed values (sight, speed, remaining costs, etc.).
+
+2. **Extract / confirm from w1r**
+   - For each unit/building, record the authoritative w1r values.
+   - Note any differences from classic war1 or from OdinWar1 recovered tables.
+   - Prefer w1r when they differ.
+
+3. **Production priorities & weights**
+   - Recover the computer’s build preferences (from OdinWar1 native tables as reference, validated against w1r behavior).
+   - Capture relative weights or ordered lists so the AI plugin can later use them.
+
+4. **Single source of truth**
+   - Design a simple table format the converter can load.
+   - Replace hard-coded values in the PUD writer with lookups.
+   - Keep the tables versioned and easy to diff.
+
+5. **Validation**
+   - Re-convert a few official maps.
+   - Confirm in-game HP, armor, damage, and cost match w1r.
+   - Document any values that cannot live in a PUD (damage luck, certain upgrades) and note they belong in the plugin.
+
+## Validation plan
+
+- Select units that already have in-game checks (Peasant, Town Hall, Knight, catapult) and re-verify after the table change.
+- Add 3–5 more units that were previously unconfirmed.
+- Compare production order on one or two computer-heavy maps against w1r observation.
+
+## Open questions
+
+- Best on-disk format for the tables (TOML vs JSON vs generated Rust).
+- How much of the Keep/Castle upgrade path and spell data belongs here versus the units port or a later plugin.
+- Whether production weights should be pure data now or wait until the AI plugin is started.
+- Exact source for any value that differs between classic war1 and w1r.
+
+## Dependencies
+
+- Units & buildings port (subplan 1) should supply the final unit type IDs and footprint sizes.
+- Feeds the reminder/rebuild plugin (costs and unit types) and later attack-route force selection.
+- Does not block art work; can proceed in parallel once IDs are stable.
+
+---
+
+*Subplan for Maxx444/w2rML-w1r-port. Derived from the broader plan and TRACKER unit-stat notes.*

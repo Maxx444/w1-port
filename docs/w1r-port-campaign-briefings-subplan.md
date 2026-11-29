@@ -1,0 +1,102 @@
+# Draft: Campaign Briefings & Cinematics for w1r-port
+
+**Project:** Maxx444/w2rML-w1r-port (w1r-port)  
+**Date:** 2026-11-29  
+**Status:** Draft for review  
+**Priority:** Fifth subplan (after units port, stats tables, reminder/rebuild, and attack routes)
+
+## Purpose
+
+Encode Warcraft I campaign mission goals, briefings, and cinematics so a converted campaign can be played in order inside Warcraft II Remastered with the original presentation layer.
+
+Briefings and cinematics sit on top of converted maps. They do not block unit or AI work and can be authored once maps load cleanly.
+
+**Baseline rule:** All text, timing, and presentation must be checked against **w1r (Warcraft I Remastered)**.
+
+## Scope
+
+- Mission goals (example: Human mission 1 — build 6 farms and a barracks).
+- Briefings (pre-mission text and any associated portraits or stills).
+- Cinematics / cutscenes where they exist in the original campaign.
+- Victory and defeat conditions that are not already expressed by the map itself.
+- Ordering so all 24 campaign missions can be played in sequence.
+
+Out of scope for the first pass: full voice-over recreation, multiplayer lobby changes, or custom map briefings.
+
+## Goal
+
+A player can start the Human or Orc campaign in W2R, see the correct briefing, play the converted map, and advance to the next mission when the goal is met.
+
+## Architecture
+
+- Converter or a companion tool writes a campaign definition (JSON, TOML, or Mod Loader data pack) that lists missions in order, each with:
+  - Map file reference
+  - Goal description / win condition
+  - Briefing text (and optional portrait or image references)
+  - Optional cinematic script or asset list
+- A Mod Loader plugin or extension (or the loader’s own campaign support, if available) presents the briefing before the map loads and checks the goal during play.
+- Assets (portraits, stills) stay out of the public repo and are delivered via the install step or extension.
+
+## Phased implementation
+
+1. **Inventory**
+   - List all 24 campaign missions with their official goals and briefings from w1r.
+   - Note which missions have distinct cinematics versus text-only briefings.
+   - Record the exact win/lose conditions that are not already in the map data.
+
+2. **Data format**
+   - Design a simple campaign file the converter or a packaging step can emit.
+   - Include mission order, map reference, goal text, briefing text, and optional asset references.
+
+3. **Briefing presentation**
+   - Implement the minimal UI or loader hook that shows the briefing before the map starts.
+   - Confirm it works for at least Human mission 1.
+
+4. **Goal checking**
+   - Add runtime checks (plugin or map triggers, whichever is lighter) for the most common goals (build N of X, destroy Y, rescue Z).
+   - Advance to the next mission on success.
+
+5. **Cinematics (optional first pass)**
+   - For missions that have them, add stills or short sequences.
+   - Full animated cinematics can follow later.
+
+6. **Packaging**
+   - Bundle the campaign definition with the converted maps and unit extension so it can be installed as a data pack or total conversion.
+
+## Validation plan
+
+- Play Human mission 1 end-to-end in W2R: briefing appears, map loads, goal is recognized, next mission is offered.
+- Spot-check 2–3 more missions (including one with a cinematic if available) against w1r.
+- Confirm mission order matches the original campaign.
+
+## Open questions
+
+- Does the W2R Mod Loader already expose campaign or briefing hooks, or must we build a small presentation plugin?
+- Best place for briefing text and goal data: sidecar files next to maps, a single campaign manifest, or inside the `.w2rx` extension?
+- How much of the original cinematic assets can be legally extracted/recreated and delivered outside the repo?
+- Whether goal checking should live in the same AI plugin or in a lighter mission-specific plugin.
+
+## Fog of war (campaign)
+
+Fog of war first applies to campaign / single-player play.
+
+Optionally add a one-time prompt at total-conversion install:
+- “Keep current W2R fog”
+- “Prefer w1r-style while conversion is active”
+
+If the prompt is not yet built or fails, fall back to the player’s current W2R fog setting. Detailed w1r-style fog parity is deferred. Multiplayer games ignore this choice and use the match host’s options.
+
+## Future goals
+
+- If feasible, upscale cinematics and briefing artwork (higher-resolution stills, cleaner portraits, or modest animation improvements) while keeping the original composition and timing. This is optional and only after the baseline presentation matches w1r.
+
+## Dependencies
+
+- Foundation maps must load and be playable (mostly done).
+- Units & buildings port improves presentation but is not strictly required for text briefings.
+- Does not depend on reminder/rebuild or attack routes; those improve the computer opponent but are orthogonal to the briefing layer.
+- Feeds the eventual packaging / total-conversion step.
+
+---
+
+*Subplan for Maxx444/w2rML-w1r-port. Derived from TRACKER §6 and the broader plan.*

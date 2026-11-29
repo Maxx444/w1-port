@@ -41,7 +41,7 @@ A tileset's `.ppl` covers colours 0-127. Mini tiles also use higher colours (for
 up to 207). Those come from `data/art/game/h_game.ppl` (Human player) or `o_game.ppl` (Orc player):
 128 colours each, placed at 128-255, shared by terrain, units and the screen frame.
 
-Evidence: with it, every colour any tileset uses has an entry (`w1port check` reports none missing), and
+Evidence: with it, every colour any tileset uses has an entry (`w1r-port check` reports none missing), and
 the dungeon picture, which showed magenta dots before, is clean (`human04`, checked by eye). The idea of
 a second palette filling the upper half is from war1gus.
 
@@ -197,7 +197,7 @@ A mine **without** the suffix keeps what the unit-creation routine (`005095A0`) 
 | 50 | Gold Mine | |
 | 51 | **a dead body** | never placed by a level: the game turns a man's own record into type 51 when he has finished dying (`004DF745`), and Raise Dead looks for exactly these (`004F52E0`). See "The dead" under "Saved games". The name table calls the slot "Blacksmith" (a copy of 46's entry); 255 hit points, 1 x 1 |
 
-Three tables in the game give one entry per type, and `w1port units` prints them all:
+Three tables in the game give one entry per type, and `w1r-port units` prints them all:
 
 - **Hit points** at `00708390`, one `u16` per type (`level::hit_points`).
 - **Unit numbers** (2026-11-25, `level::stats`), one byte per type:
@@ -286,7 +286,7 @@ from megatile 16: frame `swamp_0` shows megatile 16 (372 megatiles and 356 frame
 and 368 in xswamp).
 
 Evidence: file sizes divide exactly (6636 = 158 x 42); the largest `.vx4` value is the last mini
-tile; and files **written** by `w1port tileset` in this layout are drawn correctly by PUDForge
+tile; and files **written** by `w1r-port tileset` in this layout are drawn correctly by PUDForge
 (`PUDForge --tilesheet 2 --data <folder>`), a program that knows nothing about this project.
 
 ### What the game draws from
@@ -302,7 +302,7 @@ Warcraft I Remastered has the matching files for its own tilesets, made with the
 HD dungeon art exists and is keyed by the same tile numbers we already read.
 
 **An HD frame is the whole tile and nothing more**, in both games (checked 2026-11-23 with
-`w1port frames --edges`, `seam` and `fit`):
+`w1r-port frames --edges`, `seam` and `fit`):
 
 - every pixel is fully opaque, up to the last one at each edge: no soft, see-through border;
 - the strip at one tile's edge does not repeat the start of its neighbour on a real map (tried
@@ -312,7 +312,7 @@ HD dungeon art exists and is keyed by the same tile numbers we already read.
 So 259 and 216 are just the size each game paints a tile at (216 = a tenth of a 2160-pixel
 screen), and a Warcraft I HD tile becomes a Warcraft II one by shrinking it to 216 / 259 = 83%.
 
-### `w1port tileset <forest|swamp|dungeon>`
+### `w1r-port tileset <forest|swamp|dungeon>`
 
 Writes a Warcraft I tileset as the four classic files (`w1_formats::w2tileset`):
 
@@ -366,7 +366,7 @@ second frame in `bgs_water_<Name>`, called `<name>_<n>_water`, the same size as 
 It holds only the tile's land, with a soft see-through edge, and nothing where the water is. The
 game draws moving water underneath (both games ship a 512 x 512 `waterMasks.png` for that) and
 this frame on top. Open-water tiles have a frame that is completely empty. Warcraft I Remastered
-has 34 such frames for forest and 46 for swamp, none for the dungeon. `w1port tileset` shrinks
+has 34 such frames for forest and 46 for swamp, none for the dungeon. `w1r-port tileset` shrinks
 them to 216 like the tiles and renames them. For the dungeon it writes a sheet with one empty
 frame for tile 0, because the stock Wasteland sheet names megatiles that are dungeon tiles now.
 Not tested in the game; whether an almost empty sheet is accepted is one of the things to try.
@@ -424,7 +424,7 @@ for a colour picture, and written back as one. The game then read colour bytes a
 classic graphics showed striped noise, units included. `atlas::Indexed` now reads and writes the
 indexes untouched; the corrected sheet differs from the game's own only inside the terrain frames.)
 
-What `w1port tileset` does about it (`w2tileset::water_ring`):
+What `w1r-port tileset` does about it (`w2tileset::water_ring`):
 
 - Still colours never go on a loop of the tileset whose place is taken, or they would flicker.
   A loop with nothing to animate gets one colour in all its entries, which rotates without
@@ -479,7 +479,7 @@ How the game uses them:
 - The dungeon's rubble, road and tree tables hold a single row each: stand-ins, since dungeons
   have none of those. The tiles they would name (46, 47, 48) are ordinary terrain.
 
-So every tile now has a class (`w2tileset::TileClass`, printed by `w1port tileset`):
+So every tile now has a class (`w2tileset::TileClass`, printed by `w1r-port tileset`):
 
 | Class | forest | swamp | dungeon |
 |---|---|---|---|
@@ -552,7 +552,7 @@ Warcraft I's: `u16` columns, `u16` rows counting the heading row, then the value
 - **The game trusts the action value.** A cell marked forest or rock whose megatile is outside
   the table's rows gives a row number that is far too large, and the game reads past the table.
 
-What `w1port tileset` does with this:
+What `w1r-port tileset` does with this:
 
 - Megatiles from 16: Warcraft I's tree rows in order (25 for forest and swamp), then one row for
   every tile written as rock (walls and doors for now, cave wall), then everything else.
@@ -569,7 +569,7 @@ nothing in the loader's log. So Warcraft II's cutting routine uses the columns t
 I's does, and the game does not need megatiles 16-101 to be walls. Not tested: the rock table (no
 demolition unit was used), classic graphics for the forest, the swamp tileset.
 
-## Warcraft II map files (`.pud`) and `w1port pud`
+## Warcraft II map files (`.pud`) and `w1r-port pud`
 
 Checked against all 205 maps shipped with Warcraft II Remastered (`x86\Data\Maps`, `Campaign`).
 A map is a run of sections: 4-letter name, `u32` length, bytes. All 205 have them in this order:
@@ -609,7 +609,7 @@ hold them as pairs. The same order is in the PUD format descriptions public sinc
 memory: confirm against one, so this does not rest on his tool; see the note on his repositories
 in `docs\references`).
 **This is how Warcraft I's unit numbers travel inside each map** (built 2026-11-25,
-`pud::UnitData`; `w1port pud` does it unless told `--stock-units`). The first word is set to 0 and
+`pud::UnitData`; `w1r-port pud` does it unless told `--stock-units`). The first word is set to 0 and
 each Warcraft II unit that stands in for a Warcraft I one gets:
 
 - hit points, armor and the two damage numbers as they are. Warcraft II works a blow out the same
@@ -653,16 +653,16 @@ rounded down to Warcraft II's steps of 2500 (10,200 becomes 10,000; 3,000 become
 The tileset is picked from the level unless `--slot` says otherwise: forest levels go to
 Warcraft II's Forest, swamp levels to its Swamp, dungeons to its Wasteland.
 
-First map: `w1port pud human04` writes `out\maps\W1 human04.pud`. PUDForge draws it with the
+First map: `w1r-port pud human04` writes `out\maps\W1 human04.pud`. PUDForge draws it with the
 dungeon tileset in place (`out\human04-as-w2-map.png`): cave, rooms and carpets as in Warcraft I,
 your 13 units at the entrance, 21 ogres, Lothar and the five wounded in the far room.
 
-Second map (2026-11-25): `w1port pud human01`, Human mission 1, in the forest. 837 cells of forest,
+Second map (2026-11-25): `w1r-port pud human01`, Human mission 1, in the forest. 837 cells of forest,
 11 road cells, town hall, farm, peasant, three footmen, four gold mines; five grunts and three
 spearmen (as Troll Axethrowers) for the Orcs. PUDForge draws it like Warcraft I's own map
 (`out\human01-as-w2.png` beside `out\human01-w1.png`).
 
-### `w1port install --copy <folder> <tilesets...>`
+### `w1r-port install --copy <folder> <tilesets...>`
 
 Copies built tilesets (`out\w2-tileset`) and every map in `out\maps` into a **test copy** of
 Warcraft II Remastered: the art under `x86\Data\Art`, the maps into
@@ -673,7 +673,7 @@ HD water sheet (`.png` + `.json` each), the classic sheet (`.png` + `.json`) and
 
 ### Looking inside picture sheets
 
-`w1port frames <sheet> <names...>` cuts named frames out of any PNG + JSON sheet of either game
+`w1r-port frames <sheet> <names...>` cuts named frames out of any PNG + JSON sheet of either game
 (`--list` prints the names). Portraits are in `hd\portrait\Portrait-face`, frame `forest_<n>` for
 portrait number `n` of the name table: 44 is the Ogre, 26 the Blacksmith.
 
@@ -867,9 +867,9 @@ saved, not something a level's maker put there.
 
 ### Fan levels as Warcraft II maps
 
-`w1port save <file.SAV>` prints what a save holds. `w1port pud <file.SAV>` writes it as a map
+`w1r-port save <file.SAV>` prints what a save holds. `w1r-port pud <file.SAV>` writes it as a map
 into `out\fan-maps`, named `W1 fan <title> <four hex digits>.pud` (the digits are a fingerprint of
-the save, so two levels with one title get two names). `w1port install` copies them into the test
+the save, so two levels with one title get two names). `w1r-port install` copies them into the test
 copy's `Maps\0 Warcraft I fan levels`.
 
 - Terrain comes from the save's tiles. Roads and walls are already laid in them.
@@ -950,7 +950,7 @@ What follows from it:
   one beside it). The game's table of rotating palette runs was read again for the swamp: 38-47
   and 88-95 inside the terrain's entries, as the converter assumes.
 
-**All 71 of the game's own levels, 2026-11-28.** `w1port all` writes every level, and every
+**All 71 of the game's own levels, 2026-11-28.** `w1r-port all` writes every level, and every
 start of every custom map, into `out\maps`: 187 maps, none fails, no unit is left without a
 stand-in. A custom map with several possible starts (Warcraft I picks one each time the map is
 played) gives one map per start, named `W1 one_f01 start 2`.
@@ -1004,8 +1004,8 @@ screenshot; pictures in `out\game-test\2026-11-27-lands-end-*.jpg`):
 
 ## Unit art: a Warcraft I unit as a Mod Loader extension
 
-First worked out on 2026-11-28 with one unit, the Human Footman (`w1port unit footman`,
-`crates/w1port/src/unitart.rs`). **Not seen in the game yet.**
+First worked out on 2026-11-28 with one unit, the Human Footman (`w1r-port unit footman`,
+`crates/w1r-port/src/unitart.rs`). **Not seen in the game yet.**
 
 **What the loader wants** (read from its sample extension "Ranger Captain", version 0.1.0, and
 its own tool's messages; loader tool 2.3.0):
@@ -1042,10 +1042,10 @@ its own tool's messages; loader tool 2.3.0):
 
 The Human Footman's files are called `grunt` in both games.
 
-**Two ways to write it.** `w1port unit footman` writes a replacement: an entry for the stock
+**Two ways to write it.** `w1r-port unit footman` writes a replacement: an entry for the stock
 Footman's number with a name and art and no `like`, which the loader reads back as "Renames
 Footman to Footman with its own art". This is the port's way (Maxx444, 2026-11-28).
-`w1port unit footman --new-slot 20` writes the same art as a new unit in a free number, trained
+`w1r-port unit footman --new-slot 20` writes the same art as a new unit in a free number, trained
 at the Barracks. The art files are the same either way. (An extension's name may be 40 bytes.)
 
 **Size beside Warcraft II's Footman**, drawn as a mock-up with each 608 canvas on the middle of

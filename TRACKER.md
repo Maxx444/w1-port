@@ -23,7 +23,7 @@ By tileset: 27 forest, 26 swamp, 18 dungeon. All 45 fan levels are forest.
 
 ## 1. Reading Warcraft I (done)
 
-- [x] Every level file reads cleanly: 71 of 71 (by the tool, `w1port check`)
+- [x] Every level file reads cleanly: 71 of 71 (by the tool, `w1r-port check`)
 - [x] Tilesets, terrain files, tile tables for roads, walls, trees and rubble
 - [x] Unit types 0-51 named, with hit points, armor, damage, range, cost and build time read
       from the game program
@@ -59,7 +59,7 @@ Maps:
 - [x] Stock Warcraft II units stand in for Warcraft I's
 - [x] Buildings placed by their stand-in's real size, men moved off a building's ground, ground
       under buildings made buildable (in the game, 2026-11-27: the Town Hall in "Lands End")
-- [x] `w1port install` copies tilesets and maps into a test copy, never the real install
+- [x] `w1r-port install` copies tilesets and maps into a test copy, never the real install
 - [ ] The side the map gives you is kept when the setup screen says "Race: Random". Seen
       2026-11-28: it is not. Random made the player Orc in four games out of five, and then every
       Human unit and building in the map came out as its Orc counterpart
@@ -117,7 +117,7 @@ Not known and not blocking:
 
 ## 4. All of Warcraft I's own levels as maps
 
-Built (by the tool, 2026-11-28: `w1port all` writes 187 maps, none fails, no unit left out):
+Built (by the tool, 2026-11-28: `w1r-port all` writes 187 maps, none fails, no unit left out):
 
 - [x] All 12 Human missions
 - [x] All 12 Orc missions
@@ -159,7 +159,7 @@ First trial, one unit (the Human Footman):
 
 - [x] How the loader takes a unit with its own art, read from its sample extension: an HD sheet,
       a sheet of team-colour masks, and a classic sprite it can make itself from the HD sheet
-- [x] Warcraft I's Footman art rebuilt in Warcraft II's frame layout (`w1port unit footman`):
+- [x] Warcraft I's Footman art rebuilt in Warcraft II's frame layout (`w1r-port unit footman`):
       60 frames and 60 masks, checked by eye as a grid
 - [x] The loader's own tool packs it and reads it back, both ways: as a replacement ("Renames
       Footman to Footman with its own art") and as a new unit (`--new-slot 20`: "Adds Footman
@@ -178,7 +178,7 @@ First trial, one unit (the Human Footman):
       and the loader (tool 2.3.0) has no setting for a unit's portrait. As a replacement it will
       wear the Warcraft II Footman's. A Warcraft I portrait needs something from the loader.
       Maxx444 asked on 2026-11-29 to try Danath's number, 46, for a footman-like face:
-      `w1port unit footman --new-slot 46`, package 0.3.0, installed; not seen in a game yet
+      `w1r-port unit footman --new-slot 46`, package 0.3.0, installed; not seen in a game yet
 - [x] **Voice.** In number 20 it spoke with Alleria's nine lines (Maxx444, 2026-11-29). Fixed in
       the package: Warcraft I's Human lines go over them (`w1-footman-new` 0.2.0, "Replaces 9
       game sounds"). The replacement package puts them over Warcraft II's shared Human voice

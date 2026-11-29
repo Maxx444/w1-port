@@ -203,7 +203,7 @@ pub fn write_sheet(path: &Path, frames: &[(String, Rgba)], columns: usize) -> Re
     let doc = serde_json::json!({
         "frames": table,
         "meta": {
-            "app": "w1port",
+            "app": "w1r-port",
             "version": "1.0",
             "image": png.file_name().map(|n| n.to_string_lossy().into_owned()),
             "format": "RGBA8888",

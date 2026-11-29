@@ -148,7 +148,7 @@ impl Save {
         })
     }
 
-    /// Which tileset the save uses, by the name `w1port` knows it under.
+    /// Which tileset the save uses, by the name `w1r-port` knows it under.
     pub fn tileset_name(&self) -> Result<&'static str> {
         if self.tileset_numbers == FOREST_TILESET {
             Ok("forest")
