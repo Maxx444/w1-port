@@ -31,7 +31,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 | **AI — routes / focus / production** | Routes present in level files; not yet consumed | Weighted attack routes, focus/target selection, worker allocation | Route data + priority logic | Routes may need triggers or plugin | Authentic computer attacks |
 | **Map editing** | Converter + PUDForge for validation | Integrated map editors | Placement rules, stacked unit handling | Spreading already done for units | Clean PUDs |
 | **Multiplayer** | Via W2R (stock + Mod Loader). Must preserve all existing **w1r** multiplayer functions; only add to or enhance them. Goal: keep using the W2R multiplayer system. | Custom authoritative services (Go) separate from the client; full multiplayer reimplementation for OdinWar1. | Less direct (different stack). w1port stays on the W2R path so **w1r** multiplayer behavior is retained and can be extended. | Single-player / computer AI first; multiplayer later via existing W2R systems. No loss of **w1r** multiplayer features. | Custom games and campaigns against computer or other players inside W2R, with full **w1r** multiplayer compatibility |
-| **Status / maturity** | Converter strong on terrain/maps; AI and full units pending | Advanced AI reverse-engineering; full engines WIP | Provenance-tracked native behavior | Cite as reference, not copy code | Evidence for design decisions |
+| **Status / maturity** | Converter strong on terrain/maps; AI and full units pending | Advanced AI reverse-engineering; full engines WIP | Provenance-tracked native behavior | Cite source of borrowed ideas/code; port allowed under license | Evidence for design decisions |
 
 ## Broader Plan
 
@@ -62,7 +62,7 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 
 ### 5. Cross-project reference process
 - Maintain a living “What we take from OdinWar1” section (or companion doc) so later subplans stay aligned.
-- Cite provenance; do not copy code.
+- Note the source of any borrowed ideas or ported code so they can be checked against w1r. Code from OdinWar1 may be used or ported under its license and with Guffzilla’s permission, provided it does not contain leaked PlayStation source code.
 
 ## Suggested Subplans (ordered)
 
@@ -76,12 +76,12 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 
 ## Notes
 - This is a planning document only. No code or repo changes are implied until explicitly requested.
-- OdinWar1 is treated as a behavioral and data reference, not a code source.
+- OdinWar1 code may be used or ported where it fits w1port’s architecture, under its license and with Guffzilla’s permission. Exclude any leaked PlayStation source code. All behavior must still be validated against w1r.
 
 ## Credits / Acknowledgments
 
 - **Warcraft I Remastered (w1r)** — functional baseline for all behavior, stats, AI, and conversion output.
-- **OdinWar1 (guffzilla/war1)** — reference for reverse-engineered native AI logic (AI Reminder System, attack routes, focus, production priorities) and recovered data tables from classic war1. Used as a design reference; relevant logic may be ported where it fits w1port’s architecture and is validated against w1r.
+- **OdinWar1 (guffzilla/war1)** — reference for reverse-engineered native AI logic (AI Reminder System, attack routes, focus, production priorities) and recovered data tables from classic war1. Relevant logic and code may be ported where it fits w1port’s architecture and is validated against w1r. Guffzilla has given permission to use the source as we see fit under the license, excluding any leaked PlayStation source code.
 - **W2R Mod Loader** — runtime platform for playing converted w1port content inside Warcraft II Remastered.
 
 ---
