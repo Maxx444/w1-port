@@ -1,4 +1,4 @@
-# Draft: Reminder / Rebuild Plugin for w1port
+# Draft: AI Reminder System for w1port
 
 **Project:** Maxx444/w2rML-w1port (w1port)  
 **Date:** 2026-11-29  
