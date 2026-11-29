@@ -1,6 +1,6 @@
 # Warcraft I modding references (read 2026-11-24)
 
-Eight links from Maxx444, read for the Warcraft I port (`w2rML-w1port`), with the
+Eight links from Maxx444, read for the Warcraft I port (`w2rML-w1r-port`), with the
 links found inside them. Rule for all of it: forum posts and unlicensed tools are **hints**. A fact
 goes into the port only after it is checked against the installed game, and no code is copied.
 
@@ -221,4 +221,4 @@ looked at with REA. Kept, never run, in
   most, the header carries the computer's instructions and limits and can be moved between saves.
 - More useful was testing those hints on the 45 saves: the map's tiles sit at 0x1362 in the
   game's own `.vmp` layout, passability at 0x3362, and the units are 200 records of 92 bytes from
-  0xB362. Written up in `w2rML-w1port\docs\formats.md`, "Saved games". Nothing is built yet.
+  0xB362. Written up in `w2rML-w1r-port\docs\formats.md`, "Saved games". Nothing is built yet.

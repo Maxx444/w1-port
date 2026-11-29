@@ -701,7 +701,7 @@ fn install(copy: &Path, tilesets: &[String]) -> Result<(), Box<dyn std::error::E
         }
         files.push(classic.join(format!("{}_mapColors.bin", slot.file)));
         if let Some(missing) = files.iter().find(|f| !built.join(f).is_file()) {
-            return Err(format!("{} is missing: run `w1port tileset {name}` first", built.join(missing).display()).into());
+            return Err(format!("{} is missing: run `w1r-port tileset {name}` first", built.join(missing).display()).into());
         }
         let mut backed_up = 0;
         for f in &files {

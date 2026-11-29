@@ -1,6 +1,6 @@
-# Draft: AI Reminder System for w1port
+# Draft: AI Reminder System for w1r-port
 
-**Project:** Maxx444/w2rML-w1port (w1port)  
+**Project:** Maxx444/w2rML-w1r-port (w1r-port)  
 **Date:** 2026-11-29  
 **Status:** Draft for review  
 **Priority:** Third subplan (after units & buildings port and unit stats tables)
@@ -119,4 +119,4 @@ Plugin that only logs the starting snapshot and missing buildings (game.read onl
 
 ---
 
-*Subplan for Maxx444/w2rML-w1port. Expands the earlier reminder plugin sketch; derived from TRACKER §6 and the broader plan.*
+*Subplan for Maxx444/w2rML-w1r-port. Expands the earlier reminder plugin sketch; derived from TRACKER §6 and the broader plan.*

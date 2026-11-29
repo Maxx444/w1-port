@@ -1,6 +1,6 @@
-# Draft: Attack Routes Consumption for w1port
+# Draft: Attack Routes Consumption for w1r-port
 
-**Project:** Maxx444/w2rML-w1port (w1port)  
+**Project:** Maxx444/w2rML-w1r-port (w1r-port)  
 **Date:** 2026-11-29  
 **Status:** Draft for review  
 **Priority:** Fourth subplan (after units port, stats tables, and reminder/rebuild plugin)
@@ -8,7 +8,7 @@
 ## Purpose
 
 Warcraft I levels contain attack route data (waypoints / weighted routes the computer uses to send groups against the player).  
-w1port already reads these from the level files but does not consume them.  
+w1r-port already reads these from the level files but does not consume them.  
 This subplan turns that data into runtime computer attacks inside Warcraft II Remastered via a W2R Mod Loader plugin.
 
 **Baseline rule:** All route selection, timing, and force behavior must be checked against **w1r (Warcraft I Remastered)**.  
@@ -119,4 +119,4 @@ The converter already has (or can easily emit) the raw route tables. The plugin 
 
 ---
 
-*Subplan for Maxx444/w2rML-w1port. Expands the earlier attack-routes sketch; derived from the broader plan and prior review of OdinWar1.*
+*Subplan for Maxx444/w2rML-w1r-port. Expands the earlier attack-routes sketch; derived from the broader plan and prior review of OdinWar1.*

@@ -1,6 +1,6 @@
-# Draft: Multiplayer for w1port
+# Draft: Multiplayer for w1r-port
 
-**Project:** Maxx444/w2rML-w1port (w1port)  
+**Project:** Maxx444/w2rML-w1r-port (w1r-port)  
 **Date:** 2026-11-29  
 **Status:** Draft for review  
 **Priority:** Seventh subplan (after single-player content is solid)
@@ -9,7 +9,7 @@
 
 Preserve every existing Warcraft I Remastered multiplayer function and only add to or enhance it, using the Warcraft II Remastered multiplayer system.
 
-w1port stays on the W2R path so w1r multiplayer behavior is retained and can be extended. No custom authoritative server is planned.
+w1r-port stays on the W2R path so w1r multiplayer behavior is retained and can be extended. No custom authoritative server is planned.
 
 **Baseline rule:** All multiplayer behavior must be checked against **w1r (Warcraft I Remastered)**. Nothing that works in w1r multiplayer may be lost.
 
@@ -23,7 +23,7 @@ w1port stays on the W2R path so w1r multiplayer behavior is retained and can be 
 
 ## Goal
 
-A player can host or join a W2R multiplayer game using a converted w1port map and experience the same multiplayer functions that exist in w1r, with the option to add enhancements later.
+A player can host or join a W2R multiplayer game using a converted w1r-port map and experience the same multiplayer functions that exist in w1r, with the option to add enhancements later.
 
 ## Architecture
 
@@ -80,4 +80,4 @@ Multiplayer games default to the match host’s options without interference fro
 
 ---
 
-*Subplan for Maxx444/w2rML-w1port. Derived from the broader plan multiplayer row and the requirement to preserve all w1r multiplayer functions.*
+*Subplan for Maxx444/w2rML-w1r-port. Derived from the broader plan multiplayer row and the requirement to preserve all w1r multiplayer functions.*

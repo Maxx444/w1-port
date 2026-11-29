@@ -1,5 +1,5 @@
 [package]
-name = "w1port"
+name = "w1r-port"
 description = "Converts Warcraft: Orcs & Humans levels for Warcraft II Remastered (work in progress)"
 version.workspace = true
 edition.workspace = true

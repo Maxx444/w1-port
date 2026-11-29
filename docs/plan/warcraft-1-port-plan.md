@@ -85,7 +85,7 @@ can be tested map by map in a custom game. Layer 2 is mostly packaging once the 
 
 - **Language: Rust** (installed: 1.99.1, 64-bit and i686 targets; `png`, `image`, `serde_json`, `zip`, `clap`,
   `thiserror` already cached). The converter is a 64-bit command-line tool.
-- **Repo: `w2rML-w1port`** (a development build, so it lives under `git\dev`, not `git\private`).
+- **Repo: `w2rML-w1r-port`** (a development build, so it lives under `git\dev`, not `git\private`).
   Cargo workspace: a library crate (readers, PUD writer, translators) and a small binary crate (the CLI).
 - **Checking the maps we write, three ways:**
   1. Beau's `w2r-sdk` PUD reader / map preview (MIT) in automated tests
@@ -128,7 +128,7 @@ can be tested map by map in a custom game. Layer 2 is mostly packaging once the 
 
 ## Phase 0 result (2026-11-23)
 
-Done, in `w2rML-w1port` (see its `docs/phase0-findings.md` and `docs/formats.md`):
+Done, in `w2rML-w1r-port` (see its `docs/phase0-findings.md` and `docs/formats.md`):
 - All 24 campaign levels read cleanly (terrain, units, gold mines, roads, walls, objectives); forest and
   dungeon maps rendered and checked by eye.
 - **Changes the plan:** the loader applies extensions only in lobby games, not in the single-player
@@ -148,7 +148,7 @@ Done, in `w2rML-w1port` (see its `docs/phase0-findings.md` and `docs/formats.md`
 - Maxx444, 2026-11-23: "do this" on the total conversion. Next is Phase 1.
 - **Maxx444, 2026-11-23: "I really want its own terrain art"** (dungeon). Found the same day:
   - Warcraft II Remastered keeps terrain art as loose files (`x86\Data\Art\bgs`, `Art\hd\bgs`,
-    `Art\hd\classic`) in Warcraft I's own format, one size up. `w1port tileset dungeon` writes the
+    `Art\hd\classic`) in Warcraft I's own format, one size up. `w1r-port tileset dungeon` writes the
     dungeon in that format, exact, and PUDForge draws it.
   - Warcraft I Remastered ships HD dungeon art (`hd\bgs\bgs_Dung.png`) as the same kind of sheet.
   - **The loader already swaps terrain art for Rituals of Rebirth** (`terrain.rs`, `art/conversion/Art/bgs/`,
@@ -169,7 +169,7 @@ Done, in `w2rML-w1port` (see its `docs/phase0-findings.md` and `docs/formats.md`
   - **Maxx444: both routes**, file swap in a copy for testing and the loader painting in memory for
     players (preferred). Tree-cutting cost accepted ("okay").
   - Test copy made: `C:\Users\<you>\W2R-test-copy` (4.1 GB, no `mods`). It starts on its own.
-  - Pictures for other modders: `w2rML-w1port\share` (ignored by git).
+  - Pictures for other modders: `w2rML-w1r-port\share` (ignored by git).
   - Tiles sorted from the game's own tables (`n?_wall/rubb/road/tree.bin`, the same format Warcraft II
     uses): walls 10-40, rubble 41-55, roads 56-70, trees 71-95 in forest; dungeon walls are doors;
     dungeon value 32 is the entrance. Nothing is left unclassed.
@@ -186,7 +186,7 @@ Done, in `w2rML-w1port` (see its `docs/phase0-findings.md` and `docs/formats.md`
     their place in the tile list, so trees should be cuttable with our tiles in the right order
     and Warcraft I's table shipped as it is. Roads are laid by Warcraft I's own piece rule. A
     hidden fault was closed on the way: tiles marked rock must be in the rock table, or a
-    demolition blast beside them reads past it (dungeon rebuilt). New command `w1port install`.
+    demolition blast beside them reads past it (dungeon rebuilt). New command `w1r-port install`.
     Still to do for the mission: its goal, the Orcs' attack routes, the port's own units.
   - Water animation: HD carries over as it is (same scheme in both remasters, sheets converted).
     Classic is palette rotation: Warcraft I two loops of 6 (114-119, 121-126), Warcraft II one loop
@@ -199,7 +199,7 @@ Done, in `w2rML-w1port` (see its `docs/phase0-findings.md` and `docs/formats.md`
   - **2026-11-26: how Warcraft I's computer plays, read from the program.** It has no build
     order: it keeps what the level starts it with. A lost building is rebuilt on the same spot, a
     lost fighter is retrained and sent to the dead one's post (the game leaves a "reminder" record
-    for each loss; `w2rML-w1port\docs\formats.md`, "Reminders of the lost"). Workers and the two
+    for each loss; `w2rML-w1r-port\docs\formats.md`, "Reminders of the lost"). Workers and the two
     castles are not replaced this way. Warcraft II's scripts cannot express it and a map cannot
     carry it, so it is a piece of the port's own logic for later (it belongs with the Orc attack
     routes). Found while reading fan-level saves: slot 51 is a dead body, and 14 "units" in two
@@ -241,7 +241,7 @@ Done, in `w2rML-w1port` (see its `docs/phase0-findings.md` and `docs/formats.md`
      stands in and will build what it likes where it likes.
    - To decide when reviewed: build that logic or accept the stock script; if built, where it
      runs (the loader, with Beau, or a plugin); and how close to the original it must be.
-   - Evidence and addresses: `w2rML-w1port\docs\formats.md`, "Reminders of the lost". The flag the
+   - Evidence and addresses: `w2rML-w1r-port\docs\formats.md`, "Reminders of the lost". The flag the
      computer goes by turned out to mean "was there when the level started" (set on every unit
      of every side during level set-up), which is why the starting force is the plan. The same
      flag stops a level's own Spiders and Scorpions from withering as summoned ones do.

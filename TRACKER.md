@@ -21,7 +21,7 @@ By tileset: 27 forest, 26 swamp, 18 dungeon. All 45 fan levels are forest.
 
 ## 1. Reading Warcraft I (done)
 
-- [x] Every level file reads cleanly: 71 of 71 (by the tool, `w1port check`)
+- [x] Every level file reads cleanly: 71 of 71 (by the tool, `w1r-port check`)
 - [x] Tilesets, terrain files, tile tables for roads, walls, trees and rubble
 - [x] Unit types 0-51 named, with hit points, armor, damage, range, cost and build time read
       from the game program
@@ -55,7 +55,7 @@ Maps:
 - [x] Stock Warcraft II units stand in for Warcraft I's
 - [x] Buildings placed by their stand-in's real size, men moved off a building's ground, ground
       under buildings made buildable (in the game, 2026-11-27: the Town Hall in "Lands End")
-- [x] `w1port install` copies tilesets and maps into a test copy, never the real install
+- [x] `w1r-port install` copies tilesets and maps into a test copy, never the real install
 - [ ] The side the map gives you is kept when the setup screen says "Race: Random". Seen
       2026-11-28: it is not. Random made the player Orc in four games out of five, and then every
       Human unit and building in the map came out as its Orc counterpart

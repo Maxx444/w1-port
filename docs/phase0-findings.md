@@ -5,7 +5,7 @@ Phase 0 asked: can we read Warcraft I's levels, and what can the Mod Loader carr
 
 ## Done and checked
 
-- `w1port info|render|check` (Rust, this repo) reads the player's own Warcraft I Remastered install.
+- `w1r-port info|render|check` (Rust, this repo) reads the player's own Warcraft I Remastered install.
 - All 71 levels read with every byte accounted for: 24 campaign, 4 demo, 42 custom maps (`one_*`,
   `two_*`, each with 1 to 6 possible starts) and `test.bin`, an early draft of Human mission 1 in an
   older layout. Terrain, tileset, starting resources, units, gold mines, roads, walls, objective text.
@@ -54,7 +54,7 @@ Phase 0 asked: can we read Warcraft I's levels, and what can the Mod Loader carr
 
    What is proven (see `docs/formats.md`, "Warcraft II Remastered's terrain files"):
    - Warcraft II keeps terrain art as loose files in a format that is Warcraft I's own, one size up.
-   - `w1port tileset dungeon` writes the dungeon in that format: all 338 tiles, every colour exact.
+   - `w1r-port tileset dungeon` writes the dungeon in that format: all 338 tiles, every colour exact.
      PUDForge draws it correctly from a scratch folder (`out\dungeon-as-w2-tileset.png`).
    - Warcraft I Remastered ships the HD dungeon art as a sheet of the same kind Warcraft II uses.
 
@@ -68,7 +68,7 @@ Phase 0 asked: can we read Warcraft I's levels, and what can the Mod Loader carr
      (entries 38-47), so the ripple is stretched to 10 steps and the two loops share one ring.
 
    - Built 2026-11-23: the classic sheet, the minimap colours, and the first dungeon mission as a
-     Warcraft II map (`w1port pud human04`). PUDForge draws the map correctly with units on it.
+     Warcraft II map (`w1r-port pud human04`). PUDForge draws the map correctly with units on it.
      All of it is installed in the test copy (`C:\Users\<you>\W2R-test-copy`): eleven art files
      under `x86\Data\Art` (the originals are in the copy's `stock-backup` folder) and
      `x86\Maps\0 Warcraft I port\W1 human04.pud` (in a folder of its own, since a file directly in `Maps` was offered as a stock map and did not start; and named to sort first, since the Mod Loader lists only the first 4000 maps it finds, in alphabetical folder order).
@@ -105,7 +105,7 @@ Phase 0 asked: can we read Warcraft I's levels, and what can the Mod Loader carr
 
    **Routes (2026-11-23).** Warcraft II has exactly four tilesets, so the dungeon has to stand in
    one of their places; what differs is how:
-   - *Swap the files on disk.* What `w1port tileset` writes. Simple, and the way to test. While
+   - *Swap the files on disk.* What `w1r-port tileset` writes. Simple, and the way to test. While
      installed, every map of that tileset shows the dungeon, so it is not fit for players.
    - *The loader paints it in memory* (how Rituals of Rebirth gets its ground: the core mod's
      message is "tiles of the conversion's ground painted into the ... atlas"). No game file
@@ -244,7 +244,7 @@ can be cut** (see "First look in the game" below).
 
 ## Next (Phase 1)
 
-1. Terrain: with Warcraft I's own tilesets (`w1port tileset`) a map's terrain is tile for tile, using
+1. Terrain: with Warcraft I's own tilesets (`w1r-port tileset`) a map's terrain is tile for tile, using
    `tile-ids.tsv`. A stand-in translation into Warcraft II's stock terrain is only needed for
    playing before the art can be delivered.
 2. PUD writer: link PUDForge's core (C API) or port the needed parts (MIT). Decide by trying its

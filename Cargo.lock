@@ -308,7 +308,7 @@ name = "w1-formats"
 version = "0.0.1"
 
 [[package]]
-name = "w1port"
+name = "w1r-port"
 version = "0.0.1"
 dependencies = [
  "clap",

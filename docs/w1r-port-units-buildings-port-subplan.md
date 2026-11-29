@@ -1,6 +1,6 @@
-# Draft: Units & Buildings Port for w1port
+# Draft: Units & Buildings Port for w1r-port
 
-**Project:** Maxx444/w2rML-w1port (w1port)  
+**Project:** Maxx444/w2rML-w1r-port (w1r-port)  
 **Date:** 2026-11-29  
 **Status:** Draft for review  
 **Priority:** First subplan (before stats tables, AI, or missions)
@@ -98,4 +98,4 @@ Everything else (full AI, briefings, multiplayer) can follow once units are real
 
 ---
 
-*Subplan for Maxx444/w2rML-w1port. Derived from TRACKER §5 and the broader plan.*
+*Subplan for Maxx444/w2rML-w1r-port. Derived from TRACKER §5 and the broader plan.*

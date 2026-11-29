@@ -1,6 +1,6 @@
-# Draft: Campaign Briefings & Cinematics for w1port
+# Draft: Campaign Briefings & Cinematics for w1r-port
 
-**Project:** Maxx444/w2rML-w1port (w1port)  
+**Project:** Maxx444/w2rML-w1r-port (w1r-port)  
 **Date:** 2026-11-29  
 **Status:** Draft for review  
 **Priority:** Fifth subplan (after units port, stats tables, reminder/rebuild, and attack routes)
@@ -99,4 +99,4 @@ If the prompt is not yet built or fails, fall back to the player’s current W2R
 
 ---
 
-*Subplan for Maxx444/w2rML-w1port. Derived from TRACKER §6 and the broader plan.*
+*Subplan for Maxx444/w2rML-w1r-port. Derived from TRACKER §6 and the broader plan.*

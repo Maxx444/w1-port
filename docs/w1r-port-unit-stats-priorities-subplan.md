@@ -1,6 +1,6 @@
-# Draft: Unit Stats, Priorities & Production Tables for w1port
+# Draft: Unit Stats, Priorities & Production Tables for w1r-port
 
-**Project:** Maxx444/w2rML-w1port (w1port)  
+**Project:** Maxx444/w2rML-w1r-port (w1r-port)  
 **Date:** 2026-11-29  
 **Status:** Draft for review  
 **Priority:** Second subplan (after units & buildings port)
@@ -81,4 +81,4 @@ OdinWar1 supplies reverse-engineered native tables as a design reference only.
 
 ---
 
-*Subplan for Maxx444/w2rML-w1port. Derived from the broader plan and TRACKER unit-stat notes.*
+*Subplan for Maxx444/w2rML-w1r-port. Derived from the broader plan and TRACKER unit-stat notes.*
