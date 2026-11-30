@@ -10,7 +10,7 @@
 Notes and questions went to Beau on 2026-11-29; his answer decides the single-player route.
 The numbered list is in `TRACKER.md`, "Do it now".
 
-- **DO IT NOW:** everything that serves any route. Seeing the first eight units in a game, the
+- **DO IT NOW:** everything that serves any route. Seeing the first nine units in a game, the
   three left out (Ogre, Skeleton, Daemon), the units with only a stand-in, building art, the
   pictures of a loaded worker, weapon and building sounds, names and tooltips (phases 1, 3, 4
   without portraits, and 5).
@@ -49,8 +49,9 @@ This is the largest remaining content gap. Correct building sizes also let the m
   Single player needs a different approach, **not chosen yet**. Where this plan says "delivered
   through the extension", read that as the multiplayer route only. The converted art, the frame
   order, the voice lists and the numbers carry over to whatever the single-player route is.
-- **First batch built, untested in the game (2026-11-29).** Eight units with a true Warcraft II
-  counterpart: Footman, Peasant, Knight, Archer, Lothar, Grunt, Peon, Catapult. The loader's
+- **First batch built, untested in the game (2026-11-29).** Nine units with a true Warcraft II
+  counterpart: Footman, Peasant, Knight, Archer, Lothar, Grunt, Peon and both Catapults (the
+  Human one takes the Ballista's place and throws the Catapult's stone). The loader's
   tool packs them and reads them back; none has been seen in a game.
 - **The extension format is known and tried.** A unit entry has `slot`, `name`, `like`, `art`,
   `art_eras`, `train`, `hotkey`; numbers go in `rules.units`; sounds are replaced by game path.

@@ -2,7 +2,7 @@
 
 Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader. MIT licensed.
 Development build by Maxx444. Work in progress: it builds every Warcraft I level and tileset as
-Warcraft II Remastered maps and tilesets, and a first batch of eight units that is **built but
+Warcraft II Remastered maps and tilesets, and a first batch of nine units that is **built but
 untested in the game**; missions, buildings and the computer's behaviour are not done. `TRACKER.md`
 says what has been seen working.
 
@@ -32,7 +32,7 @@ cargo run -p w1r-port -- frames <sheet.json> --list  # look inside a picture she
 
 **The `unit` commands write Mod Loader extensions (`.w2rx` once packed), and those are for
 multiplayer only at this time.** The loader runs an extension only in an Arcade game; a
-single-player game does not carry one. The eight units of `unit human` and `unit orc` have not
+single-player game does not carry one. The nine units of `unit human` and `unit orc` have not
 been tested in a game. Single player will get the units by a different route, which is not chosen
 yet.
 

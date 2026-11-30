@@ -33,7 +33,7 @@ Nothing in the list chooses the single-player route.
 
 **A. Units: work that serves whatever route is chosen**
 
-1. See the first eight units in a game. Open today in an Arcade game with the two packages
+1. See the first nine units in a game. Open today in an Arcade game with the two packages
    (Maxx444 hosts), or by item 2.
 2. A trial of one unit, the Footman, as files on disk in the test copy: its picture sheet, old
    sprite, voice and name. For testing only. It shows a Warcraft I unit in a plain Custom
@@ -41,7 +41,8 @@ Nothing in the list chooses the single-player route.
 3. The three left out of the first batch: Skeleton (explain the size of its HD sheet), Daemon
    (decode its walking script), Ogre (waits for the stand-in suggestion, item 23).
 4. The units that have only a stand-in: Raider, Spearman, Conjurer, Warlock, Cleric, Necrolyte,
-   Human Catapult, and the summoned Scorpion, Spider and Water Elemental. Frame rows from the
+   and the summoned Scorpion, Spider and Water Elemental. (The Human Catapult was on this list
+   by mistake: it is Warcraft II's Ballista under another name, and was built on 2026-11-29.) Frame rows from the
    unit scripts, then the HD sheet and its masks.
 5. Building art: every Warcraft I building as an HD sheet with masks, at Warcraft I's size.
 6. The pictures of a worker carrying gold or lumber.
@@ -285,7 +286,19 @@ After the trial:
       Peon, Catapult (`w1r-port unit orc`), each in place of its counterpart, with Warcraft I's
       voice and numbers. The tick is for building: the loader's tool packs both packages and
       reads them back, and nothing more is known
-- [ ] **DO IT NOW (1, 2)** **Seen in a game:** none of the eight yet. As extensions they can only
+- [x] **The Human Catapult joins the batch, built (2026-11-29). UNTESTED IN THE GAME.** It takes
+      the place of Warcraft II's Ballista: the same unit number (4), and Warcraft II's own sprite
+      file for the Ballista is named `catapult.grp`. `w1r-port unit hcatapult`, and part of
+      `unit human` (package 0.5.0, six units; the loader's tool reads it back as "Renames
+      Ballista to Catapult with its own art")
+- [x] **Its shot is the stone, not the Ballista's bolt** (by the tool, 2026-11-29). Both of
+      Warcraft I's catapults throw the same stone. A map's own unit data holds what each unit
+      shoots, so every map now gives the Ballista the Catapult's shot (13 in place of 14; read
+      back from a built map). The 187 maps are rebuilt; the 45 fan maps are not. The package
+      says it as well, for Arcade games on any map: the loader's rules take a `missile` number,
+      and its tool reads ours back ("missile 13")
+- [ ] The stone seen flying from the Human Catapult in a game
+- [ ] **DO IT NOW (1, 2)** **Seen in a game:** none of the nine yet. As extensions they can only
       be seen in an Arcade game (multiplayer) with both packages added
 - [ ] **ONHOLD** **A route for single player** for these units (see the decision of 2026-11-29
       above): not chosen, not started. Four routes were put to Beau on 2026-11-29: files on disk
@@ -297,7 +310,7 @@ After the trial:
 - [ ] A worker carrying gold or lumber: separate sprites, no place for them in a unit entry.
       **DO IT NOW (6)** for the pictures; **ONHOLD** for where they go
 - [ ] **DO IT NOW (4)** The units with only a stand-in (Raider, Spearman, Conjurer, Warlock,
-      Cleric, Necrolyte, Human Catapult ...): their rows can be worked out the same way
+      Cleric, Necrolyte ...): their rows can be worked out the same way
 - [ ] **DO IT NOW (4)** Warcraft I's unit art, HD and classic, for all of them
 - [ ] Warcraft I's building art at Warcraft I's sizes and cells (decided, see above); the map
       writer then reads the port's sizes and stops moving things. **DO IT NOW (5)** for the art.

@@ -1151,11 +1151,11 @@ dying rows in order. Where Warcraft II wants fewer rows than Warcraft I has, the
 script shows most often are kept (the catapult's arm swinging between 8 and 9), or else they
 are taken evenly; where it wants more, rows are held twice. Every such case is printed.
 
-**The eight units built on 2026-11-29** (`w1r-port unit human`, `w1r-port unit orc`): Footman,
-Peasant, Knight, Archer and Lothar in one package, Grunt, Peon and Catapult in another, each
-taking the place of its Warcraft II counterpart. The loader's tool packs both and reads them
+**The nine units built on 2026-11-29** (`w1r-port unit human`, `w1r-port unit orc`): Footman,
+Peasant, Catapult, Knight, Archer and Lothar in one package, Grunt, Peon and Catapult in another,
+each taking the place of its Warcraft II counterpart. The loader's tool packs both and reads them
 back ("Renames Knight to Knight with its own art", 63 and 23 game sounds replaced). **Untested
-in the game: none of the eight has been seen in one.** As extensions they can run only in an
+in the game: none of the nine has been seen in one.** As extensions they can run only in an
 Arcade game, which is multiplayer; single player needs a different route, not chosen yet
 (Maxx444, 2026-11-29). Their numbers (hit points, armor, both damage parts, range, gold, lumber) go
 into the package's rules; build time does not, because the two games count it differently.
@@ -1172,8 +1172,32 @@ Each unit's own files are replaced by its race's Warcraft I lines.
 entry has one `art`, so a loaded Peasant or Peon still shows Warcraft II's picture. Portraits
 stay Warcraft II's.
 
+**The Human Catapult and its shot** (2026-11-29). Warcraft II's Ballista is the Human catapult
+under another name: the same unit number (4), a sprite of the same shape as the Orc Catapult's
+(20 frames of 64 x 64), and the game's own file for it is `Art\unit\Human\catapult.grp`. So
+Warcraft I's Human Catapult takes its place as the Orc one takes the Catapult's
+(`w1r-port unit hcatapult`; Warcraft II's four rows take Warcraft I's rows 0, 3, 4 and 8).
+
+What a unit shoots is one byte per type in both games. Warcraft I: a table at `00708788`, units
+0-31: 12 for the close fighters, **1 for both catapults**, 2 for Archer and Spearman, 0 for the
+four casters and Medivh, 10 for the Water Elemental. The numbers follow the order of the game's
+list of shot sprites (`art\unit\other`: 0 `fireball`, 1 `stone`, 2 `arrow` ... 10 `water`,
+11 `water2`), so 1 is the stone and 12 is none. That reading rests on the order of the two
+lists; the routine that uses the table was not read. Warcraft II: the missile list of the unit
+data (at 4426 in `unitdato.dat`): 29 for the close fighters, Ballista 14, Catapult 13, Archer 15,
+Axethrower 16. A map carries that list, so `pud::set_from_w1` gives the Ballista whatever the
+stock Catapult shoots (read back from a built map: 13). Not seen in the game.
+
+An extension can say it too. The loader's tool (2.3.0) holds the list of keys it takes under
+`rules.units.<number>`: `hp`, `mana`, `build_time`, `gold`, `lumber`, `oil`, `range`,
+`react_computer`, `react_human`, `armor`, `priority`, `basic`, `pierce`, `weapons_upgradable`,
+`armor_upgradable`, `missile`, `decay`, `annoy`, `point_value`, `flags` (read as text in the
+tool, 2026-11-29; only the first seven of ours and `missile` have been tried). So the Human
+package gives unit 4 `"missile": 13`, the number read from the game's `unitdato.dat` when the
+package is built, and the tool reads it back: "Catapult: ... missile 13 ...".
+
 Frame counts of the other Human units, for later: Knight 75 for Warcraft II's 70, Peasant 65 for
-65, Archer 50 for 50, Conjurer 65 for the Mage's 80, Cleric 60, catapult 50 for the Ballista's 20.
+65, Archer 50 for 50, Conjurer 65 for the Mage's 80, Cleric 60.
 
 ### Where the fan levels came from: the Warcraft Saved Game Editor
 

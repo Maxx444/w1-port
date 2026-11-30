@@ -127,6 +127,24 @@ const UD_REACT_PLAYER: (usize, usize) = (2 + 3546, 1);
 const UD_ARMOR: (usize, usize) = (2 + 3656, 1);
 const UD_BASIC: (usize, usize) = (2 + 3986, 1);
 const UD_PIERCING: (usize, usize) = (2 + 4096, 1);
+/// What a unit shoots, one byte per unit (read 2026-11-29 from the game's `unitdato.dat`: 29 for
+/// the close fighters, Ballista 14, Catapult 13, Archer 15, Axethrower 16).
+const UD_MISSILE: (usize, usize) = (2 + 4426, 1);
+
+/// Warcraft I's Human Catapult and Warcraft II's two siege engines.
+pub const W1_HUMAN_CATAPULT: u8 = 4;
+const W2_BALLISTA: u8 = 4;
+const W2_CATAPULT: u8 = 5;
+
+/// What the stock Catapult shoots, read from the game's own unit data file (`Rez\unitdato.dat`,
+/// which is a map's `UDTA` section without its first word). For giving the Ballista the stone
+/// where there is no map to do it: an extension's rules take a `missile` number per unit.
+pub fn stock_catapult_shot(unit_data_file: &[u8]) -> Option<u8> {
+    if unit_data_file.len() != UnitData::LEN - 2 {
+        return None;
+    }
+    unit_data_file.get(UD_MISSILE.0 - 2 + W2_CATAPULT as usize).copied()
+}
 
 impl UnitData<'_> {
     pub const LEN: usize = 5696;
@@ -180,6 +198,10 @@ impl UnitData<'_> {
     /// range where they were shorter, and otherwise left. Cost and time are only written for
     /// things that can be made; armor, damage and range only for units (Warcraft I's buildings
     /// have none).
+    ///
+    /// The shot: Warcraft I's two catapults throw the same stone (its table of shots at
+    /// `00708788` has 1 for both), but Warcraft II's Ballista shoots a bolt. So the Ballista,
+    /// standing for the Human Catapult, is given whatever the stock Catapult shoots.
     pub fn set_from_w1(&mut self, unit: u8, w1_kind: u8, s: &crate::level::Stats) -> (u32, u32, u32, u32, u32) {
         let before = (
             self.get(UD_HIT_POINTS, unit),
@@ -201,6 +223,10 @@ impl UnitData<'_> {
                     self.put(field, unit, s.range as u32);
                 }
             }
+            if w1_kind == W1_HUMAN_CATAPULT && unit == W2_BALLISTA {
+                let stone = self.get(UD_MISSILE, W2_CATAPULT);
+                self.put(UD_MISSILE, unit, stone);
+            }
         }
         if s.time > 0 {
             self.put(UD_TIME, unit, s.time as u32);
@@ -217,7 +243,8 @@ pub fn stand_in(w1_kind: u8) -> Option<(u8, &'static str, bool)> {
         1 => (1, "Grunt", true),
         2 => (2, "Peasant", true),
         3 => (3, "Peon", true),
-        4 => (4, "Ballista", false),
+        // the same siege engine under another name; its shot is changed in `set_from_w1`
+        4 => (4, "Ballista", true),
         5 => (5, "Catapult", true),
         6 => (6, "Knight", true),
         7 => (7, "Ogre", false),

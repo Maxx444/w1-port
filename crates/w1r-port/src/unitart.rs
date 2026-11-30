@@ -73,6 +73,10 @@ pub const UNITS: &[UnitArt] = &[
     UnitArt { key: "grunt", side: Side::Orc, w1_sprite: "data/art/unit/orc/grunt", w1_sheet: "orc", w1_prefix: "orc/grunt.grp/grunt_", like: "Grunt", name: "Grunt", w1_kind: 1, w2_slot: 1, w2_pixels: 72, voice: &[&ORC_VOICE] },
     UnitArt { key: "peasant", side: Side::Human, w1_sprite: "data/art/unit/human/peon", w1_sheet: "human", w1_prefix: "human/peon.grp/peon_", like: "Peasant", name: "Peasant", w1_kind: 2, w2_slot: 2, w2_pixels: 72, voice: &[&PEASANT_VOICE] },
     UnitArt { key: "peon", side: Side::Orc, w1_sprite: "data/art/unit/orc/peon", w1_sheet: "orc", w1_prefix: "orc/peon.grp/peon_", like: "Peon", name: "Peon", w1_kind: 3, w2_slot: 3, w2_pixels: 72, voice: &[&ORC_VOICE, &PEON_VOICE] },
+    // Warcraft II's Ballista is the Human catapult under another name: the same unit number (4),
+    // and the game's own sprite file for it is `Art\unit\Human\catapult.grp`. Its shot is a bolt
+    // where Warcraft I's is the stone; the map's unit data changes that (`pud::set_from_w1`).
+    UnitArt { key: "hcatapult", side: Side::Human, w1_sprite: "data/art/unit/human/catapult", w1_sheet: "human", w1_prefix: "human/catapult.grp/catapult_", like: "Ballista", name: "Catapult", w1_kind: 4, w2_slot: 4, w2_pixels: 64, voice: &[] },
     UnitArt { key: "catapult", side: Side::Orc, w1_sprite: "data/art/unit/orc/catapult", w1_sheet: "orc", w1_prefix: "orc/catapult.grp/catapult_", like: "Catapult", name: "Catapult", w1_kind: 5, w2_slot: 5, w2_pixels: 64, voice: &[] },
     UnitArt { key: "knight", side: Side::Human, w1_sprite: "data/art/unit/human/knight", w1_sheet: "human", w1_prefix: "human/knight.grp/knight_", like: "Knight", name: "Knight", w1_kind: 6, w2_slot: 6, w2_pixels: 72, voice: &[&KNIGHT_VOICE] },
     UnitArt { key: "archer", side: Side::Human, w1_sprite: "data/art/unit/human/spear", w1_sheet: "human", w1_prefix: "human/spear.grp/spear_", like: "Archer", name: "Archer", w1_kind: 8, w2_slot: 8, w2_pixels: 72, voice: &[&ELF_VOICE] },
@@ -481,18 +485,27 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
             }),
         });
         let stats = w1_formats::level::stats(unit.w1_kind).ok_or("no numbers for this unit type")?;
-        rules.insert(
-            slot.to_string(),
-            serde_json::json!({
-                "hp": stats.hit_points,
-                "armor": stats.armor,
-                "basic": stats.basic_damage,
-                "pierce": stats.piercing_damage,
-                "range": stats.range,
-                "gold": stats.gold as u32 * 10,
-                "lumber": stats.lumber as u32 * 10
-            }),
-        );
+        let mut numbers = serde_json::json!({
+            "hp": stats.hit_points,
+            "armor": stats.armor,
+            "basic": stats.basic_damage,
+            "pierce": stats.piercing_damage,
+            "range": stats.range,
+            "gold": stats.gold as u32 * 10,
+            "lumber": stats.lumber as u32 * 10
+        });
+        // The Human Catapult throws the stone, as Warcraft II's Catapult does, not the Ballista's
+        // bolt. The loader's rules take a `missile` number (its tool names the key; found
+        // 2026-11-29), so the package says so itself and does not lean on the map.
+        let mut shot = None;
+        if unit.w1_kind == w1_formats::pud::W1_HUMAN_CATAPULT {
+            let path = w2_data.join("Rez").join("unitdato.dat");
+            let table = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            let stone = w1_formats::pud::stock_catapult_shot(&table).ok_or_else(|| format!("{}: not the unit data this tool knows", path.display()))?;
+            numbers["missile"] = serde_json::json!(stone);
+            shot = Some(stone);
+        }
+        rules.insert(slot.to_string(), numbers);
         match new_slot {
             None => println!("  {:<9} Warcraft I type {}: takes the place of Warcraft II's {} (unit {slot})", unit.name, unit.w1_kind, unit.like),
             Some(_) => println!("  {:<9} Warcraft I type {}: a new unit in free slot {slot}, behaving like Warcraft II's {}", unit.name, unit.w1_kind, unit.like),
@@ -518,6 +531,9 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
             stats.gold as u32 * 10,
             stats.lumber as u32 * 10
         );
+        if let Some(stone) = shot {
+            println!("            shot: the stock Catapult's (missile {stone}), in place of the Ballista's bolt");
+        }
     }
 
     // the voice: Warcraft I's own lines over the Warcraft II files these units would play
@@ -541,7 +557,7 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
     let mut extension = serde_json::json!({
         "schema": 1,
         "id": id,
-        "version": "0.4.0",
+        "version": "0.5.0",
         "name": title,
         "description": description,
         "author": "Maxx444",
