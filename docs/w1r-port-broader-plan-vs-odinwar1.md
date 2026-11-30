@@ -133,9 +133,12 @@ plugin is heavy and fragile. The decision takes it up for **rules**, not for fil
 
 The terms it is built on:
 
-1. **Rules, not art.** The plugin takes what has no file: requirements, goals, costs, speed.
-   Pictures, sounds and terrain stay with files on disk in the test copy until Beau answers.
-   Serving files through a plugin is the heavy, crash-prone part and is not taken up.
+1. **Rules first; terrain under review.** The plugin takes what has no file: requirements,
+   goals, costs, speed. Pictures, sounds and terrain stay with files on disk in the test
+   copy until Beau answers. Serving files through a plugin is the heavy, crash-prone part.
+   For terrain alone it would also give what nothing else does (switching per map, no second
+   copy of the game), so it was reviewed on 2026-11-30 and is to be built only if Beau's
+   answer is a no (`docs/w1r-port-terrain-by-plugin-review.md`). Unit art stays out.
 2. **Few changes, each with a switch, each undone when the match ends.** The loader's safe
    calls only read (`symbol_read`, `units_query`, `game_snapshot`). Writing to one of the
    game's tables needs the `hooks.raw` permission, which the loader shows as dangerous: it

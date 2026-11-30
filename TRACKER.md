@@ -121,9 +121,12 @@ Maxx444: use a plugin for the workarounds needed before Beau answers, then chang
 what suits best. A plugin can reach more, with options, and can choose when and in which
 game mode it acts. The terms it is built on:
 
-1. **Rules, not art.** The plugin takes what has no file: requirements, goals, costs, speed.
-   Pictures, sounds and terrain stay with files on disk in the test copy until Beau answers.
-   Serving files through a plugin is the heavy, crash-prone part and is not taken up.
+1. **Rules first; terrain under review.** The plugin takes what has no file: requirements,
+   goals, costs, speed. Pictures, sounds and terrain stay with files on disk in the test
+   copy until Beau answers. Serving files through a plugin is the heavy, crash-prone part.
+   For terrain alone it would also give what nothing else does (switching per map, no second
+   copy of the game), so it was reviewed on 2026-11-30 and is to be built only if Beau's
+   answer is a no (`docs/w1r-port-terrain-by-plugin-review.md`). Unit art stays out.
 2. **Few changes, each with a switch, each undone when the match ends.** The loader's safe
    calls only read (`symbol_read`, `units_query`, `game_snapshot`). Writing to one of the
    game's tables needs the `hooks.raw` permission, which the loader shows as dangerous: it
@@ -174,6 +177,9 @@ game mode it acts. The terms it is built on:
       is not checked.
 28. (Now part of item 27: walking speed, and one blow in five missing.)
 29. The card picture of a new unit in a free number (not looked at).
+30. Terrain handed to the game by the plugin: **reviewed 2026-11-30; a fallback only, looked at
+    again only if Beau's answer on a Warcraft I conversion is a no**
+    (`docs/w1r-port-terrain-by-plugin-review.md`).
 
 What the decision changes, item by item:
 
