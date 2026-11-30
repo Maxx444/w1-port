@@ -141,6 +141,23 @@ game mode it acts. The terms it is built on:
    the loader, a conversion, an extension, or staying here.
 6. **Every feature needs a look in the game** before its box is ticked.
 
+**How the plugin is put together (agreed with Maxx444, 2026-11-30).** The idea of a base
+plugin with a plugin for each kind of content (units, cards, sounds, terrain) was weighed and
+not taken: the loader lets a plugin require another but gives no way for one to call another,
+and every extra plugin is one more thing for a player to install, consent to and keep at a
+matching version.
+
+1. **One plugin, for rules,** with a switch for each part.
+2. **Units, cards, sounds and terrain are data sets the converter writes,** each of which can
+   be there or not. They are not code.
+3. **The plugin's shared parts are to be kept as a small library inside the project** (knowing
+   a map of the port, the file the converter writes for each map), so that splitting it later
+   stays cheap. That library is not built yet.
+4. **Swapping the game's files in memory is a fallback only,** looked at again only if Beau's
+   answer on a conversion is a no. It would hand the game Warcraft I's pictures on the
+   player's own computer when the game opens its own; it has nothing to do with sending files
+   to other players. The review is `docs/w1r-port-terrain-by-plugin-review.md`.
+
 24. The plugin's frame: it loads, knows a Warcraft I map from any other, acts in single
     player only, has its switch on the options screen, and changes nothing yet (it logs).
 25. The Keep and Castle step taken away, its first rule: Warcraft II's building requirements
@@ -548,9 +565,11 @@ item 26. Briefings and the campaign order wait.
       `cargo clippy --workspace --all-targets -- -D warnings` now passes. Checked that nothing
       the tool writes changed: the 187 maps, both unit packages and the card pictures (76
       files) came out byte for byte the same
-- [ ] **A check on GitHub** (`.github/workflows/test.yml`, added 2026-11-30): on every push to
+- [x] **A check on GitHub** (`.github/workflows/test.yml`, added 2026-11-30): on every push to
       `main` and every pull request it runs the tests and the lint, with warnings counted as
-      failures, on Rust 1.99.1. Written and not yet run: it first runs when this is pushed
+      failures, on Rust 1.99.1. First run seen green on 2026-11-30, for commit `69b4ae9`.
+      GitHub notes that the step fetching the code (`actions/checkout@v4`) uses an older
+      Node.js and should be moved to a newer version some time; it is a notice, not a failure
 - [ ] Confirm the unit-data layout against a published PUD format description
 
 ## Decisions waiting for Maxx444

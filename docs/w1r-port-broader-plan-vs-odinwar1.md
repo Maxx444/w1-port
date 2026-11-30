@@ -153,6 +153,23 @@ The terms it is built on:
    the loader, a conversion, an extension, or staying here.
 6. **Every feature needs a look in the game** before its box is ticked.
 
+**How the plugin is put together (agreed with Maxx444, 2026-11-30).** The idea of a base
+plugin with a plugin for each kind of content (units, cards, sounds, terrain) was weighed and
+not taken: the loader lets a plugin require another but gives no way for one to call another,
+and every extra plugin is one more thing for a player to install, consent to and keep at a
+matching version.
+
+1. **One plugin, for rules,** with a switch for each part.
+2. **Units, cards, sounds and terrain are data sets the converter writes,** each of which can
+   be there or not. They are not code.
+3. **The plugin's shared parts are to be kept as a small library inside the project** (knowing
+   a map of the port, the file the converter writes for each map), so that splitting it later
+   stays cheap. That library is not built yet.
+4. **Swapping the game's files in memory is a fallback only,** looked at again only if Beau's
+   answer on a conversion is a no. It would hand the game Warcraft I's pictures on the
+   player's own computer when the game opens its own; it has nothing to do with sending files
+   to other players. The review is `docs/w1r-port-terrain-by-plugin-review.md`.
+
 What the loader's public plugin guide (`hastinbe/w2r-sdk`, `docs/abi.md`, MIT) offers, read
 2026-11-29: events for a match starting and ending and for the lobby's game modes; reading a
 named table of the game (4,096 bytes a call, never crashing); a list of the units the local
