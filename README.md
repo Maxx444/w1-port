@@ -20,13 +20,14 @@ cargo run -p w1r-port -- units                       # every unit type, its hit 
 cargo run -p w1r-port -- tileset forest              # a tileset as Warcraft II files (classic, tables, HD, minimap), in out\
 cargo run -p w1r-port -- pud human01                 # a level as a Warcraft II map with Warcraft I's unit numbers, in out\maps
 cargo run -p w1r-port -- all                         # every level and every start of every custom map: 187 maps
-cargo run -p w1r-port -- unit human                  # Footman, Peasant, Knight, Archer and Lothar in place of Warcraft II's, as one Mod Loader extension folder in out\ext
+cargo run -p w1r-port -- unit human                  # Footman, Peasant, Catapult, Knight, Archer and Lothar in place of Warcraft II's, as one Mod Loader extension folder in out\ext
 cargo run -p w1r-port -- unit orc                    # Grunt, Peon and Catapult the same way
 cargo run -p w1r-port -- unit footman                # one unit alone
 cargo run -p w1r-port -- unit footman --new-slot 20  # the same art as a new unit beside Warcraft II's
+cargo run -p w1r-port -- icons                       # those units' card pictures in copies of Warcraft II's portrait sheets, in out\icons
 cargo run -p w1r-port -- save <file.SAV>             # say what a saved game of the 1994 game (a fan level) holds
 cargo run -p w1r-port -- pud <file.SAV>              # a fan level as a Warcraft II map, in out\fan-maps
-cargo run -p w1r-port -- install --copy <test copy> forest dungeon   # copy built tilesets and maps into a TEST COPY of Warcraft II
+cargo run -p w1r-port -- install --copy <test copy> forest dungeon icons   # copy built tilesets, card pictures and maps into a TEST COPY of Warcraft II
 cargo run -p w1r-port -- frames <sheet.json> --list  # look inside a picture sheet of either game; name frames to cut them out
 ```
 

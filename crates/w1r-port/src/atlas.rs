@@ -70,6 +70,21 @@ impl Rgba {
         Ok(())
     }
 
+    /// Writes the red channel as an 8-bit grey picture (PNG colour type 0), the form both games
+    /// keep their player's-colour mask sheets in.
+    pub fn write_gray_png(&self, path: &Path) -> Result<(), AnyError> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let file = std::fs::File::create(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), self.width as u32, self.height as u32);
+        encoder.set_color(png::ColorType::Grayscale);
+        encoder.set_depth(png::BitDepth::Eight);
+        let grey: Vec<u8> = self.data.chunks_exact(4).map(|p| p[0]).collect();
+        encoder.write_header()?.write_image_data(&grey)?;
+        Ok(())
+    }
+
     pub fn crop(&self, f: Frame) -> Rgba {
         let mut out = Rgba::new(f.w, f.h);
         for y in 0..f.h {

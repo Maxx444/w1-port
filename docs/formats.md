@@ -1196,6 +1196,45 @@ tool, 2026-11-29; only the first seven of ours and `missile` have been tried). S
 package gives unit 4 `"missile": 13`, the number read from the game's `unitdato.dat` when the
 package is built, and the tool reads it back: "Catapult: ... missile 13 ...".
 
+### Unit card pictures (2026-11-29)
+
+The face in the selection panel, which is also the picture on a unit's train button. Both
+remasters keep them the same way:
+
+| | Warcraft I Remastered | Warcraft II Remastered |
+|---|---|---|
+| Sheets | `hd\portrait\Portrait-face` and `Portrait-mask` (PNG + TexturePacker JSON) | the same two names, in `Art\hd\HUD` and again in `Art\classic\HUD` |
+| A frame | `forest_<n>`, `swamp_<n>`: 92 pictures in each set, 243 x 171 | `forest_<n>`, `ice_<n>`, `swamp_<n>`, `xswamp_<n>`: 196 in each set; HD 207 x 171, classic 46 x 38 |
+| Player's colour | a grey frame `forest_<n>_team` in the mask sheet (42 of the 92 have one) | the same (111 of the 196 in HD) |
+| File form | face full colour, mask 8-bit grey | HD the same; the classic face is palette indexes, its mask 8-bit grey |
+| Which picture a unit shows | the name table at `0070E058`, first word of 8 bytes per type | a table of 16-byte entries at `008C6308`, first word, one per unit (OdinWar1's `hud_portraits.odin` pointed at it; values read from the program) |
+
+The nine built units, Warcraft I's picture to the Warcraft II picture it replaces: Footman 0 to
+2, Grunt 1 to 3, Peasant 4 to 0, Peon 5 to 1, Human Catapult 6 to 16, Orc Catapult 7 to 17,
+Knight 8 to 8, Archer 10 to 4, Lothar 53 to 32. Drawn side by side, every pair shows the same
+unit, which is the check on both tables.
+
+`w1r-port icons` (`icons.rs`) writes copies of Warcraft II's four sheets with those frames
+replaced, in all four sets (Warcraft I's swamp set goes into `xswamp`, its forest set into the
+other three). A Warcraft I picture is wider for its height, so 18 pixels are cut from each side
+and nothing is squeezed; the mask is cut the same way. The classic face is brought to 46 x 38
+(two pixels for each of Warcraft I's own) and each pixel takes the nearest colour among the
+palette entries the game's own sheet uses. Lothar's Warcraft II picture has no mask frame, so
+his keeps its own colours. `w1r-port install --copy <copy> icons` puts the four sheets into a
+test copy. **Not seen in the game**: whether the game takes our files, and how the player's
+colour looks on Warcraft I's masks (they colour the whole background, Warcraft II's only cloth
+and trim), are both still to be looked at.
+
+This is files on disk, so it serves a test copy only. The Mod Loader's extension format has
+no setting for it: its tool answers "unknown field" to `icon` and to `portrait` in a unit
+entry, and to `icons`, `portraits`, `cards`, `art` and `files` at the top of `extension.json`.
+Its conversion bundles do carry portrait sheets (the tool's own text names
+`Art/hd/HUD/Portrait-face`, `Art/classic/HUD/Portrait-face`, `Portrait-mask` and an
+`icons.bin`), which is one more reason the conversion route was put to Beau. For a **new** unit
+in a free number (20 shows Alleria's face) the picture number is in the program's table, not in
+a file: WC2Wilson's `war2-unit-forge` changes it by writing into the running game (an "icon
+donor"), which a plugin of ours could do the same way; not built.
+
 Frame counts of the other Human units, for later: Knight 75 for Warcraft II's 70, Peasant 65 for
 65, Archer 50 for 50, Conjurer 65 for the Mage's 80, Cleric 60.
 

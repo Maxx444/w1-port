@@ -90,7 +90,8 @@ Nothing in the list chooses the single-player route.
 
 - The route by which units reach single player (section 5).
 - Terrain art through the loader instead of files swapped on disk (section 5).
-- A portrait per unit, where the carrying pictures go, and a building's size in the game
+- A unit's card picture delivered by the loader (in a test copy it is done by files on disk,
+  see section 5), where the carrying pictures go, and a building's size in the game
   (section 5). The art itself is items 5 and 6.
 - Spells, summoned creatures' timed life and upgrades: where such rules live depends on the route.
 - A goal that ends a single-player mission, briefings, and the missions played in order
@@ -269,6 +270,17 @@ First trial, one unit (the Human Footman):
 - [x] The order of the frames now comes from the two games' unit scripts, not from the eye
       (2026-11-29). The by-eye order had two walking rows the wrong way round (9 and 11). The
       trial package in the loader's folder (0.3.0) still has the old order
+- [x] **Card pictures for the nine units, built (2026-11-29). UNTESTED IN THE GAME.** The
+      face in the selection panel and on the train button. `w1r-port icons` puts Warcraft I's
+      nine pictures and their player's-colour masks into copies of Warcraft II's portrait
+      sheets, HD and classic, in the frames of the stock units they replace; `install ... icons`
+      puts the four sheets into the test copy (done; the copy's own are kept in `stock-backup`).
+      Checked by eye as a grid, `out\game-test\2026-11-29-icons-*.png`. Which picture a unit
+      shows was read from both programs' tables
+- [ ] The nine card pictures seen in a game, HD and classic, with the player's colour
+- [ ] **ONHOLD** The card pictures for players: files on disk work only in a copy of the game.
+      The loader's extension format refuses `icon` and `portrait` in a unit entry (asked of its
+      tool, 2026-11-29); its conversion bundles do carry portrait sheets
 - [ ] **ONHOLD** **Portrait.** As a new unit in number 20 it wears Alleria's portrait: 20 is her number,
       and the loader (tool 2.3.0) has no setting for a unit's portrait. As a replacement it will
       wear the Warcraft II Footman's. A Warcraft I portrait needs something from the loader.
@@ -315,8 +327,8 @@ After the trial:
 - [ ] Warcraft I's building art at Warcraft I's sizes and cells (decided, see above); the map
       writer then reads the port's sizes and stops moving things. **DO IT NOW (5)** for the art.
       **ONHOLD** for the size in the game: an extension has no setting for it, and Beau was asked
-- [ ] Names, tooltips, portraits. **DO IT NOW (8)** for names and tooltips; **ONHOLD** for
-      portraits
+- [ ] Names, tooltips, portraits. **DO IT NOW (8)** for names and tooltips. Portraits: the
+      nine built units have theirs (above); the rest follow with their units
 - [ ] Sounds. Built and not heard in a game: the Human and Orc voices, in the first batch's two
       packages. **DO IT NOW (7)** for what is missing: weapons and buildings
 - [ ] **ONHOLD** Spells, and summoned creatures with a timed life

@@ -1,4 +1,5 @@
 mod atlas;
+mod icons;
 mod unitart;
 mod unitscript;
 
@@ -213,6 +214,17 @@ enum Command {
         #[arg(long)]
         out: Option<PathBuf>,
     },
+    /// Write Warcraft I's unit card pictures (the face in the selection panel and on the train
+    /// button) into copies of Warcraft II's portrait sheets, HD and classic, into out\icons. For
+    /// the units `unit human` and `unit orc` build. `install ... icons` puts them in a test copy
+    Icons {
+        /// Warcraft II Remastered, for its own portrait sheets
+        #[arg(long, default_value = DEFAULT_W2)]
+        w2: PathBuf,
+        /// Folder to write into (default: out/icons)
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// Write a Warcraft I tileset as Warcraft II tileset files (classic files, sheets, minimap colours), into the out folder
     Tileset {
         /// forest, swamp or dungeon
@@ -234,7 +246,8 @@ enum Command {
         /// The test copy's folder (never the real install)
         #[arg(long)]
         copy: PathBuf,
-        /// Which built tilesets to copy: forest, swamp, dungeon. Each goes to its usual place
+        /// Which built tilesets to copy: forest, swamp, dungeon. Each goes to its usual place.
+        /// Also `icons`: the unit card pictures built by `w1r-port icons`
         tilesets: Vec<String>,
     },
 }
@@ -713,6 +726,22 @@ fn install(copy: &Path, tilesets: &[String]) -> Result<(), Box<dyn std::error::E
         Ok(backed_up)
     };
     for name in tilesets {
+        if name == "icons" {
+            let built = PathBuf::from("out").join("icons").join("Art");
+            let files: Vec<PathBuf> = ["hd", "classic"]
+                .iter()
+                .flat_map(|kind| ["Portrait-face.png", "Portrait-mask.png"].map(|f| Path::new(kind).join("HUD").join(f)))
+                .collect();
+            if let Some(missing) = files.iter().find(|f| !built.join(f).is_file()) {
+                return Err(format!("{} is missing: run `w1r-port icons` first", built.join(missing).display()).into());
+            }
+            let mut backed_up = 0;
+            for f in &files {
+                backed_up += put(&built.join(f), &Path::new("Art").join(f))? as usize;
+            }
+            println!("icons: {} portrait sheets into the copy ({backed_up} of the copy's own files kept in stock-backup)", files.len());
+            continue;
+        }
         let file = match name.as_str() {
             "forest" => "forest",
             "swamp" => "swamp",
@@ -1704,6 +1733,7 @@ fn main() {
         }
         Command::All { w2, stock_units } => make_all(&root, &w2, stock_units),
         Command::Unit { name, new_slot, w2, out } => unitart::build(&root, &w2_data_dir(&w2), &name, new_slot, out),
+        Command::Icons { w2, out } => icons::build(&root, &w2_data_dir(&w2), out),
         Command::Install { copy, tilesets } => install(&copy, &tilesets),
         Command::Seam { sheet, first, second, vertical } => seam(&sheet, &first, &second, vertical),
         Command::Fit { hd, hd_prefix, classic, classic_prefix } => fit(&hd, &hd_prefix, &classic, &classic_prefix),
