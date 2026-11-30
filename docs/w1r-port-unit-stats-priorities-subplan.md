@@ -12,6 +12,12 @@ Proposed order: read the tables from the installed program; then the gaps (sight
 research, spell costs, the Keep and Castle step); then the checks in the game. The computer's
 production weights go with the third job and wait for its turn.
 
+**Done 2026-11-29:** the tables are read from the installed program when the tool runs (the
+typed numbers are gone; the 187 maps came out byte for byte the same); sight, walking pace,
+the equipment upgrade prices and the ten research times are read (`w1r-port units`,
+`docs/formats.md`). **Still open:** the spells' research prices and magic costs, which
+research slot is which, the Keep and Castle step, and the checks in the game.
+
 ## Purpose
 
 Centralize accurate Warcraft I unit and building stats (HP, armor, damage, range, cost, build time, sight, speed) plus production priorities and weights so the converter and any future AI plugin read from one authoritative set of tables.

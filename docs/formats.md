@@ -197,7 +197,15 @@ A mine **without** the suffix keeps what the unit-creation routine (`005095A0`) 
 | 50 | Gold Mine | |
 | 51 | **a dead body** | never placed by a level: the game turns a man's own record into type 51 when he has finished dying (`004DF745`), and Raise Dead looks for exactly these (`004F52E0`). See "The dead" under "Saved games". The name table calls the slot "Blacksmith" (a copy of 46's entry); 255 hit points, 1 x 1 |
 
-Three tables in the game give one entry per type, and `w1r-port units` prints them all:
+**Since 2026-11-29 none of these numbers is typed into the tool.** `program.rs` reads them from
+the installed `Warcraft.exe` each time the tool runs, by the addresses below. An address holds
+for one build only, so the program is checked first: 3,545,808 bytes and header stamp
+`699E136E`, which is Warcraft I Remastered 1.0.0.2762; any other is refused, with the reason.
+Before the typed tables were removed, every number of every type was compared with what the
+program gives (60 type numbers, all equal), and afterwards the 187 maps were rebuilt and came
+out byte for byte the same.
+
+Tables in the game give one entry per type, and `w1r-port units` prints them all:
 
 - **Hit points** at `00708390`, one `u16` per type (`level::hit_points`).
 - **Unit numbers** (2026-11-25, `level::stats`), one byte per type:
@@ -214,8 +222,46 @@ Three tables in the game give one entry per type, and `w1r-port units` prints th
 
   The cost and time tables also hold numbers for things nobody can make (Medivh 2500 gold, a
   spider 200, a time for the keeps and the mine); `stats` only reports them for the fourteen
-  trainable units and the sixteen buildings. Not found: a sight table (units 0-31 have a byte
-  table at `00708788`, mostly 12, whose meaning is not worked out, and one at `00708254`).
+  trainable units and the sixteen buildings. The byte table at `00708788` (units 0-31, mostly 12)
+  is what a unit shoots (see "The Human Catapult and its shot"). One at `00708254` (52 entries:
+  Footman 40, Peasant 60, catapults 105, Farm 20) is still not worked out.
+- **Sight** (2026-11-29) is not a number in a table. At `007082C0` each type has the address
+  of a small routine, and there are five of them (`004EBB30`, `004EBB80`, `004EBBD0`,
+  `004EBC20`, `004EBC70`). They differ only in one number, stored as the width and the height
+  of a square, and in the stencil they name (five stencils of `u16` cells from `0070A5FC`,
+  each a square with its corners cut). So a type uncovers a square of that many map cells:
+
+  | Square | Types |
+  |---|---|
+  | 5 | Footman, Grunt, Peasant, Peon, Cleric, Spider, Scorpion, Brigand, raised Skeleton, Gold Mine |
+  | 7 | Knight, Raider, Warlock, Necrolyte, the heroes, Ogre, Slime, Fire Elemental, Skeleton, Daemon |
+  | 8 | every building |
+  | 9 | Archer, Spearman, Conjurer, Water Elemental |
+  | 11 | both catapults |
+
+  The two races are not quite twins here: the Conjurer has 9 and the Warlock 7, the Cleric 5
+  and the Necrolyte 7. Taken as cells each way from the unit that is 2, 3, 4 and 5, against
+  Warcraft II's sight of 4 for a Footman and 9 for a Ballista. That the cells are whole map
+  cells (not half cells, which is how a level file places units) is not checked in a game.
+  OdinWar1's `native_vision_data.odin` named the stencils' place.
+- **Walking pace** (2026-11-29) is in the unit script: the walking state moves the unit a
+  pixel at a time with waits between (`unitscript::pace`). Ticks to cross one map cell, before
+  any upgrade: Spider and Scorpion 30; Peasant, Peon, Knight, Raider, Archer, Spearman,
+  Lothar 40; Water Elemental 44; Footman, Grunt, Ogre, Daemon 47; the four casters 56;
+  Skeleton 63; the catapults 88. Warcraft II by the same count: Footman, Peasant, Archer 15;
+  Knight, Ogre, Lothar 11; Mage 17; Ballista and Catapult 31. The two games' ticks are not
+  the same length, so only the order within a game compares: in Warcraft I a Peasant
+  outwalks a Footman and a Knight is no faster than an Archer until its mount is upgraded
+  (the script's code 7 is the wait an upgrade shortens). Speed cannot travel in a map:
+  Warcraft II's unit data has no field for it.
+- **Research** (2026-11-29). An equipment upgrade costs 750 gold for its first step and 1500
+  for its second (`007082BC`: 75, 150, a tenth each). The ten research slots take 140, 120,
+  140, 140, 140, 140, 120, 120, 120, 120 (`00708818`). Both tables were pointed at by
+  OdinWar1's `research.odin`, which names the slots (0 arrows and spears, 1 swords and axes,
+  2 horses and wolves, 3-5 the Tower's spells, 6-8 the Church's and Temple's, 9 shields);
+  that order is its reading and is not checked by us. **Not found:** the price of researching
+  a spell and what a spell costs to cast. They are not in a table: no run of 750, 1500, 3000
+  exists in the program in any width, so they sit in the code as single numbers.
 - **How a blow is worked out** (routine `004DA8FA`): the attacker's two damage numbers are read;
   the weapon upgrade adds 2 per level (table `00705CC8`) to the armor-reducible part, or for
   Archers and Spearmen to the other part. A random number 0-32767 is drawn (`004E5A30`) and if it
@@ -1195,6 +1241,28 @@ An extension can say it too. The loader's tool (2.3.0) holds the list of keys it
 tool, 2026-11-29; only the first seven of ours and `missile` have been tried). So the Human
 package gives unit 4 `"missile": 13`, the number read from the game's `unitdato.dat` when the
 package is built, and the tool reads it back: "Catapult: ... missile 13 ...".
+
+### Goals of the levels (2026-11-29)
+
+`w1r-port goals` prints each mission's goal byte (header 0x8E), rescue count (0x92) and
+objective text, and counts the goal byte over all 71 levels:
+
+| Goal byte | Levels |
+|---|---|
+| 01 | Human mission 1, Orc mission 1, `test` (the build tutorials) |
+| 42 | Human mission 2, Orc mission 2 |
+| 02 | 35 levels: the other missions and the one-player custom maps outdoors |
+| 04 | Human mission 4 (find Lothar), with 1 to rescue |
+| 06 | Orc mission 8 (save Garona, destroy the abbey), with 1 to rescue |
+| 12 | Orc mission 6 ("raze Sunnyglade, save tower") |
+| 20 | all 21 two-player custom maps |
+| 80 | the 7 one-player dungeon custom maps |
+
+Every pairing agrees with the names War1Edit gives the bits (01 tutorial, 02 destroy the
+enemy, 04 rescue, 10 leave one enemy building, 20 two players, 40 the computer also sends
+single units, 80 reach the exit): bit 10 is set only on the mission whose text says "save
+tower", bit 80 only on dungeons. What the game does for each bit has not been read in the
+program by us.
 
 ### Unit card pictures (2026-11-29)
 

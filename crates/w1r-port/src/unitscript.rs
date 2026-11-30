@@ -99,6 +99,51 @@ fn run(b: &[u8], mut pc: usize, game: Game) -> Result<Vec<Step>, String> {
     Ok(steps)
 }
 
+/// How fast a unit type walks: the pixels it moves and the ticks it waits in one pass of its
+/// walking state. A map cell is 16 pixels in Warcraft I and 32 in Warcraft II, so the two games
+/// compare as ticks for one cell. Every wait is counted whole; the wait that the speed upgrade
+/// shortens (code 7) is counted as written, so this is the speed before any upgrade.
+pub fn pace(script: &[u8], kind: usize, game: Game) -> Result<(usize, usize), String> {
+    let (waits, one_byte, none): (&[u8], &[u8], &[u8]) = match game {
+        Game::One => (&[1, 7, 10], &[1, 4, 5, 7, 10], &[0, 8, 9]),
+        Game::Two => (&[1, 7, 9, 12], &[1, 4, 5, 7, 9, 12], &[0, 10, 11]),
+    };
+    let mut pc = word(script, word(script, kind * 2)? + 3 * 2)?;
+    let (mut pixels, mut ticks) = (0usize, 0usize);
+    let mut seen = std::collections::BTreeSet::new();
+    while pc < script.len() && seen.insert(pc) && seen.len() < 512 {
+        let op = script[pc];
+        let next = |n: usize| script.get(pc + n).copied().ok_or("the script ends inside a code");
+        match op {
+            2 => break,
+            3 => {
+                pc = word(script, pc + 1)?;
+                continue;
+            }
+            6 => {
+                pixels += next(1)? as usize;
+                pc += 3;
+                continue;
+            }
+            _ if one_byte.contains(&op) => {
+                let n = next(1)? as usize;
+                if op == 5 {
+                    pixels += n;
+                }
+                if waits.contains(&op) {
+                    ticks += n;
+                }
+                pc += 2;
+                continue;
+            }
+            _ if none.contains(&op) => {}
+            _ => return Err(format!("code {op} at byte {pc} is not one this tool knows")),
+        }
+        pc += 1;
+    }
+    Ok((pixels, ticks))
+}
+
 fn tally(rows: impl Iterator<Item = usize>, skip: &[usize]) -> Vec<Row> {
     let mut out: Vec<Row> = Vec::new();
     for r in rows {
@@ -216,6 +261,20 @@ mod tests {
     fn the_rows_shown_most_are_kept() {
         let have = [Row { row: 4, times: 2 }, Row { row: 6, times: 2 }, Row { row: 8, times: 3 }, Row { row: 9, times: 3 }];
         assert_eq!(pick(&have, 2, false), vec![8, 9]);
+    }
+
+    #[test]
+    fn pace_adds_up_moves_and_waits() {
+        // type 0's table is at byte 2; its walking state (the fourth of six) is at byte 14
+        let mut script = vec![2, 0];
+        script.extend_from_slice(&[0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0]);
+        // move 2, wait 3, move 1 and show frame 0, the upgrade's wait 4, show frame 5, back to the start
+        script.extend_from_slice(&[5, 2, 1, 3, 6, 1, 0, 7, 4, 4, 5, 3, 14, 0]);
+        assert_eq!(pace(&script, 0, Game::One), Ok((3, 7)));
+        // Warcraft II counts code 9 as a wait where Warcraft I has it as the blow
+        let two: Vec<u8> = script.iter().copied().chain([0u8; 0]).collect();
+        assert_eq!(pace(&two, 0, Game::Two), Ok((3, 7)));
+        assert!(pace(&[2, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 99], 0, Game::One).is_err());
     }
 
     #[test]

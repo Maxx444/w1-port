@@ -441,6 +441,7 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
     if group.is_some() && new_slot.is_some() {
         return Err("--new-slot is for one unit at a time".into());
     }
+    let numbers = w1_formats::program::Numbers::load(root)?;
     let w1_script = std::fs::read(root.join("data").join("scripts").join("script.bin")).map_err(|e| format!("Warcraft I's unit script: {e}"))?;
     let w2_path = w2_data.join("Rez").join("script.bin");
     let w2_script = std::fs::read(&w2_path).map_err(|e| format!("{}: {e}", w2_path.display()))?;
@@ -484,7 +485,7 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
                 "hotkey": "w"
             }),
         });
-        let stats = w1_formats::level::stats(unit.w1_kind).ok_or("no numbers for this unit type")?;
+        let stats = numbers.stats(unit.w1_kind).ok_or("no numbers for this unit type")?;
         let mut numbers = serde_json::json!({
             "hp": stats.hit_points,
             "armor": stats.armor,

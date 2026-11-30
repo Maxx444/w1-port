@@ -16,7 +16,8 @@ cargo run -p w1r-port -- check                       # read every level, list wh
 cargo run -p w1r-port -- info human01                # resources, units, roads, objective
 cargo run -p w1r-port -- render human01              # out\human01.png: the map as a picture
 cargo run -p w1r-port -- render one_f01 --variant 3  # custom maps have several possible starts
-cargo run -p w1r-port -- units                       # every unit type, its hit points, size, where it is used
+cargo run -p w1r-port -- units                       # every unit type: hit points, size, sight, walking pace, shot, where it is used
+cargo run -p w1r-port -- goals                       # every mission's kind of goal, rescue count and objective text
 cargo run -p w1r-port -- tileset forest              # a tileset as Warcraft II files (classic, tables, HD, minimap), in out\
 cargo run -p w1r-port -- pud human01                 # a level as a Warcraft II map with Warcraft I's unit numbers, in out\maps
 cargo run -p w1r-port -- all                         # every level and every start of every custom map: 187 maps

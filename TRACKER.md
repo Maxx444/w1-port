@@ -51,10 +51,13 @@ Nothing in the list chooses the single-player route.
 
 **B. Unit numbers (the second job; no part of it waits on Beau)**
 
-9. Read the number tables from the installed `Warcraft.exe` when the tool runs, in place of
-   the numbers typed into `level.rs`, after checking it is the build we know.
-10. The gaps: sight, speed, the ten research kinds' prices and times, spell costs, the Keep and
-    Castle step.
+9. ~~Read the number tables from the installed `Warcraft.exe` when the tool runs, in place of
+   the numbers typed into `level.rs`, after checking it is the build we know.~~ **Done
+   2026-11-29** (section 1).
+10. The gaps. **Read 2026-11-29:** sight, walking pace, the equipment upgrade prices and the
+    ten research times (section 1). **Still open:** the spells' research prices and magic costs
+    (they are in the program's code, not in a table), which research slot is which, and the
+    Keep and Castle step.
 11. Checks in the game still open: the Footman's damage line, costs and build times for the rest.
 
 **C. Maps and terrain (alongside)**
@@ -73,14 +76,16 @@ Nothing in the list chooses the single-player route.
 
 **D. Missions: reading only**
 
-18. The kind of goal and the rescue count of all 24 missions, read from the level header (0x8E,
-    0x92) and printed with the objective text by one command.
+18. ~~The kind of goal and the rescue count of all 24 missions, read from the level header
+    (0x8E, 0x92) and printed with the objective text by one command.~~ **Done 2026-11-29:**
+    `w1r-port goals` (section 6).
 19. Doors and exits (terrain markers 12 and 32): confirm them in the program, then write them
     into the map.
 
 **E. Housekeeping**
 
-20. Automated tests for the readers and the map writer. There are none.
+20. Automated tests for the readers and the map writer. **Started 2026-11-29:** 14 tests
+    (section 8). Not yet covered: the terrain and tileset readers, the map writer as a whole.
 21. Clear the style warnings from the lint.
 22. Confirm the unit-data layout against a published PUD format description.
 23. The stand-in suggestion (pull request 1) waits for Maxx444's review. It no longer merges
@@ -116,6 +121,16 @@ Nothing in the list chooses the single-player route.
 - [x] Warcraft I's damage rule read from the program
 - [x] Saved games of the 1994 game (the fan levels): map, units, sides, gold and lumber
 - [x] What a dead unit, a dead body and a computer side's "reminder" look like in a unit list
+- [x] **The numbers come from the player's own program when the tool runs** (2026-11-29). No
+      table of game numbers is typed into the code any more. `Warcraft.exe` is checked to be
+      the build the addresses belong to (1.0.0.2762) and refused otherwise. By the tool: all
+      60 type numbers compared equal to the typed ones before those were removed, and the 187
+      maps came out byte for byte the same
+- [x] Sight: each type uncovers a square 5, 7, 8, 9 or 11 map cells wide (`w1r-port units`)
+- [x] Walking pace of every unit, from the unit script (ticks to cross one cell)
+- [x] Equipment upgrade prices (750 and 1500 gold) and the ten research times
+- [ ] The spells' research prices and magic costs; which research slot is which; the Keep and
+      Castle step
 
 ## 2. Writing Warcraft II maps and tilesets
 
@@ -157,7 +172,10 @@ Unit numbers carried inside each map:
 - [ ] Footman's damage line read off the screen
 - [x] One cost seen: Town Hall 400 gold and 400 lumber
 - [ ] Costs and build times checked for the rest
-- [ ] Sight and speed (not carried)
+- [ ] Sight and speed (not carried). Both are read now (section 1). Sight could go into a
+      map's unit data but is left as it is until it is looked at in a game: Warcraft I's
+      units see far less (a Footman 2 cells each way, Warcraft II's 4). Speed cannot go into
+      a map: Warcraft II keeps it in its unit script
 - [ ] Upgrades (Warcraft II's own still apply on top)
 - [ ] Spells and magic
 - [ ] Warcraft I's damage luck rule (cannot live in a map)
@@ -342,7 +360,10 @@ After the trial:
 - [ ] Goals (Human mission 1: build 6 farms and a barracks). Lead, 2026-11-29: the level header
       has a mission-flags byte (0x8E) and a rescue count (0x92); the flags fit ten levels
       (tutorial, destroy, rescue). See `docs/references/war1edit-war1load-reference-2026-11-29.md`.
-      **DO IT NOW (18)** for reading them. **ONHOLD** for a goal that ends the mission: triggers
+      **Read for every level, 2026-11-29** (`w1r-port goals`): the goal byte fits all 24
+      missions and all 71 levels (the two tutorials, the two rescues, "save tower" in Orc
+      mission 6, every two-player map, every dungeon custom map). What the game does for
+      each bit is still War1Edit's description, not read in the program. **ONHOLD** for a goal that ends the mission: triggers
       run only in an Arcade game
 - [ ] **DO IT NOW (19)** Dungeon doors and mission exits (terrain markers 12 and 32, same
       reference)
@@ -369,7 +390,12 @@ After the trial:
 - [x] Claude can drive the game itself for tests (2026-11-28). It needed the "run as
       administrator" compatibility setting taken off Battle.net, and clicks sent as press, short
       wait, release
-- [ ] Automated tests: there are none yet
+- [ ] Automated tests: 14 since 2026-11-29 (`cargo test`). Seven need no game: the frame
+      rows, the walking pace, and a map's unit data (numbers going in, the Human Catapult's
+      shot, a building's fields). The others read the installed game where there is one
+      (every level file reads with nothing left over, the goal bytes, the program's numbers)
+      and pass idle where there is none. Not covered: terrain, tilesets, the map writer as a
+      whole
 - [ ] Clear the style warnings from the lint
 - [ ] Confirm the unit-data layout against a published PUD format description
 

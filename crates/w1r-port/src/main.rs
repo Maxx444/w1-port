@@ -6,7 +6,8 @@ mod unitscript;
 use clap::{Parser, Subcommand};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use w1_formats::level::{footprint, has_magic, hit_points, stats, unit_name, Level, LevelKind, GOLD_MINE, MINE_GOLD_DEFAULT};
+use w1_formats::level::{unit_name, Level, LevelKind, GOLD_MINE, MINE_GOLD_DEFAULT};
+use w1_formats::program::Numbers;
 use w1_formats::level::Placement;
 use w1_formats::pud::{self, Pud, PudUnit};
 use w1_formats::save::Save;
@@ -114,6 +115,9 @@ enum Command {
     },
     /// Check that every level in data\maps reads cleanly, and list what each uses
     Check,
+    /// Every level's kind of goal, rescue count and objective text: the 24 missions first, then
+    /// a count of the goal kinds over all levels
+    Goals,
     /// List every unit type with its hit points and the levels that place it
     Units,
     /// Cut named frames out of a picture sheet (a PNG with a TexturePacker JSON) and put them side by side
@@ -372,7 +376,7 @@ fn info(root: &Path, name: &str, variant: usize) -> w1_formats::Result<()> {
 fn render_png(root: &Path, name: &str, variant: usize, out: Option<PathBuf>) -> Result<PathBuf, Box<dyn std::error::Error>> {
     let l = load(root, name)?;
     check_variant(&l.level, variant)?;
-    let pic = render::render(&l.level.placement(variant), &l.terrain, &l.tileset);
+    let pic = render::render(&l.level.placement(variant), &l.terrain, &l.tileset, &Numbers::load(root)?);
     let out = out.unwrap_or_else(|| PathBuf::from("out").join(format!("{name}.png")));
     if let Some(dir) = out.parent() {
         if !dir.as_os_str().is_empty() {
@@ -437,7 +441,38 @@ fn check(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// What each level asks of the player, as its file says it: the goal byte, the rescue count and
+/// the objective text.
+fn goals(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let names = level_names(root)?;
+    let mission = |n: &str| n.starts_with("human") || n.starts_with("orc");
+    let mut by_flags: BTreeMap<u8, Vec<String>> = BTreeMap::new();
+    for name in names.iter().filter(|n| mission(n)).chain(names.iter().filter(|n| !mission(n))) {
+        let Ok(l) = load(root, name) else { continue };
+        let lv = &l.level;
+        by_flags.entry(lv.goal_flags).or_default().push(name.clone());
+        if !mission(name) {
+            continue;
+        }
+        let rescue = if lv.rescue_count > 0 { format!(", {} to rescue", lv.rescue_count) } else { String::new() };
+        println!("{name:<8} goal {:02X}: {}{rescue}", lv.goal_flags, lv.goal_names().join(" + "));
+        for line in lv.objective.split('\n').map(str::trim).filter(|l| !l.is_empty()) {
+            println!("           {line}");
+        }
+    }
+    println!();
+    println!("goal byte over all {} levels:", names.len());
+    for (flags, levels) in &by_flags {
+        let shown = if levels.len() > 9 { format!("{} levels ({} ... {})", levels.len(), levels[0], levels[levels.len() - 1]) } else { levels.join(", ") };
+        println!("  {flags:02X}  {shown}");
+    }
+    println!("what each bit makes the game do is War1Edit's description, not yet read in the program");
+    Ok(())
+}
+
 fn units(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let numbers = Numbers::load(root)?;
+    let script = std::fs::read(root.join("data").join("scripts").join("script.bin")).ok();
     // type -> level -> how many, over every block of every start
     let mut seen: BTreeMap<u8, BTreeMap<String, usize>> = BTreeMap::new();
     for name in level_names(root)? {
@@ -461,14 +496,32 @@ fn units(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
             Some(m) if m.len() > 8 => format!("{} levels", m.len()),
             Some(m) => m.iter().map(|(n, c)| format!("{n} x{c}")).collect::<Vec<_>>().join(", "),
         };
-        let (w, h) = footprint(kind);
+        let (w, h) = numbers.footprint(kind);
+        // ticks to cross one map cell (16 pixels), for the types that walk
+        let pace = script
+            .as_deref()
+            .filter(|_| kind < 32)
+            .and_then(|s| unitscript::pace(s, kind as usize, unitscript::Game::One).ok())
+            .filter(|(pixels, _)| *pixels > 0)
+            .map_or("   ".to_string(), |(pixels, ticks)| format!("{:>3}", (ticks * 16 + pixels / 2) / pixels));
+        let shot = match numbers.shot(kind) {
+            Some(12) | None => "  ".to_string(),
+            Some(n) => format!("{n:>2}"),
+        };
         println!(
-            "{kind:>2}  {:<34} {:>5} hp  {w}x{h} {}  {places}",
+            "{kind:>2}  {:<34} {:>5} hp  {w}x{h} {}  sees {:>2}  walks {pace}  shot {shot}  {places}",
             unit_name(kind),
-            hit_points(kind),
-            if has_magic(kind) { "magic" } else { "     " }
+            numbers.hit_points(kind),
+            if numbers.has_magic(kind) { "magic" } else { "     " },
+            numbers.sight_width(kind).unwrap_or(0)
         );
     }
+    println!();
+    println!("sees: the width in map cells of the square a type uncovers. walks: ticks to cross one cell, before any upgrade.");
+    println!("shot: its number in the game's list of shot sprites (0 fireball, 1 stone, 2 arrow, 10 water).");
+    let (first, second) = numbers.upgrade_prices();
+    println!("research: an equipment upgrade costs {first} gold for its first step and {second} for its second.");
+    println!("research: time for each of the ten research slots: {:?}", numbers.research_times());
     Ok(())
 }
 
@@ -876,14 +929,16 @@ fn short_fingerprint(bytes: &[u8]) -> String {
     format!("{:04x}", hash & 0xFFFF)
 }
 
-fn read_save(path: &Path) -> Result<(Save, String), Box<dyn std::error::Error>> {
+/// Reading a saved game needs the game's own numbers (a unit below its full hit points is
+/// counted as wounded), so it needs the game installed as every other command does.
+fn read_save(root: &Path, path: &Path) -> Result<(Save, String), Box<dyn std::error::Error>> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let save = Save::parse(&bytes)?;
+    let save = Save::parse(&bytes, &Numbers::load(root)?)?;
     Ok((save, short_fingerprint(&bytes)))
 }
 
-fn source_from_save(path: &Path) -> Result<MapSource, Box<dyn std::error::Error>> {
-    let (save, fingerprint) = read_save(path)?;
+fn source_from_save(root: &Path, path: &Path) -> Result<MapSource, Box<dyn std::error::Error>> {
+    let (save, fingerprint) = read_save(root, path)?;
     let tileset_name = save.tileset_name()?;
     // a title is free text: keep what a file name may hold, and no dot or space at the end
     let title: String = save.title.chars().map(|c| if c.is_ascii_alphanumeric() || " -_'!&()".contains(c) { c } else { ' ' }).collect();
@@ -928,8 +983,8 @@ fn source_from_save(path: &Path) -> Result<MapSource, Box<dyn std::error::Error>
 }
 
 /// Prints what a saved game holds.
-fn save_info(path: &Path) -> Result<(), Box<dyn std::error::Error>> {
-    let (save, fingerprint) = read_save(path)?;
+fn save_info(root: &Path, path: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let (save, fingerprint) = read_save(root, path)?;
     println!("{}  (saved game of the 1994 game, fingerprint {fingerprint})", path.display());
     println!("  title      {:?}", save.title);
     println!(
@@ -983,6 +1038,9 @@ fn make_pud(
     stock_units: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let (level_name, tileset_name) = (source.name.as_str(), source.tileset_name);
+    let numbers = Numbers::load(root)?;
+    let footprint = |kind: u8| numbers.footprint(kind);
+    let stats = |kind: u8| numbers.stats(kind);
     let slot = slot_named(slot.unwrap_or(default_slot(tileset_name)))?;
     let w2_data = w2_data_dir(w2);
     let built = build_tileset(root, tileset_name, slot, &w2_data)?;
@@ -1723,12 +1781,13 @@ fn main() {
             render_png(&root, &level, variant, out).map(|p| println!("wrote {}", p.display()))
         }
         Command::Check => check(&root),
+        Command::Goals => goals(&root),
         Command::Units => units(&root),
         Command::Tileset { name, slot, w2, out } => tileset(&root, &name, slot.as_deref(), &w2, out),
-        Command::Save { file } => save_info(&file),
+        Command::Save { file } => save_info(&root, &file),
         Command::Pud { level, variant, slot, w2, out, stock_units } => {
             let is_save = Path::new(&level).extension().is_some_and(|x| x.eq_ignore_ascii_case("sav"));
-            let source = if is_save { source_from_save(Path::new(&level)) } else { source_from_level(&root, &level, variant) };
+            let source = if is_save { source_from_save(&root, Path::new(&level)) } else { source_from_level(&root, &level, variant) };
             source.and_then(|source| make_pud(&root, source, slot.as_deref(), &w2, out, stock_units))
         }
         Command::All { w2, stock_units } => make_all(&root, &w2, stock_units),

@@ -75,7 +75,7 @@ pub struct Save {
 }
 
 impl Save {
-    pub fn parse(b: &[u8]) -> Result<Save> {
+    pub fn parse(b: &[u8], numbers: &crate::program::Numbers) -> Result<Save> {
         if b.len() != SAVE_SIZE {
             return Err(Error::BadSize { what: "saved game", len: b.len(), want: "68,122 bytes" });
         }
@@ -118,7 +118,7 @@ impl Save {
             if u32le(b, UNIT_MAP_AT + (y * MAP_SIZE + x) * 4) as usize != k * RECORD {
                 stacked += 1;
             }
-            if hit_points < crate::level::hit_points(kind) {
+            if hit_points < numbers.hit_points(kind) {
                 wounded += 1;
             }
             units.push(Unit {
