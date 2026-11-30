@@ -42,13 +42,13 @@ impl Tileset {
     /// (`h_game.ppl` for a Human player, `o_game.ppl` for an Orc one): colours 128..256, shared by
     /// terrain, units and the screen frame.
     pub fn parse(vmx: &[u8], vra: &[u8], ppl: &[u8], game_ppl: Option<&[u8]>) -> Result<Tileset> {
-        if vmx.len() % 8 != 0 || vmx.is_empty() {
+        if !vmx.len().is_multiple_of(8) || vmx.is_empty() {
             return Err(Error::BadSize { what: ".vmx", len: vmx.len(), want: "a multiple of 8" });
         }
-        if vra.len() % (MINI * MINI) != 0 || vra.is_empty() {
+        if !vra.len().is_multiple_of(MINI * MINI) || vra.is_empty() {
             return Err(Error::BadSize { what: ".vra", len: vra.len(), want: "a multiple of 64" });
         }
-        if ppl.len() % 3 != 0 || ppl.is_empty() || ppl.len() > 768 {
+        if !ppl.len().is_multiple_of(3) || ppl.is_empty() || ppl.len() > 768 {
             return Err(Error::BadSize { what: ".ppl", len: ppl.len(), want: "3 bytes per colour, at most 256 colours" });
         }
         let mini_count = vra.len() / (MINI * MINI);
@@ -59,7 +59,7 @@ impl Tileset {
                 let v = u16le(vmx, t * 8 + q * 2) as usize;
                 let offset = (v & 0xFFFC) * 2;
                 let index = offset / (MINI * MINI);
-                if offset % (MINI * MINI) != 0 || index >= mini_count {
+                if !offset.is_multiple_of(MINI * MINI) || index >= mini_count {
                     return Err(Error::OutOfRange { what: ".vmx mini tile", value: index, limit: mini_count });
                 }
                 *slot = MiniRef { index, flip_x: v & 2 != 0, flip_y: v & 1 != 0 };
@@ -69,7 +69,7 @@ impl Tileset {
         let mut palette = [[255u8, 0, 255]; 256];
         let mut palette6 = [[63u8, 0, 63]; 256];
         let mut defined = [false; 256];
-        for (i, c) in ppl.chunks_exact(3).enumerate() {
+        for (i, c) in ppl.as_chunks::<3>().0.iter().enumerate() {
             palette[i] = rgb8(c);
             palette6[i] = [c[0], c[1], c[2]];
             defined[i] = true;
@@ -78,7 +78,7 @@ impl Tileset {
             if game.len() != 384 {
                 return Err(Error::BadSize { what: "game .ppl", len: game.len(), want: "384 bytes (128 colours)" });
             }
-            for (i, c) in game.chunks_exact(3).enumerate() {
+            for (i, c) in game.as_chunks::<3>().0.iter().enumerate() {
                 palette[128 + i] = rgb8(c);
                 palette6[128 + i] = [c[0], c[1], c[2]];
                 defined[128 + i] = true;

@@ -48,9 +48,9 @@ impl Rgba {
         let (width, height) = (info.width as usize, info.height as usize);
         let data = match info.color_type {
             png::ColorType::Rgba => buf[..width * height * 4].to_vec(),
-            png::ColorType::Rgb => buf[..width * height * 3].chunks_exact(3).flat_map(|c| [c[0], c[1], c[2], 255]).collect(),
+            png::ColorType::Rgb => buf[..width * height * 3].as_chunks::<3>().0.iter().flat_map(|c| [c[0], c[1], c[2], 255]).collect(),
             png::ColorType::GrayscaleAlpha => {
-                buf[..width * height * 2].chunks_exact(2).flat_map(|c| [c[0], c[0], c[0], c[1]]).collect()
+                buf[..width * height * 2].as_chunks::<2>().0.iter().flat_map(|c| [c[0], c[0], c[0], c[1]]).collect()
             }
             png::ColorType::Grayscale => buf[..width * height].iter().flat_map(|&c| [c, c, c, 255]).collect(),
             other => return Err(format!("{}: colour type {other:?} is not handled", path.display()).into()),
@@ -80,7 +80,7 @@ impl Rgba {
         let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), self.width as u32, self.height as u32);
         encoder.set_color(png::ColorType::Grayscale);
         encoder.set_depth(png::BitDepth::Eight);
-        let grey: Vec<u8> = self.data.chunks_exact(4).map(|p| p[0]).collect();
+        let grey: Vec<u8> = self.data.as_chunks::<4>().0.iter().map(|p| p[0]).collect();
         encoder.write_header()?.write_image_data(&grey)?;
         Ok(())
     }

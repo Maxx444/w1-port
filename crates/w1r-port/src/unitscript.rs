@@ -74,7 +74,7 @@ fn run(b: &[u8], mut pc: usize, game: Game) -> Result<Vec<Step>, String> {
         let op = b[pc];
         pc += 1;
         let frame = |f: u8| -> Result<Step, String> {
-            if f % 5 != 0 {
+            if !f.is_multiple_of(5) {
                 return Err(format!("frame {f} is not the first of a row of five"));
             }
             Ok(Step::Frame(f as usize / 5))

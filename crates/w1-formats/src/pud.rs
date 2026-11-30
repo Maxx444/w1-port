@@ -324,7 +324,7 @@ mod tests {
         assert!(UnitData(&mut bytes).check_stock().is_ok());
         bytes[UD_HIT_POINTS.0] = 61;
         assert!(UnitData(&mut bytes).check_stock().is_err());
-        assert!(UnitData(&mut vec![0u8; 100]).check_stock().is_err());
+        assert!(UnitData(&mut [0u8; 100]).check_stock().is_err());
     }
 
     #[test]

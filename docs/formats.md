@@ -22,7 +22,10 @@ entries, ids 2 to 585.
 
 Evidence: with this table `human01` asks for 50, 51 (a matching `.vmp` / `.vcm` pair) and 176-178 (one
 tileset's three files), and its "next level" field (106) is `human02.bin`. All 70 levels resolve to a
-matching pair and a tileset.
+matching pair and a tileset. (That count is of 2026-11-24. The game has 71 level files: 24
+campaign, 42 custom, 4 demo and the test level. Which one the count of 70 left out is not
+recorded; most likely the test level, which has an older layout. By the tool on 2026-11-30,
+`w1r-port check`: all 71 read cleanly and resolve.)
 
 ## Tileset: `.vmx`, `.vra`, `.ppl`
 
@@ -126,7 +129,7 @@ The loader (`004EB6B0`) reads on from the byte after the colour cycles:
 1. **Number lists: the computer's attack routes.** `u16` values, each list ended by `FFFF`; an
    `FFFF` where the next list would start ends the set. The game keeps a pointer to them and skips
    them here. Empty in most levels (so the file shows `FF FF FF FF`).
-   Meaning (a hint from Zelya on forum.war2.ru, topic 3128, checked on all 70 files 2026-11-24):
+   Meaning (a hint from Zelya on forum.war2.ru, topic 3128, checked on 70 files on 2026-11-24, of the game's 71: see the note above):
    the first list is pairs `{i16 chance, u16 offset}`, one per route; each later list is one
    route, as points `{i16 units, i16 x, i16 y}` in tiles. A pair's offset counts 16-bit words
    from the start of this data to its route. In all 20 levels that have routes the chances add up

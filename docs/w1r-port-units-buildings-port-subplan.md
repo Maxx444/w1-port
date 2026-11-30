@@ -22,7 +22,7 @@ The numbered list is in `TRACKER.md`, "Do it now".
 
 ## Purpose
 
-Replace the current Warcraft II stand-in units and buildings with real Warcraft I units and buildings inside Warcraft II Remastered, delivered through the W2R Mod Loader’s extension format (`.w2rx` or equivalent).
+Replace the current Warcraft II stand-in units and buildings with real Warcraft I units and buildings inside Warcraft II Remastered, delivered through the W2R Mod Loader’s extension format (`.w2rx` or equivalent). That is the multiplayer (Arcade) route only: how the art reaches a single-player game is not chosen yet.
 
 This is the largest remaining content gap. Correct building sizes also let the map writer stop shifting units off building footprints.
 
@@ -76,10 +76,9 @@ This is the largest remaining content gap. Correct building sizes also let the m
 - **Sounds are simpler than they look.** Warcraft I has one voice per race (Human: five "what",
   two "yes", three annoyed). Replacing Warcraft II's shared Human and Orc sets does every unit
   at once. The loader accepts Warcraft I's 8-bit 11 kHz files.
-- **The frame order of the Footman was read by eye.** Before more units are converted it must
-  be read from the game's unit script (the script runner is at `004F3500`; OdinWar1's
-  `animation.odin` and War1Edit both point at it). Thirty units on a guessed order would all
-  need redoing.
+- **The frame order comes from the two games' unit scripts** (done 2026-11-29,
+  `crates/w1r-port/src/unitscript.rs`). The Footman's first order, read by eye, had walking
+  rows 9 and 11 the wrong way round. Every unit converted since is lined up by the tool.
 
 ## Goal
 

@@ -437,7 +437,7 @@ mod tests {
     #[test]
     fn a_file_that_is_not_a_program_is_refused() {
         assert!(Program::from_bytes(vec![0; 16]).is_err());
-        assert!(Program::from_bytes(b"MZ".iter().copied().chain(std::iter::repeat(0).take(200)).collect()).is_err());
+        assert!(Program::from_bytes(b"MZ".iter().copied().chain(std::iter::repeat_n(0, 200)).collect()).is_err());
     }
 
     #[test]
@@ -498,9 +498,9 @@ mod tests {
             assert!(research[slot].unlocks.is_empty() && research[slot].labels.iter().all(|l| l.starts_with("upgrade_")), "slot {slot}");
         }
         let mut unlocked: Vec<u8> = Vec::new();
-        for slot in 3..9 {
-            assert!(research[slot].labels.iter().all(|l| l.starts_with("research_")), "slot {slot}");
-            let mut orders: Vec<u8> = research[slot].unlocks.iter().map(|u| u.0).collect();
+        for r in &research[3..9] {
+            assert!(r.labels.iter().all(|l| l.starts_with("research_")), "slot {}", r.slot);
+            let mut orders: Vec<u8> = r.unlocks.iter().map(|u| u.0).collect();
             orders.dedup();
             unlocked.extend(orders);
         }

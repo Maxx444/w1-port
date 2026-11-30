@@ -1,6 +1,10 @@
 # Build tracker
 
-Where the Warcraft I port stands, as a checklist. Last updated 2026-11-29.
+Where the Warcraft I port stands, as a checklist. Last updated 2026-11-30 (UTC).
+
+**Dates.** From 2026-11-30 on, every date written into this file is the UTC date. Dates before
+that are the local date of whoever wrote the entry and were left as they are; for work done in
+an evening that can be one day behind UTC. File and picture names keep the dates they were given.
 
 A box is ticked only when the thing was **seen working**, and the line says how: "in the game"
 means played in Warcraft II Remastered, "by the tool" means checked by reading files back.
@@ -63,6 +67,11 @@ interim route.
     not a Warcraft I number at all. **Decided by Maxx444, 2026-11-29: take the step away
     altogether** (section 2); that needs code running in the game, so it is not built yet.
 11. Checks in the game still open: the Footman's damage line, costs and build times for the rest.
+    For the same sitting (added 2026-11-30): a plain Custom Scenario on one of our maps with
+    the two unit packages in the loader's folder, to see once more whether anything of an
+    extension shows in single player. The loader's own text says single-player games run an
+    extension's looks and names; a game on 2026-11-28 showed none. The repo's wording on
+    this is left as it is until the check is done (Maxx444, 2026-11-30).
 
 **C. Maps and terrain (alongside)**
 
@@ -90,10 +99,21 @@ interim route.
 
 20. Automated tests for the readers and the map writer. **Started 2026-11-29:** 14 tests
     (section 8). Not yet covered: the terrain and tileset readers, the map writer as a whole.
-21. Clear the style warnings from the lint.
+21. ~~Clear the style warnings from the lint.~~ **Done 2026-11-30:** 19 warnings cleared, each by
+    the lint's own suggestion; everything the tool writes came out byte for byte the same
+    (section 8).
 22. Confirm the unit-data layout against a published PUD format description.
 23. The stand-in suggestion (pull request 1) waits for Maxx444's review. It no longer merges
-    cleanly with `main` and needs a small merge by hand.
+    cleanly with `main`. **Rule decided by Maxx444, 2026-11-30: stand-ins keep off the loader's
+    free unit numbers** (20-25, 34-37, 44, 46-48, 54), which stay whole for the project that
+    puts both games' units in one match. So the suggestion's Grom (25), Danath (46) and Korgath
+    (47) are out, and Medivh has to move off Khadgar (24), which the converter uses today. A
+    revised table is to be drawn up for review from the units outside that list (in our maps'
+    own unit data these are ready ground fighters: Cho'gall 49, Gul'dan 51, Uther 52, Zuljin 53,
+    Attack Peon 17, Ranger 18, Berserker 19; Dwarves 14 and Sappers 15 blow themselves up). Read
+    from the same data: Warcraft II's Daemon has a flyer's movement class, so it is a poor
+    stand-in for Warcraft I's walking Daemon and Elementals; whether a Critter fights still
+    needs the game. The converter's table stays as it is until the revised one is approved.
 
 **F. The plugin (decided by Maxx444, 2026-11-29)**
 
@@ -392,7 +412,9 @@ First trial, one unit (the Human Footman):
       wider and squatter, as the mock-up said
 - [x] The order of the frames now comes from the two games' unit scripts, not from the eye
       (2026-11-29). The by-eye order had two walking rows the wrong way round (9 and 11). The
-      trial package in the loader's folder (0.3.0) still has the old order
+      trial package (0.3.0) had the old order. **It was taken out of the loader's folder on
+      2026-11-30** (kept aside in `out\ext\old-packages`) and not rebuilt; tests use the Human
+      and Orc packages 0.5.0, which have the order from the scripts
 - [x] **Card pictures for the nine units, built (2026-11-29). UNTESTED IN THE GAME.** The
       face in the selection panel and on the train button. `w1r-port icons` puts Warcraft I's
       nine pictures and their player's-colour masks into copies of Warcraft II's portrait
@@ -408,7 +430,9 @@ First trial, one unit (the Human Footman):
       and the loader (tool 2.3.0) has no setting for a unit's portrait. As a replacement it will
       wear the Warcraft II Footman's. A Warcraft I portrait needs something from the loader.
       Maxx444 asked on 2026-11-29 to try Danath's number, 46, for a footman-like face:
-      `w1r-port unit footman --new-slot 46`, package 0.3.0, installed; not seen in a game yet
+      `w1r-port unit footman --new-slot 46`, package 0.3.0. It was never seen in a game, and it
+      was taken out of the loader's folder on 2026-11-30 with the rest of that trial (it had the
+      old walking order). The Danath-face check is dropped unless Maxx444 asks for it again
 - [x] **Voice.** In number 20 it spoke with Alleria's nine lines (Maxx444, 2026-11-29). Fixed in
       the package: Warcraft I's Human lines go over them (`w1-footman-new` 0.2.0, "Replaces 9
       game sounds"). The replacement package puts them over Warcraft II's shared Human voice
@@ -429,7 +453,9 @@ After the trial:
 - [x] **Its shot is the stone, not the Ballista's bolt** (by the tool, 2026-11-29). Both of
       Warcraft I's catapults throw the same stone. A map's own unit data holds what each unit
       shoots, so every map now gives the Ballista the Catapult's shot (13 in place of 14; read
-      back from a built map). The 187 maps are rebuilt; the 45 fan maps are not. The package
+      back from a built map). The 187 maps are rebuilt; the 45 fan maps are not: rebuilding them
+      needs their saved games, which are not on this computer now and which Maxx444 has to
+      find again (2026-11-30). Until then a Human Catapult on a fan map still shoots a bolt. The package
       says it as well, for Arcade games on any map: the loader's rules take a `missile` number,
       and its tool reads ours back ("missile 13")
 - [ ] The stone seen flying from the Human Catapult in a game
@@ -461,11 +487,14 @@ After the trial:
 - [ ] **ONHOLD** Terrain art delivered by the loader instead of files swapped on disk (**needs
       Beau**; asked 2026-11-29)
 
-## 6. Missions (not started)
+## 6. Missions
+
+Reading is started: every level's goal is read. A goal that ends a mission is the plugin's
+item 26. Briefings and the campaign order wait.
 
 - [ ] Goals (Human mission 1: build 6 farms and a barracks). Lead, 2026-11-29: the level header
-      has a mission-flags byte (0x8E) and a rescue count (0x92); the flags fit ten levels
-      (tutorial, destroy, rescue). See `docs/references/war1edit-war1load-reference-2026-11-29.md`.
+      has a mission-flags byte (0x8E) and a rescue count (0x92); the flags fitted the ten
+      levels first checked (tutorial, destroy, rescue). See `docs/references/war1edit-war1load-reference-2026-11-29.md`.
       **Read for every level, 2026-11-29** (`w1r-port goals`): the goal byte fits all 24
       missions and all 71 levels (the two tutorials, the two rescues, "save tower" in Orc
       mission 6, every two-player map, every dungeon custom map). What the game does for
@@ -502,7 +531,13 @@ After the trial:
       (every level file reads with nothing left over, the goal bytes, the program's numbers)
       and pass idle where there is none. Not covered: terrain, tilesets, the map writer as a
       whole
-- [ ] Clear the style warnings from the lint
+- [x] The style warnings from the lint are cleared (by the tool, 2026-11-30): 19 warnings, and
+      `cargo clippy --workspace --all-targets -- -D warnings` now passes. Checked that nothing
+      the tool writes changed: the 187 maps, both unit packages and the card pictures (76
+      files) came out byte for byte the same
+- [ ] **A check on GitHub** (`.github/workflows/test.yml`, added 2026-11-30): on every push to
+      `main` and every pull request it runs the tests and the lint, with warnings counted as
+      failures, on Rust 1.99.1. Written and not yet run: it first runs when this is pushed
 - [ ] Confirm the unit-data layout against a published PUD format description
 
 ## Decisions waiting for Maxx444

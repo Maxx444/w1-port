@@ -77,7 +77,7 @@ This work can proceed in parallel with unit ports, stats tables, and AI plugins.
    - Document the decision and any remaining food/placement impact.
 
 4. **71-level sweep**
-   - Convert the remaining official levels in batches (Human, then Orc, then custom).
+   - ~~Convert the remaining official levels in batches.~~ Done 2026-11-28: all 71 are built (187 maps). What remains is playing them (6 of 71 started) and the leftover terrain cases.
    - For each: confirm the tool writes a valid PUD, the map loads in W2R, and (where practical) play far enough to see terrain and starting units.
    - Update the tracker with date and verification method.
 
@@ -94,7 +94,7 @@ This work can proceed in parallel with unit ports, stats tables, and AI plugins.
 ## Open questions
 
 - Best way to handle stacked buildings without waiting for the full units port (spread, cull, or leave).
-- Whether alternate starts on custom maps need separate PUDs or a single map with notes.
+- ~~Whether alternate starts on custom maps need separate PUDs or a single map with notes.~~ Closed above: one map for each start.
 - How much of the wall/door logic can live in the tileset export versus needing runtime help.
 - Priority order inside the 71 (campaign first vs. custom maps that stress edge cases).
 

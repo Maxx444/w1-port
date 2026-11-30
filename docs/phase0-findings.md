@@ -40,7 +40,7 @@ Phase 0 asked: can we read Warcraft I's levels, and what can the Mod Loader carr
    rules baked into each PUD, but with Warcraft II's art and sounds, because extensions do not apply
    in single-player. Worth doing only after Layer 1, or if Beau adds extension support to campaigns.
 3. **The dungeon gets its own terrain art** (Maxx444, 2026-11-23: "I really want its own terrain
-   art"). 18 of the 70 levels use it (4 campaign missions: `human04`, `human08`, `orc04`, `orc08`;
+   art"). 18 of the 70 levels use it (18 of the game's 71 by the tool's count on 2026-11-30: the 71st, the test level, is a forest level) (4 campaign missions: `human04`, `human08`, `orc04`, `orc08`;
    14 custom maps). Warcraft II has four tilesets and no dungeon, so the dungeon takes the place of
    one of them (Wasteland, which Warcraft I never uses) while the conversion is installed.
 

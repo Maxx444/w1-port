@@ -64,7 +64,7 @@ fn fitted(picture: &Rgba, w: usize, h: usize) -> Rgba {
 /// lands on an entry the game treats specially).
 fn nearest(palette: &[u8], allowed: &[bool; 256], p: [u8; 4]) -> u8 {
     let mut best = (u32::MAX, 0u8);
-    for (i, c) in palette.chunks_exact(3).enumerate().filter(|(i, _)| allowed[*i]) {
+    for (i, c) in palette.as_chunks::<3>().0.iter().enumerate().filter(|(i, _)| allowed[*i]) {
         let d: u32 = (0..3).map(|k| (c[k] as i32 - p[k] as i32).pow(2) as u32).sum();
         if d < best.0 {
             best = (d, i as u8);
@@ -124,7 +124,7 @@ pub fn build(root: &Path, w2_data: &Path, out: Option<PathBuf>) -> Result<(), An
                             Ok(mask) => fitted(&mask, m.w, m.h),
                             Err(_) => {
                                 let mut black = Rgba::new(m.w, m.h);
-                                black.data.chunks_exact_mut(4).for_each(|p| p[3] = 255);
+                                black.data.as_chunks_mut::<4>().0.iter_mut().for_each(|p| p[3] = 255);
                                 black
                             }
                         };

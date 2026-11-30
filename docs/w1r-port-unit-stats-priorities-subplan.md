@@ -45,7 +45,8 @@ OdinWar1 supplies reverse-engineered native tables as a design reference only.
 ## Scope
 
 - **Done:** hit points, armor, both damage parts, range, gold, lumber and time for all 52 types, read from the program's tables; and the hit rule (routine `004DA8FA`: one blow in five misses).
-- **Real gaps:** sight (not a number per unit: a routine per sight width, table at `0x7082C0`), speed (in the unit scripts), the ten research kinds' prices and times, spell costs, the Keep/Castle upgrade path, and the computer's production weights (`004DC560`) and timers (level header, 0x3A).
+- **Also done (2026-11-29):** sight (a routine per sight width, table at `0x7082C0`), walking pace (from the unit scripts), the equipment upgrade prices, the ten research times, the six spells' research prices, what every spell costs to cast, and which research slot is which.
+- **Still open:** the computer's production weights (`004DC560`) and timers (level header, 0x3A), which go with the third job; the checks in the game; and the balance numbers not read yet (magic regained over time, food for each farm, gold and lumber for each trip, the cost of a repair, the timed spells' lengths in seconds). The Keep and Castle step is not a Warcraft I number: see `docs/formats.md`, and item 25 of list F in `TRACKER.md`.
 - Production priorities and weights (which units the computer prefers to build, and in what order).
 - Alignment with the unit type IDs and footprint sizes established by the units & buildings port.
 
@@ -53,18 +54,18 @@ OdinWar1 supplies reverse-engineered native tables as a design reference only.
 
 *Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
 
-- **"Single source" should mean the player's own program.** Today the numbers are typed into
-  `crates/w1-formats/src/level.rs`. The cleaner form for a public repository is to read the
-  tables from the installed `Warcraft.exe` by address when the tool runs (it needs the install
-  anyway), after checking it is the build we know. That also settles "which value when classic
-  and w1r differ": the installed game's.
+- **"Single source" means the player's own program. Done 2026-11-29.** The numbers used to be
+  typed into `crates/w1-formats/src/level.rs`. They are now read from the installed
+  `Warcraft.exe` (build 1.0.0.2762) by address when the tool runs, after checking it is the
+  build we know; nothing of those tables is kept in the repository. That also settles "which
+  value when classic and w1r differ": the installed game's.
 - OdinWar1's tables are an index to the addresses, not a source of numbers (broader plan,
   reuse rule).
 - The luck rule cannot live in a map; it belongs to the plugin, as the plan already says.
 
 ## Goal
 
-- One data file (or set of tables) that the converter and AI plugin both consume.
+- One source for the numbers that the converter and the plugin both use: the installed game, read when the tool runs (done 2026-11-29). The converter hands the plugin what it needs in a file for each map.
 - PUDs written with correct stats without hard-coded stand-ins.
 - Computer production behavior that can later be driven by the same tables.
 - Clear provenance: each value notes whether it came from w1r observation, classic war1, or OdinWar1 reference (and was validated).
@@ -73,7 +74,7 @@ OdinWar1 supplies reverse-engineered native tables as a design reference only.
 
 - Converter reads the tables when writing unit records into PUDs.
 - Future Mod Loader extension or AI plugin reads the same tables for runtime decisions (rebuild costs, production choices).
-- Tables live in the repo as data (TOML, JSON, or Rust constants generated from a source file). No Blizzard assets.
+- No table of game numbers lives in the repository: they are read from the player's own `Warcraft.exe` when the tool runs (`crates/w1-formats/src/program.rs`). No Blizzard assets.
 
 ## Phased implementation
 
@@ -92,9 +93,7 @@ OdinWar1 supplies reverse-engineered native tables as a design reference only.
    - Capture relative weights or ordered lists so the AI plugin can later use them.
 
 4. **Single source of truth**
-   - Design a simple table format the converter can load.
-   - Replace hard-coded values in the PUD writer with lookups.
-   - Keep the tables versioned and easy to diff.
+   - Done 2026-11-29 in another form: the converter reads the numbers from the installed game (`program.rs`), so there is no table file to design or keep.
 
 5. **Validation**
    - Re-convert a few official maps.
@@ -109,8 +108,8 @@ OdinWar1 supplies reverse-engineered native tables as a design reference only.
 
 ## Open questions
 
-- Best on-disk format for the tables (TOML vs JSON vs generated Rust).
-- How much of the Keep/Castle upgrade path and spell data belongs here versus the units port or a later plugin.
+- ~~Best on-disk format for the tables.~~ Closed: there is no table file; the numbers are read from the installed game.
+- ~~How much of the Keep/Castle upgrade path and spell data belongs here.~~ Closed: Warcraft I has no Keep or Castle step (the plugin takes it away, list F item 25), and the spell costs are read here and applied by the plugin's balance module (item 27).
 - Whether production weights should be pure data now or wait until the AI plugin is started.
 - Exact source for any value that differs between classic war1 and w1r.
 

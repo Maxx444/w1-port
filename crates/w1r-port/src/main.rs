@@ -1244,7 +1244,7 @@ fn make_pud(
         sides[rescue_slot as usize] = race(0);
     }
     let word_list = |name: &[u8; 4]| -> Vec<u16> {
-        map.get(name).map(|b| b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect()).unwrap_or_else(|| vec![0; 16])
+        map.get(name).map(|b| b.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect()).unwrap_or_else(|| vec![0; 16])
     };
     let (mut gold, mut lumber) = (word_list(b"SGLD"), word_list(b"SLBR"));
     for p in 0..4 {
@@ -1760,7 +1760,7 @@ fn frames(
     let cell_h = cut.iter().map(|f| f.height).max().unwrap() * scale + 4;
     let mut page = atlas::Rgba::new(columns * cell_w, rows * cell_h);
     // a mid-grey page, so see-through edges and black pixels both show
-    for p in page.data.chunks_exact_mut(4) {
+    for p in page.data.as_chunks_mut::<4>().0 {
         p.copy_from_slice(&[90, 90, 90, 255]);
     }
     for (i, f) in cut.iter().enumerate() {
