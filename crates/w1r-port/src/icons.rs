@@ -140,7 +140,7 @@ pub fn build(root: &Path, w2_data: &Path, out: Option<PathBuf>) -> Result<(), An
             }
         }
         if let Some(sheet) = hd_sheet {
-            sheet.write_png(&to.join("Portrait-face.png"))?;
+            sheet.write_png_fast(&to.join("Portrait-face.png"))?;
         }
         if let Some(sheet) = classic_sheet {
             sheet.write_png(&to.join("Portrait-face.png"))?;

@@ -30,6 +30,7 @@ cargo run -p w1r-port -- save <file.SAV>             # say what a saved game of 
 cargo run -p w1r-port -- pud <file.SAV>              # a fan level as a Warcraft II map, in out\fan-maps
 cargo run -p w1r-port -- install --copy <test copy> forest dungeon icons   # copy built tilesets, card pictures and maps into a TEST COPY of Warcraft II
 cargo run -p w1r-port -- frames <sheet.json> --list  # look inside a picture sheet of either game; name frames to cut them out
+cargo run -p w1r-port -- pngbench <sheet.png>        # how fast a sheet decodes, as it is and with each encoder setting
 ```
 
 **The `unit` commands write Mod Loader extensions (`.w2rx` once packed), and those are for

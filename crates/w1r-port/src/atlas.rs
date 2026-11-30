@@ -58,7 +58,22 @@ impl Rgba {
         Ok(Rgba { width, height, data })
     }
 
+    /// Writes the picture as small as the encoder's usual settings make it. For files where
+    /// size matters more than the time to open them: an extension package has a size limit.
     pub fn write_png(&self, path: &Path) -> Result<(), AnyError> {
+        self.write_png_with(path, None)
+    }
+
+    /// Writes the picture so that it decodes as fast as it can, at the cost of a larger file.
+    /// For the sheets the game opens at the start of every match (terrain, water, card
+    /// pictures): measured with `w1r-port pngbench`, the light compression with the "sub" row
+    /// filter decodes in about half the time of the usual settings (`docs/formats.md`, "Load
+    /// times"). The pixels are the same either way.
+    pub fn write_png_fast(&self, path: &Path) -> Result<(), AnyError> {
+        self.write_png_with(path, Some((png::Compression::Fast, png::Filter::Sub)))
+    }
+
+    fn write_png_with(&self, path: &Path, settings: Option<(png::Compression, png::Filter)>) -> Result<(), AnyError> {
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir)?;
         }
@@ -66,12 +81,17 @@ impl Rgba {
         let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), self.width as u32, self.height as u32);
         encoder.set_color(png::ColorType::Rgba);
         encoder.set_depth(png::BitDepth::Eight);
+        if let Some((compression, filter)) = settings {
+            encoder.set_compression(compression);
+            encoder.set_filter(filter);
+        }
         encoder.write_header()?.write_image_data(&self.data)?;
         Ok(())
     }
 
     /// Writes the red channel as an 8-bit grey picture (PNG colour type 0), the form both games
-    /// keep their player's-colour mask sheets in.
+    /// keep their player's-colour mask sheets in. Written to decode fast, as the game opens
+    /// it at the start of every match.
     pub fn write_gray_png(&self, path: &Path) -> Result<(), AnyError> {
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir)?;
@@ -80,6 +100,8 @@ impl Rgba {
         let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), self.width as u32, self.height as u32);
         encoder.set_color(png::ColorType::Grayscale);
         encoder.set_depth(png::BitDepth::Eight);
+        encoder.set_compression(png::Compression::Fast);
+        encoder.set_filter(png::Filter::Up);
         let grey: Vec<u8> = self.data.as_chunks::<4>().0.iter().map(|p| p[0]).collect();
         encoder.write_header()?.write_image_data(&grey)?;
         Ok(())
@@ -214,7 +236,8 @@ pub fn write_sheet(path: &Path, frames: &[(String, Rgba)], columns: usize) -> Re
         );
     }
     let png = path.with_extension("png");
-    page.write_png(&png)?;
+    // these are the terrain and water sheets, which the game opens at the start of every match
+    page.write_png_fast(&png)?;
     let doc = serde_json::json!({
         "frames": table,
         "meta": {
@@ -266,5 +289,49 @@ impl Atlas {
     pub fn frame(&self, name: &str) -> Result<Rgba, AnyError> {
         let f = self.frames.get(name).ok_or_else(|| format!("no frame named '{name}' in the sheet"))?;
         Ok(self.picture.crop(*f))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A small picture with every channel varying, some of it see-through.
+    fn sample() -> Rgba {
+        let mut picture = Rgba::new(37, 23);
+        for y in 0..picture.height {
+            for x in 0..picture.width {
+                picture.set(x, y, [(x * 7) as u8, (y * 11) as u8, (x * y) as u8, if (x + y) % 5 == 0 { 0 } else { 255 }]);
+            }
+        }
+        picture
+    }
+
+    fn scratch(name: &str) -> std::path::PathBuf {
+        std::env::temp_dir().join(format!("w1r-port-test-{}-{name}", std::process::id()))
+    }
+
+    #[test]
+    fn both_ways_of_writing_a_picture_keep_every_pixel() {
+        let picture = sample();
+        for (name, fast) in [("small.png", false), ("fast.png", true)] {
+            let path = scratch(name);
+            if fast { picture.write_png_fast(&path) } else { picture.write_png(&path) }.expect("the picture is written");
+            let back = Rgba::read_png(&path).expect("the picture reads back");
+            std::fs::remove_file(&path).ok();
+            assert_eq!((back.width, back.height), (picture.width, picture.height), "{name}");
+            assert_eq!(back.data, picture.data, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_grey_picture_keeps_its_red_channel() {
+        let picture = sample();
+        let path = scratch("grey.png");
+        picture.write_gray_png(&path).expect("the mask is written");
+        let back = Rgba::read_png(&path).expect("the mask reads back");
+        std::fs::remove_file(&path).ok();
+        let red = |p: &Rgba| p.data.as_chunks::<4>().0.iter().map(|c| c[0]).collect::<Vec<u8>>();
+        assert_eq!(red(&back), red(&picture));
     }
 }

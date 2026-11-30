@@ -258,6 +258,13 @@ Terrain and tilesets:
       speckles on mud, which was first logged as a fault. It is not one: that is Warcraft I's own
       1994 road art, copied pixel for pixel (checked against the tile data; colours at most 8 of
       255 apart). 26 of the 71 levels use swamp
+- [x] The sheets the game opens at every load are written to decode fast (by the tool,
+      2026-11-30): HD terrain, water and HD card pictures, about half the decoding time for a
+      third to a half more file size; every frame the same pixel for pixel. Asked by Maxx444
+      for the shortest load. The map files are not what a load waits for (`docs/formats.md`,
+      "Load times"). Rebuilt and put into the test copy
+- [ ] The gain seen in the game: the loader's log times every load, so the next load of one
+      of our maps shows it. Expected small, tens of milliseconds
 - [ ] **DO IT NOW (13)** Rock table: a blast next to rock, in the game
 - [x] Roads drawn by Warcraft I's own piece rule (decoration: Warcraft II has no road rule)
 - [x] Wall runs from level files: laid by Warcraft I's own piece rule, as terrain that blocks

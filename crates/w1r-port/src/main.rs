@@ -1,5 +1,6 @@
 mod atlas;
 mod icons;
+mod pngbench;
 mod unitart;
 mod unitscript;
 
@@ -228,6 +229,18 @@ enum Command {
         /// Folder to write into (default: out/icons)
         #[arg(long)]
         out: Option<PathBuf>,
+    },
+    /// A measuring tool: how long a picture sheet takes to decode, as it is and written again
+    /// with each encoder setting (the game's load time is mostly picture decoding)
+    Pngbench {
+        /// The .png file
+        file: PathBuf,
+        /// How many times each is decoded; the middle time is shown
+        #[arg(long, default_value_t = 5)]
+        times: usize,
+        /// Also try the slow, strongest compression
+        #[arg(long)]
+        high: bool,
     },
     /// Write a Warcraft I tileset as Warcraft II tileset files (classic files, sheets, minimap colours), into the out folder
     Tileset {
@@ -1812,6 +1825,7 @@ fn main() {
         Command::All { w2, stock_units } => make_all(&root, &w2, stock_units),
         Command::Unit { name, new_slot, w2, out } => unitart::build(&root, &w2_data_dir(&w2), &name, new_slot, out),
         Command::Icons { w2, out } => icons::build(&root, &w2_data_dir(&w2), out),
+        Command::Pngbench { file, times, high } => pngbench::run(&file, times, high),
         Command::Install { copy, tilesets } => install(&copy, &tilesets),
         Command::Seam { sheet, first, second, vertical } => seam(&sheet, &first, &second, vertical),
         Command::Fit { hd, hd_prefix, classic, classic_prefix } => fit(&hd, &hd_prefix, &classic, &classic_prefix),

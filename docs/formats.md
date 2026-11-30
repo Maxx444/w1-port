@@ -1345,6 +1345,65 @@ Taking it away has two halves, and one without the other makes things worse:
 Stormwind Keep and Blackrock Spire stay as they are: placed by the last missions, standing in
 as a Castle and a Fortress of 5000 hit points.
 
+### Load times (2026-11-30)
+
+Asked by Maxx444: make the port's maps load as fast as they can. What decides it, measured:
+
+- **The map file does not.** A converted map is about 36 KB.
+- **Picture decoding does.** The Mod Loader's log times every load ("load: loaded: 1953 ms
+  wall ... 71 images decoded, 3131 ms of decoding") and lists the slowest pictures. In the
+  eight loads it holds, a load took 0.9 to 2.0 seconds, and the two heaviest pictures were
+  always the game's own unit sheets for both races (about 600 ms each to decode). Our forest
+  terrain sheet took 176 to 215 ms, against 158 to 168 ms for the game's own forest sheet,
+  although ours has fewer pixels.
+- **Why ours was slower.** The loader decodes with the same `png` library this tool is built
+  on (its text names `png-0.18.1`), so decoding can be measured here: `w1r-port pngbench
+  <file>` writes a sheet again with each encoder setting and times the decoding. With the
+  encoder's usual settings nearly every row of our sheet used the "paeth" row filter, the
+  slowest to undo.
+
+  | Forest HD sheet, 3924 x 3924 | Size | Decodes in |
+  |---|---|---|
+  | usual settings (as it was) | 15.6 MB | 152 ms |
+  | light compression, "sub" filter | 23.5 MB | 74 ms |
+  | light compression, "up" filter | 21.1 MB | 89 ms |
+  | the game's own forest sheet, 3924 x 4360 | 16.9 MB | 138 ms |
+
+  (One processor core, the middle of nine passes, each measured after the same heavy work;
+  the first measurement of a run is taken on a cool processor and comes out lower.)
+- **What was changed.** The sheets the game opens at the start of every match are now written
+  to decode fast (`Rgba::write_png_fast`: light compression, "sub" filter): the HD terrain
+  sheets, the water sheets and the HD card-picture sheet; the grey mask sheet likewise. They
+  are a third to a half larger and decode in about half the time. Checked that the pictures
+  are the same: every frame of every rebuilt sheet matches the old one pixel for pixel, and
+  two tests write a picture both ways and read it back. Sheets inside an extension package
+  keep the small form, because a package has a size limit.
+- **What to expect.** A small gain: these are two or three of about seventy pictures in a
+  load, so tens of milliseconds in a load of one to two seconds. **Not measured in the
+  game**: the next load of one of our maps will show it in the loader's log.
+- **What the larger files cost in reading** (measured 2026-11-30, at Maxx444's asking, with
+  Windows' file cache bypassed, the middle of nine passes). The sheets together grew from 69.9 MB
+  to 93.3 MB. On the solid-state drive this was measured on, a 15.5 MB sheet read in 5.5 ms from
+  the disk itself and the 23.5 MB one in 5.9 ms; from the file cache, 3.8 ms and 5.9 ms. So the
+  extra size costs under 3 ms a load, against about 78 ms saved in decoding. On a spinning disk
+  it was not measured (there is none here): at the 100 to 150 MB a second such disks manage, 8 MB
+  more would take 50 to 80 ms on the first load of a session, which would cancel the gain there;
+  later loads read from the cache.
+- **Older hardware (decided by Maxx444, 2026-11-30: the fast form only, no switch).** Three
+  settings were weighed for the forest sheet: small (15.6 MB, 152 ms to decode), a middle one
+  (the usual compression with the "up" filter: 16.8 MB, about 110 ms) and fast (23.5 MB, 74 ms).
+  Reading and decoding added together, fast is best on a solid-state drive, on any later load
+  (the file is then in memory) and on a slow processor. Only on the first load of a session
+  from a spinning disk does the middle setting come out ahead, by an estimated 20 ms. No setting
+  is more than about that far from the best in any case worked out, so one setting serves
+  everyone and the tool has no option for it. What an old computer really waits for is not our
+  sheet: a load reads about 239 MB (the loader's log), nearly all of it the game's own unit
+  sheets, which is some two seconds on a spinning disk. Only sheets holding Warcraft I's units
+  alone would change that, and that belongs to the unit-art route.
+- **Where the real time is.** The game's own unit sheets. On a map of the port they could be
+  much smaller, holding only Warcraft I's units, but only if unit art comes by files on disk
+  or a conversion, which is not chosen yet.
+
 ### Goals of the levels (2026-11-29)
 
 `w1r-port goals` prints each mission's goal byte (header 0x8E), rescue count (0x92) and
