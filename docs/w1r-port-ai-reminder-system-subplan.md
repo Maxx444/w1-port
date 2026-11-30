@@ -12,6 +12,12 @@ answer: plugins run in single-player games. One piece is converter work that nee
 the loader, the list of what the computer starts with, written beside each map. It can be
 brought forward on Maxx444's word (`TRACKER.md`, "Do it now").
 
+Since 2026-11-29 the port has an interim plugin for rules (list F there). This work goes into
+that same plugin when its turn comes, and uses the same file the converter writes for each
+map. Two things the loader's plugin guide settles for the design below: the safe calls give
+orders only to the local player's own units, and there is no event for each tick. So giving
+the computer its orders needs `hooks.raw`, as this plan already expected.
+
 ## Purpose
 
 Approximate original Warcraft I computer AI behavior: when a computer player loses a building or fighter that was present at match start, rebuild or retrain it on (or as close as possible to) the original tile/post.

@@ -223,7 +223,9 @@ Done, in `w2rML-w1r-port` (see its `docs/phase0-findings.md` and `docs/formats.m
    - Buildings get Warcraft I's size and the cells Warcraft I gives them, not the stand-in's.
    - Both games' units in one match is a separate project with its own session. The port builds
      each unit's art once so that project can reuse it.
-5. **Parked with the units port (Maxx444, 2026-11-27): a Warcraft I balance switch.**
+5. **A Warcraft I balance switch. Parked with the units port on 2026-11-27; un-parked by
+   Maxx444 on 2026-11-30 and folded into the port's plugin as one module** (item 7 below;
+   `TRACKER.md`, "Do it now", list F, item 27). What was written when it was parked:
    - Wanted: on a Warcraft I map the balance defaults to Warcraft I's, unless the host selects
      otherwise.
    - Today: each map carries Warcraft I's numbers in its own unit data and the game uses them
@@ -240,6 +242,20 @@ Done, in `w2rML-w1r-port` (see its `docs/phase0-findings.md` and `docs/formats.m
      section it does not know?).
    - Not checked: whether a plugin of ours can add its own lobby setting; what happens on our
      maps when the host turns Classic Balance on.
+7. **Decided 2026-11-29 (Maxx444): a plugin of our own for the workarounds needed before Beau
+   answers**, each to be changed later to what suits it best.
+   - For rules, not for art: building requirements (the Keep and Castle step first), goals
+     that end a mission, spell costs, research, speed. Pictures, sounds and terrain stay
+     with files on disk in the test copy.
+   - On Warcraft I maps only and in single player first, with a switch on the options
+     screen; few changes, each undone when the match ends.
+   - The balance switch (item 5) is one module of this plugin since 2026-11-30: one switch
+     for all of Warcraft I's numbers, on by default on a Warcraft I map. The maps keep the
+     numbers they carry today; the plugin puts Warcraft II's back when the switch says so
+     (decided the same day), so a map still plays right without the plugin. The computer's
+     behaviour (item 4) will live in the same plugin and keeps its place in the order.
+   - The terms and the before-and-after table are in
+     `docs/w1r-port-broader-plan-vs-odinwar1.md`; the numbered work is in `TRACKER.md`.
 4. **Decided 2026-11-29 (Maxx444): how the computer should play is the third job**, after the units
    port and the unit numbers, as `docs/w1r-port-ai-reminder-system-subplan.md` orders it. (Saved
    for review on 2026-11-26; no longer parked.)

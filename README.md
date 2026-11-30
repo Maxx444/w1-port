@@ -36,7 +36,9 @@ cargo run -p w1r-port -- frames <sheet.json> --list  # look inside a picture she
 multiplayer only at this time.** The loader runs an extension only in an Arcade game; a
 single-player game does not carry one. The nine units of `unit human` and `unit orc` have not
 been tested in a game. Single player will get the units by a different route, which is not chosen
-yet.
+yet. For rules a map cannot carry (building requirements, goals that end a mission, spell costs,
+speed) the port will use a plugin of its own in the meantime, decided on 2026-11-29 and not
+built yet; see `TRACKER.md`.
 
 `seam` and `fit` are measuring tools for HD tile sheets (see `docs/formats.md`).
 

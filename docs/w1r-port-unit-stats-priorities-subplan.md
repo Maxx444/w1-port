@@ -16,8 +16,22 @@ production weights go with the third job and wait for its turn.
 typed numbers are gone; the 187 maps came out byte for byte the same); sight, walking pace,
 the equipment upgrade prices and the ten research times are read (`w1r-port units`,
 `docs/formats.md`); so are the six spells' research prices and what every spell costs to cast.
-**Still open:** which research slot is which spell, the Keep and Castle step, and the checks
-in the game.
+Which research slot is which is read from the game's own command buttons. **Still open:** the
+checks in the game, and the Keep and Castle step, which is not a Warcraft I number (Warcraft I
+never upgrades a Town Hall). Maxx444 decided on 2026-11-29 to take it away altogether
+(`docs/formats.md`, "The Keep and Castle step").
+
+**PLUGIN** (the interim choice of the same day; `TRACKER.md`, "Do it now", list F): the
+numbers a map cannot carry go into the port's own plugin, which reads them from a file the
+converter writes: spell costs, research prices and times, walking speed, and one blow in
+five missing. Sight can travel in a map and does not need the plugin.
+
+**The balance module (2026-11-30).** Maxx444 un-parked the balance switch and folded it into
+the plugin: every number in this plan is its content, under one switch that defaults to
+Warcraft I's numbers on a Warcraft I map. This plan's tables are what the module is fed
+from. The maps keep the numbers they carry (decided 2026-11-30); the plugin adds what a map
+cannot carry and puts Warcraft II's numbers back when the switch says so. Still to read for it: magic regained over time, food for each farm, gold and lumber
+for each trip, the cost of a repair, and the timers of the timed spells in seconds.
 
 ## Purpose
 

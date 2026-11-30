@@ -11,6 +11,9 @@ The fourth job, after the computer's rebuild behaviour. It does not wait for Bea
 One piece is converter work that needs nothing from the loader, the route file written beside
 each map. It can be brought forward on Maxx444's word (`TRACKER.md`, "Do it now").
 
+Since 2026-11-29 the port has an interim plugin for rules (list F there). The routes go into
+that same plugin when their turn comes.
+
 ## Purpose
 
 Warcraft I levels contain attack route data (waypoints / weighted routes the computer uses to send groups against the player).  

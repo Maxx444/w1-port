@@ -14,7 +14,7 @@ a program and nothing was run. No code has been copied into any project.
 | `war2-trigger-studio` | MIT | Triggers, objectives, briefings, custom abilities, from a `.w2trig.json` file beside the map. A Python program that attaches to the running game | Medium: a reference for what a mission goal needs. Not a way to ship |
 | `war2-unit-forge` | MIT | Custom units at run time: stats, graphics, icons, buttons, by writing into the running game | Medium: knowledge for the port's own units later |
 | `war2-remastered-table-editor` | MIT | Run-time editor for upgrade steps, missiles, spell ranges and costs | Low for now; useful when spells are ported |
-| `war2-command-card-builder` | MIT | Unit button layouts ("command cards") | Low for now. Its `War2_Card_Reference.json` was used once as a dictionary in the hotkeys work |
+| `war2-command-card-builder` | MIT | Unit button layouts ("command cards") | **Not used** for the port (2026-11-29): its card catalog is not a source we take from. Warcraft II's buttons and requirements are to be read from the game itself or through the names the Mod Loader publishes |
 | `war2-tome-studio` | MIT | Editor for `TOME.1`-`TOME.4` archives | **Not used.** The port reads the Remasters' loose files, not these archives |
 | `war2-extended-map-lab` | MIT | Maps up to 256 x 256 at run time | None: Warcraft I maps are 64 x 64 |
 | `war2-256x256-w2pf-plugin` | MIT | The same for the old Battle.net Edition | None |

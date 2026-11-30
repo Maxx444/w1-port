@@ -10,8 +10,13 @@
 - **DO IT NOW:** phase 1, the inventory. The goal kind, rescue count and objective text of all
   24 missions by one command, and the door and exit markers confirmed in the program and
   written into the maps (`TRACKER.md`, "Do it now", items 18 and 19).
-- **ONHOLD:** everything after it. A goal that ends a single-player mission, the briefing
-  screen and the campaign order all depend on Beau's answer to the notes of 2026-11-29.
+- **PLUGIN** (the interim choice of 2026-11-29; `TRACKER.md`, "Do it now", list F, item
+  26): a goal that ends a single-player mission. The inventory is done (`w1r-port goals`),
+  and the plugin can read the goal byte and the rescue count from the file the converter
+  writes for each map. What the game does for each goal bit still has to be read in the
+  program before it is copied.
+- **ONHOLD:** the briefing screen and the campaign order, which depend on Beau's answer to
+  the notes of 2026-11-29.
 
 ## Purpose
 

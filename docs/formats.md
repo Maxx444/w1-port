@@ -258,8 +258,28 @@ Tables in the game give one entry per type, and `w1r-port units` prints them all
   for its second (`007082BC`: 75, 150, a tenth each). The ten research slots take 140, 120,
   140, 140, 140, 140, 120, 120, 120, 120 (`00708818`). Both tables were pointed at by
   OdinWar1's `research.odin`, which names the slots (0 arrows and spears, 1 swords and axes,
-  2 horses and wolves, 3-5 the Tower's spells, 6-8 the Church's and Temple's, 9 shields);
-  that order is its reading and is not checked by us. The price of researching a spell is
+  2 horses and wolves, 3-5 the Tower's spells, 6-8 the Church's and Temple's, 9 shields).
+  **Which slot is which is now read from the game** (2026-11-29). Its command buttons are a
+  table of 24-byte records at `0070C970` (189 of them), each with a picture number, the
+  game's own name for the button, a number it carries and the routine it calls. A research
+  button (it calls `004ECCE0`) carries its slot; a spell's button (it calls `004ECC60`)
+  carries its order; and the two that belong together show the same picture:
+
+  | Slot | The game's names | Unlocks | Gold | Time |
+  |---|---|---|---|---|
+  | 0 | `upgrade_arrow`, `upgrade_spear` | | 750, then 1500 | 140 |
+  | 1 | `upgrade_sword`, `upgrade_axe` | | 750, then 1500 | 120 |
+  | 2 | `upgrade_horse`, `upgrade_wolf` | | 750, then 1500 | 140 |
+  | 3 | `research_minorsum` | `summon_scorpion` (order 25), `summon_spider` (24) | 750 | 140 |
+  | 4 | `research_fire`, `research_poison` | `summon_fire` (26), `summon_poison` (27) | 1500 | 140 |
+  | 5 | `research_majorsum` | `summon_elemental` (22), `summon_daemon` (23) | 3000 | 140 |
+  | 6 | `research_healing`, `research_raising` | `spell_healing` (17), `spell_raise` (20) | 750 | 120 |
+  | 7 | `research_seeing`, `research_vision` | `spell_seeing`, `spell_vision` (both 18) | 1500 | 120 |
+  | 8 | `research_invisibility`, `research_armor` | `spell_invisibility` (19), `spell_armor` (21) | 3000 | 120 |
+  | 9 | `upgrade_hshield`, `upgrade_oshield` | | 750, then 1500 | 120 |
+
+  This agrees with OdinWar1's order, and the game's names agree with the names given to the
+  spells below from what their routines do. `w1r-port units` prints the table. The price of researching a spell is
   not in a table. The routine that prices research (`004F66B0`) branches on the slot: slots
   0, 1, 2 and 9 look up the equipment table by the steps already held, and slots 3 to 8 each
   load one number and multiply it by ten: **750, 1500, 3000, 750, 1500, 3000 gold**.
@@ -284,7 +304,10 @@ Tables in the game give one entry per type, and `w1r-port units` prints them all
   | 27 | Poison Cloud | 50 | `004F5200`: one cloud |
 
   The spell names are ours, given by what each routine does (the summons by the unit type they
-  make); OdinWar1's `native_ai_spells.odin` names them the same way and pointed at the table.
+  make). The game's own button names say the same (`spell_healing`, `spell_seeing` and
+  `spell_vision`, `spell_invisibility`, `spell_raise`, `spell_armor`, `summon_elemental`,
+  `summon_daemon`, `summon_spider`, `summon_scorpion`, `summon_fire`, `summon_poison`), and so
+  does OdinWar1's `native_ai_spells.odin`, which pointed at the table.
   How long the two timers last in seconds, and how much a fire or a cloud hurts, are not read.
 - **How a blow is worked out** (routine `004DA8FA`): the attacker's two damage numbers are read;
   the weapon upgrade adds 2 per level (table `00705CC8`) to the armor-reducible part, or for
@@ -1265,6 +1288,59 @@ An extension can say it too. The loader's tool (2.3.0) holds the list of keys it
 tool, 2026-11-29; only the first seven of ours and `missile` have been tried). So the Human
 package gives unit 4 `"missile": 13`, the number read from the game's `unitdato.dat` when the
 package is built, and the tool reads it back: "Catapult: ... missile 13 ...".
+
+### The Keep and Castle step (2026-11-29)
+
+**Warcraft I has none.** Its command buttons (the table above) include `build_townhall` and no
+button that upgrades a hall: a Town Hall stays a Town Hall. Stormwind Keep and Blackrock Spire
+(types 48 and 49, 5000 hit points) are placed by the last missions and cannot be built.
+
+The step exists in our maps only because they play in Warcraft II, whose Town Hall has an
+upgrade button. Read from a built map and from the game's stock unit data:
+
+| | Hit points | Gold | Lumber | Oil | Where the numbers come from |
+|---|---|---|---|---|---|
+| Town Hall, Great Hall | 2500 | 400 | 400 | 0 | Warcraft I's Town Hall (stock: 1200 hit points, 1200 gold, 800 lumber) |
+| Keep, Stronghold | 1400 | 2000 | 1000 | 200 | stock Warcraft II: nothing of Warcraft I's stands in them |
+| Castle, Fortress | 5000 | 2500 | 1200 | 500 | hit points from Stormwind Keep and Blackrock Spire, which they stand in for; prices stock |
+
+So upgrading a hall first costs it 1100 hit points and then gives it 3600, and both steps ask
+for oil. Our maps give every side 1000 oil to start with (the borrowed map's own figure) and
+none of the 187 has an oil patch, so one hall can be taken to a Castle (700 oil) and a second
+cannot.
+
+Why it matters beyond the numbers: Warcraft II is known to ask for a Keep before Stables and
+for a Castle before a Church or a Mage Tower. That is from how the game plays; it was not read
+from its program here. If it holds on our maps, a player has to take this step to reach
+Knights, Clerics and Conjurers, which Warcraft I never asked for.
+
+**Decided by Maxx444, 2026-11-29: take the step away altogether**, so that a Town Hall is
+enough, as in Warcraft I. Mending the Keep's numbers in the meantime was offered and not
+chosen, so the maps stay as the table above shows until the step can go.
+
+Taking it away has two halves, and one without the other makes things worse:
+
+1. **The upgrade buttons off the halls.** A map can do this itself: its `ALOW` section lists,
+   for each side, which units and buildings may be made, and the Keep, Stronghold, Castle and
+   Fortress can be left off. Our maps write no `ALOW` section today (everything is allowed).
+   Not built: done alone it would lock away whatever Warcraft II puts behind a Keep.
+2. **Warcraft II's requirements lifted.** A map has no say in what a building requires. It
+   takes code running in the game. Two ways are in sight:
+   - the Mod Loader. Its extension rules have no key for requirements today (the keys it
+     takes are listed under "The Human Catapult and its shot"); a Warcraft I conversion, if
+     Beau accepts one, would be the place to ask for it;
+   - a plugin of ours. The loader publishes the game's own tables to plugins by name, and
+     the names include `ProductionRequirements`, `ProductionChecks`, `CommandCardTable`,
+     `AllowedUnits` and `AllowedUpgrades` (read as text in the loader's core, 2026-11-29).
+     Plugins run in single-player games. What the requirements table looks like inside is
+     not read yet, and a change to it has to be seen in a game.
+
+   **Decided by Maxx444, 2026-11-29: the plugin, as an interim choice**, to be changed to
+   whatever suits best once Beau has answered. It is the first rule of the port's plugin
+   (`TRACKER.md`, "Do it now", list F, item 25).
+
+Stormwind Keep and Blackrock Spire stay as they are: placed by the last missions, standing in
+as a Castle and a Fortress of 5000 hit points.
 
 ### Goals of the levels (2026-11-29)
 

@@ -111,15 +111,84 @@ A claim without a date in the last column is a lead, not a fact.
 
 | Sub-plan | Standing |
 |---|---|
-| 1. Units & buildings port | **DO IT NOW** for art, frame rows, sounds, names. **ONHOLD** for the single-player route, a building's size in the game, portraits, spells and upgrades |
-| 2. Unit stats, priorities & production tables | **DO IT NOW**, all of it |
-| 3. AI Reminder System | waits for its turn; not on hold |
-| 4. Attack routes | waits for its turn; not on hold |
-| 5. Campaign briefings & cinematics | **ONHOLD**, except reading every mission's goal and the door and exit markers |
+| 1. Units & buildings port | **DO IT NOW** for art, frame rows, sounds, names. **PLUGIN** for spells, upgrades and building requirements. **ONHOLD** for the single-player route for art, a building's size in the game, portraits |
+| 2. Unit stats, priorities & production tables | **DO IT NOW**; the numbers are read. **PLUGIN** for the ones a map cannot carry (spell costs, research, speed, the miss rule) |
+| 3. AI Reminder System | waits for its turn; goes into the same plugin |
+| 4. Attack routes | waits for its turn; goes into the same plugin |
+| 5. Campaign briefings & cinematics | reading every mission's goal: done. **PLUGIN** for a goal that ends a mission. **ONHOLD** for briefings and the campaign order |
 | 6. Tileset edge cases & the 71 levels | **DO IT NOW** |
-| 7. Multiplayer | waits for its turn; not on hold |
+| 7. Multiplayer | waits for its turn; every player will need the plugin |
 
-Packaging is **ONHOLD**. The balance switch stays parked.
+Packaging is **ONHOLD**. **PLUGIN** means the port's own plugin, the interim choice of
+2026-11-29 (next section but one). The balance switch is no longer parked: Maxx444 un-parked
+it on 2026-11-30 as one module of that plugin.
+
+## The interim plugin (decided 2026-11-29)
+
+Decided by Maxx444: for the workarounds the port needs before Beau answers, use a plugin of
+our own, and change each one later to what suits it best. A plugin can reach more than a map
+or an extension, can carry options, and can choose when and in which game mode it acts. In
+the notes sent to Beau this was "Route 3", ranked last because serving files through a
+plugin is heavy and fragile. The decision takes it up for **rules**, not for files.
+
+The terms it is built on:
+
+1. **Rules, not art.** The plugin takes what has no file: requirements, goals, costs, speed.
+   Pictures, sounds and terrain stay with files on disk in the test copy until Beau answers.
+   Serving files through a plugin is the heavy, crash-prone part and is not taken up.
+2. **Few changes, each with a switch, each undone when the match ends.** The loader's safe
+   calls only read (`symbol_read`, `units_query`, `game_snapshot`). Writing to one of the
+   game's tables needs the `hooks.raw` permission, which the loader shows as dangerous: it
+   runs outside the crash guard and breaks when the game is patched.
+3. **Warcraft I maps only, single player first**, with a setting on the loader's options
+   screen. A plugin that changes rules has to be on every machine of a multiplayer game.
+4. **The converter writes a small file for each map, and the plugin reads it.** The plugin
+   holds no game numbers. The loader's plugin guide has no call that joins a plugin to an
+   extension, so this file is how the pieces agree; a plugin can also read the current map,
+   declare settings, and talk to its own copies in a lobby.
+5. **Interim.** When Beau answers, each feature moves to whatever suits it best, which may be
+   the loader, a conversion, an extension, or staying here.
+6. **Every feature needs a look in the game** before its box is ticked.
+
+What the loader's public plugin guide (`hastinbe/w2r-sdk`, `docs/abi.md`, MIT) offers, read
+2026-11-29: events for a match starting and ending and for the lobby's game modes; reading a
+named table of the game (4,096 bytes a call, never crashing); a list of the units the local
+player may know about; settings declared for the options screen; a data folder of 64 files and
+16 MiB; messages to the same plugin on other machines, in a lobby only; orders for the local
+player's own units only. Writing to a table, or changing what a routine does, is `hooks.raw`.
+There is no event for each tick and none for a map being loaded.
+
+What the decision changes:
+
+| What | Before | With the plugin |
+|---|---|---|
+| The Keep and Castle step | on hold | the plugin's first rule (with the upgrade buttons taken off in the map) |
+| A goal that ends a mission | on hold: triggers run only in Arcade games | by the plugin, from the goal byte the converter reads |
+| Spell costs, research prices and times, upgrades | on hold | by the plugin's balance module |
+| Walking speed; one blow in five missing | no place in a map | by the plugin's balance module |
+| Sight | could go into a map, not carried | unchanged: a map can carry it |
+| The Warcraft I balance switch | parked | **un-parked 2026-11-30:** one module of the plugin with one switch, Warcraft I's numbers by default on a Warcraft I map; the spell, research, upgrade, speed and miss-rule numbers are its content |
+| How the computer plays; the attack routes | third and fourth jobs, planned as a plugin | the same plugin; their order is unchanged |
+| The card picture of a new unit | on hold | possible; not looked at |
+| Unit art, sounds, terrain | on hold (files on disk in a test copy meanwhile) | unchanged: not the plugin's work |
+| A building's size in the game | on hold | unchanged; not looked at |
+| Briefings, the campaign played in order | on hold | unchanged |
+| Multiplayer | seventh job | every player needs the plugin, so single player comes first |
+| Packaging | on hold | one more thing to install, and the player must allow it |
+
+The numbered work is in `TRACKER.md`, "Do it now", list F. The plugin's first rule is the
+Keep and Castle step (`docs/formats.md`).
+
+**The balance module (un-parked by Maxx444, 2026-11-30).** The balance switch that was parked
+on 2026-11-27 is folded into the plugin as one module, so that the plugin does not apply half
+of Warcraft I's balance with no way to turn it off. One switch covers all of it, Warcraft I's
+numbers by default on a Warcraft I map: hit points, armor, damage and the miss rule, range,
+every cost from magic to gold and lumber, build and research times, what upgrades add, sight
+and speed. What is read, what is applied and what is still to read is listed under item 27
+of list F. **Decided by Maxx444, 2026-11-30: the maps keep their numbers, and the plugin puts
+Warcraft II's back when the switch says so**, so the maps still play right without the
+plugin. Terrain and placed units are the same either way; the switch touches the table of
+numbers only.
 
 ## Comparison Table
 

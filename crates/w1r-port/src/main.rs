@@ -521,9 +521,21 @@ fn units(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
     println!("shot: its number in the game's list of shot sprites (0 fireball, 1 stone, 2 arrow, 10 water).");
     let (first, second) = numbers.upgrade_prices();
     println!("research: an equipment upgrade costs {first} gold for its first step and {second} for its second.");
-    println!("research: time for each of the ten research slots: {:?}", numbers.research_times());
-    let spell_prices: Vec<String> = (3..9).filter_map(|slot| numbers.research_price(slot, 0)).map(|p| p.to_string()).collect();
-    println!("research: the six spells (slots 3 to 8) cost {} gold.", spell_prices.join(", "));
+    println!();
+    println!("research slots, with the game's own names for their buttons:");
+    let times = numbers.research_times();
+    for r in numbers.research() {
+        let price = match numbers.research_price(r.slot, 1) {
+            Some(second) if r.unlocks.is_empty() => format!("{first} then {second} gold"),
+            _ => format!("{} gold", numbers.research_price(r.slot, 0).unwrap_or(0)),
+        };
+        let unlocks = if r.unlocks.is_empty() {
+            String::new()
+        } else {
+            format!("  -> {}", r.unlocks.iter().map(|(order, label)| format!("{label} (order {order})")).collect::<Vec<_>>().join(", "))
+        };
+        println!("  {}  {price:<20} time {:>3}  {}{unlocks}", r.slot, times[r.slot], r.labels.join(", "));
+    }
     println!();
     println!("spells, by order number: the magic a caster must have, which the cast then takes");
     for &(order, name, does) in w1_formats::program::SPELLS {

@@ -39,6 +39,9 @@ const UPGRADE_PRICE: u32 = 0x0070_82BC; // u8 per step: a tenth of the gold
 const RESEARCH_TIME: u32 = 0x0070_8818; // u8 per research slot, ten slots
 const SPELL_NEEDS: u32 = 0x0070_C398; // u16 per order number: the magic a caster must have
 const RESEARCH_PRICE_ROUTINE: u32 = 0x004F_66B0; // the six spells' prices are numbers in its code
+const BUTTONS: u32 = 0x0070_C970; // the command buttons, 24 bytes each
+const BUTTON_CASTS: u32 = 0x004E_CC60; // what a spell's button calls when pressed
+const BUTTON_RESEARCHES: u32 = 0x004E_CCE0; // what a research button calls when pressed
 
 /// How many things can be researched: four kinds of equipment and six spells.
 pub const RESEARCH_SLOTS: usize = 10;
@@ -62,6 +65,27 @@ pub const SPELLS: &[(u8, &str, &str)] = &[
     (26, "Rain of Fire", "four fires a cast, and it goes on while the magic lasts"),
     (27, "Poison Cloud", "one cloud"),
 ];
+
+/// One of the game's command buttons (the table at `0070C970`): its picture, the game's own
+/// name for it (`research_healing`, `summon_daemon` ...), the number it carries (an order, a
+/// research slot or a unit type) and the routine it calls when pressed.
+struct Button {
+    picture: u16,
+    label: String,
+    argument: u16,
+    action: u32,
+}
+
+/// One of the ten things that can be researched.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Research {
+    pub slot: usize,
+    /// The game's own names of the buttons that research it (one for each race).
+    pub labels: Vec<String>,
+    /// For a spell: the order numbers it unlocks, with the game's names of their buttons.
+    /// A research button and a spell's button belong together when they show the same picture.
+    pub unlocks: Vec<(u8, String)>,
+}
 
 /// `Warcraft.exe`, opened for reading by address.
 pub struct Program {
@@ -128,6 +152,19 @@ impl Program {
         Err(Error::OutOfRange { what: "address in Warcraft.exe", value: address as usize, limit: self.bytes.len() })
     }
 
+    /// True for an address inside the program's code (its first section).
+    fn in_code(&self, address: u32) -> bool {
+        self.sections.first().is_some_and(|&(first, in_memory, _, _)| address >= first && address - first < in_memory)
+    }
+
+    /// A short text of plain letters ending in a zero byte, such as a button's name.
+    fn text_at(&self, address: u32) -> Option<String> {
+        let bytes = (1..=48).rev().find_map(|n| self.bytes_at(address, n).ok())?;
+        let end = bytes.iter().position(|&c| c == 0)?;
+        let text = &bytes[..end];
+        (!text.is_empty() && text.iter().all(|c| c.is_ascii_graphic())).then(|| String::from_utf8_lossy(text).into_owned())
+    }
+
     fn bytes_of<const N: usize>(&self, address: u32) -> Result<[u8; N]> {
         let mut out = [0u8; N];
         out.copy_from_slice(self.bytes_at(address, N)?);
@@ -160,6 +197,7 @@ pub struct Numbers {
     research_time: [u8; RESEARCH_SLOTS],
     spell_needs: [u16; ORDERS],
     spell_research: [u32; 6],
+    buttons: Vec<Button>,
 }
 
 impl Numbers {
@@ -208,6 +246,23 @@ impl Numbers {
             }
             *price = u32le(code, 0x10) * 10;
         }
+        // The command buttons: 24 bytes each (button place and picture as two `u16`, the routine
+        // that says whether it shows, the name, a hotkey byte, a kind byte, the number it
+        // carries as `u16`, the routine it calls, and a spare word). The table ends where a
+        // record's two routines are no longer addresses in the code.
+        let mut buttons = Vec::new();
+        while buttons.len() < 400 {
+            let Ok(record) = program.bytes_at(BUTTONS + buttons.len() as u32 * 24, 24) else { break };
+            let (shows, action) = (u32le(record, 4), u32le(record, 16));
+            if !program.in_code(shows) || !program.in_code(action) {
+                break;
+            }
+            let Some(label) = program.text_at(u32le(record, 8)) else { break };
+            buttons.push(Button { picture: u16le(record, 2), label, argument: u16le(record, 14), action });
+        }
+        if buttons.len() < 100 {
+            return Err(Error::Layout(format!("the command button table is not where it is expected ({} buttons read)", buttons.len())));
+        }
         let numbers = Numbers {
             hit_points: program.words_of(HIT_POINTS)?,
             gold: program.bytes_of(GOLD)?,
@@ -227,6 +282,7 @@ impl Numbers {
             research_time: program.bytes_of(RESEARCH_TIME)?,
             spell_needs: program.words_of(SPELL_NEEDS)?,
             spell_research,
+            buttons,
         };
         // Numbers everybody knows, as a last check that the tables are where they should be:
         // a Footman has 60 hit points, armor 2 and costs 400 gold; a Farm is 2 x 2; the Footman's
@@ -318,6 +374,43 @@ impl Numbers {
         self.spell_needs.get(order as usize).copied().filter(|n| *n > 0)
     }
 
+    /// The ten research slots with the game's own names for them, and for the six spell slots
+    /// the spells each one unlocks. Read off the command buttons: a research button carries its
+    /// slot number, a spell's button its order number, and the two show the same picture.
+    pub fn research(&self) -> Vec<Research> {
+        (0..RESEARCH_SLOTS)
+            .map(|slot| {
+                let mine: Vec<&Button> = self.buttons.iter().filter(|b| b.action == BUTTON_RESEARCHES && b.argument as usize == slot).collect();
+                let mut labels: Vec<String> = Vec::new();
+                let mut unlocks: Vec<(u8, String)> = Vec::new();
+                for button in &mine {
+                    if !labels.contains(&button.label) {
+                        labels.push(button.label.clone());
+                    }
+                    for cast in self.buttons.iter().filter(|b| b.action == BUTTON_CASTS && b.picture == button.picture) {
+                        let spell = (cast.argument as u8, cast.label.clone());
+                        if !unlocks.contains(&spell) {
+                            unlocks.push(spell);
+                        }
+                    }
+                }
+                Research { slot, labels, unlocks }
+            })
+            .collect()
+    }
+
+    /// The game's own names of all its command buttons, each once, in table order. Warcraft I
+    /// has no button that upgrades a Town Hall: this list is how that is known.
+    pub fn button_labels(&self) -> Vec<&str> {
+        let mut labels: Vec<&str> = Vec::new();
+        for button in &self.buttons {
+            if !labels.contains(&button.label.as_str()) {
+                labels.push(&button.label);
+            }
+        }
+        labels
+    }
+
     /// How long each of the ten research slots takes, in the game's own count.
     pub fn research_times(&self) -> [u8; RESEARCH_SLOTS] {
         self.research_time
@@ -396,6 +489,30 @@ mod tests {
         assert_eq!(n.spell_needs(24), n.spell_needs(25));
         assert_eq!(n.spell_needs(19), n.spell_needs(21));
         assert_eq!(n.spell_needs(26), n.spell_needs(27));
+        // research slots, from the game's own buttons: four of equipment that unlock no spell,
+        // six of spells; between them the six unlock every spell order, each exactly once
+        let research = n.research();
+        assert_eq!(research.len(), RESEARCH_SLOTS);
+        assert!(research.iter().all(|r| !r.labels.is_empty()));
+        for slot in [0, 1, 2, 9] {
+            assert!(research[slot].unlocks.is_empty() && research[slot].labels.iter().all(|l| l.starts_with("upgrade_")), "slot {slot}");
+        }
+        let mut unlocked: Vec<u8> = Vec::new();
+        for slot in 3..9 {
+            assert!(research[slot].labels.iter().all(|l| l.starts_with("research_")), "slot {slot}");
+            let mut orders: Vec<u8> = research[slot].unlocks.iter().map(|u| u.0).collect();
+            orders.dedup();
+            unlocked.extend(orders);
+        }
+        unlocked.sort();
+        unlocked.dedup();
+        assert_eq!(unlocked, SPELLS.iter().map(|s| s.0).collect::<Vec<u8>>());
+        // the great summons cost a full bar and sit in the dearest slot of their building
+        assert!(research[5].unlocks.iter().all(|u| u.0 == 22 || u.0 == 23));
+        // Warcraft I builds a Town Hall and never upgrades it
+        let labels = n.button_labels();
+        assert!(labels.contains(&"build_townhall"));
+        assert!(!labels.iter().any(|l| l.contains("keep") || l.contains("castle") || l.contains("upgrade_town")));
         assert!(n.stats(52).is_none());
         // things nobody can make have no price
         assert_eq!(n.stats(14).unwrap().gold, 0);

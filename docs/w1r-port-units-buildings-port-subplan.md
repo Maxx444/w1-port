@@ -14,8 +14,11 @@ The numbered list is in `TRACKER.md`, "Do it now".
   three left out (Ogre, Skeleton, Daemon), the units with only a stand-in, building art, the
   pictures of a loaded worker, weapon and building sounds, names and tooltips (phases 1, 3, 4
   without portraits, and 5).
-- **ONHOLD:** how any of it reaches a single-player game, a building's size in the game
-  (phase 2), portraits, spells and upgrades (phase 6), and the final check (phase 7).
+- **PLUGIN** (the interim choice of 2026-11-29; `TRACKER.md`, "Do it now", list F): spells
+  and upgrades (phase 6), and Warcraft I's own building requirements, starting with the
+  Keep and Castle step taken away. Rules only: the plugin serves no pictures or sounds.
+- **ONHOLD:** how the art reaches a single-player game, a building's size in the game
+  (phase 2), portraits, and the final check (phase 7).
 
 ## Purpose
 
@@ -33,8 +36,14 @@ This is the largest remaining content gap. Correct building sizes also let the m
 - Sounds
 - Spells and summoned creatures with timed life
 - Upgrades
-- (Parked) Warcraft I balance switch
+- Warcraft I balance switch (un-parked 2026-11-30: one module of the port's plugin)
 - (Needs Beau) Terrain art delivered by the loader instead of disk swaps
+- **Warcraft I's own building requirements** (added 2026-11-29). Decided by Maxx444: the Keep
+  and Castle step is taken away altogether, so a Town Hall is enough as in Warcraft I. That
+  means the upgrade buttons off the halls (a map's allowed list) together with Warcraft II's
+  requirements lifted (the loader, or a plugin of ours through the tables the loader names).
+  **PLUGIN**: it is the first rule of the port's interim plugin. See `docs/formats.md`,
+  "The Keep and Castle step"
 
 ## Review, 2026-11-29: what is already known
 
