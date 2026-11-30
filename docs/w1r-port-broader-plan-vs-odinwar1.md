@@ -67,7 +67,8 @@ A claim without a date in the last column is a lead, not a fact.
 | `native_ai_routes.odin` | `00506040` | the computer's new unit draws a route | 2026-11-26 (reminders) |
 | `native_ai_production.odin` | `004DB460`, `004DC560` | production timers from the level header; weights 4, 6, 2, 8 | not yet |
 | `native_vision_data.odin` | `0070A508`, `0070A5FC` | fog tables; the sight stencils | sight per type, 2026-11-29 (`program.rs`); the fog table not yet |
-| `research.odin` | `007082BC`, `00708818` | equipment upgrade prices; research times | 2026-11-29 (`program.rs`); its slot order not checked |
+| `research.odin` | `007082BC`, `00708818`, `004F66B0` | equipment upgrade prices; research times; the routine that prices research | 2026-11-29 (`program.rs`); its slot order not checked |
+| `native_ai_spells.odin` | `0070C398`, `004F5020` and after | what each spell needs in magic; the spell routines | 2026-11-29 (`program.rs`, `docs/formats.md`) |
 | `animation.odin` | `004F3500` | the unit script runner (frame order) | the script's codes decoded from the file, 2026-11-29 (`unitscript.rs`); the runner itself not read |
 | `native_wall_attack.odin` | `004EDF70`, `004EE200` | attacking a wall | not yet |
 

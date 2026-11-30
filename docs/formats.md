@@ -259,9 +259,33 @@ Tables in the game give one entry per type, and `w1r-port units` prints them all
   140, 140, 140, 140, 120, 120, 120, 120 (`00708818`). Both tables were pointed at by
   OdinWar1's `research.odin`, which names the slots (0 arrows and spears, 1 swords and axes,
   2 horses and wolves, 3-5 the Tower's spells, 6-8 the Church's and Temple's, 9 shields);
-  that order is its reading and is not checked by us. **Not found:** the price of researching
-  a spell and what a spell costs to cast. They are not in a table: no run of 750, 1500, 3000
-  exists in the program in any width, so they sit in the code as single numbers.
+  that order is its reading and is not checked by us. The price of researching a spell is
+  not in a table. The routine that prices research (`004F66B0`) branches on the slot: slots
+  0, 1, 2 and 9 look up the equipment table by the steps already held, and slots 3 to 8 each
+  load one number and multiply it by ten: **750, 1500, 3000, 750, 1500, 3000 gold**.
+  `program.rs` reads those six numbers out of the routine's own code, checking the
+  instructions round each one.
+- **Spells** (2026-11-29). A unit's order is a number; orders 17 to 27 are the spells. A table
+  of `u16` at `0070C398` gives the magic a caster must have to be given each order (the only
+  routine that reads it is the command button's, `004ECC60`), and a table of routines at
+  `0070C4F8` gives what each spell does. Every routine was read; each checks for the same
+  amount the table holds and then takes it:
+
+  | Order | Spell | Magic | What its routine does |
+  |---|---|---|---|
+  | 17 | Healing | 3 for each hit point | `004F5020`: mends what the target has lost, at most 40 points a cast and no more than the magic pays for; not on buildings. On a Daemon (type 28) it takes the hit points away instead |
+  | 18 | Far Seeing, Dark Vision | 50 | `004F50F0`: uncovers the map round the chosen spot |
+  | 19 | Invisibility | 125 | `004F5150`: sets a timer of 3000 on the target |
+  | 20 | Raise Dead | 70 for each body | `004F5290` (read as bytes only: it compares with 70 and takes 70) |
+  | 21 | Unholy Armor | 125 | `004F5190`: sets a timer of 1000 on the target and halves its hit points (to 1 if it has 30 or fewer) |
+  | 22, 23 | Water Elemental, Daemon | 255 | `004F5390`: makes unit type 31 or 28 |
+  | 24, 25 | Spiders, Scorpions | 60 each | the same routine: type 21 or 24, up to four while the magic lasts |
+  | 26 | Rain of Fire | 50 | `004F5230`: four fires; the order repeats while there is magic |
+  | 27 | Poison Cloud | 50 | `004F5200`: one cloud |
+
+  The spell names are ours, given by what each routine does (the summons by the unit type they
+  make); OdinWar1's `native_ai_spells.odin` names them the same way and pointed at the table.
+  How long the two timers last in seconds, and how much a fire or a cloud hurts, are not read.
 - **How a blow is worked out** (routine `004DA8FA`): the attacker's two damage numbers are read;
   the weapon upgrade adds 2 per level (table `00705CC8`) to the armor-reducible part, or for
   Archers and Spearmen to the other part. A random number 0-32767 is drawn (`004E5A30`) and if it

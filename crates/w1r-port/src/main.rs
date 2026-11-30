@@ -522,6 +522,13 @@ fn units(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let (first, second) = numbers.upgrade_prices();
     println!("research: an equipment upgrade costs {first} gold for its first step and {second} for its second.");
     println!("research: time for each of the ten research slots: {:?}", numbers.research_times());
+    let spell_prices: Vec<String> = (3..9).filter_map(|slot| numbers.research_price(slot, 0)).map(|p| p.to_string()).collect();
+    println!("research: the six spells (slots 3 to 8) cost {} gold.", spell_prices.join(", "));
+    println!();
+    println!("spells, by order number: the magic a caster must have, which the cast then takes");
+    for &(order, name, does) in w1_formats::program::SPELLS {
+        println!("  {order}  {name:<26} {:>3}  {does}", numbers.spell_needs(order).unwrap_or(0));
+    }
     Ok(())
 }
 

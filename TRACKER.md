@@ -55,9 +55,9 @@ Nothing in the list chooses the single-player route.
    the numbers typed into `level.rs`, after checking it is the build we know.~~ **Done
    2026-11-29** (section 1).
 10. The gaps. **Read 2026-11-29:** sight, walking pace, the equipment upgrade prices and the
-    ten research times (section 1). **Still open:** the spells' research prices and magic costs
-    (they are in the program's code, not in a table), which research slot is which, and the
-    Keep and Castle step.
+    ten research times, the six spells' research prices and what every spell costs to cast
+    (section 1). **Still open:** which research slot is which spell, and the Keep and Castle
+    step.
 11. Checks in the game still open: the Footman's damage line, costs and build times for the rest.
 
 **C. Maps and terrain (alongside)**
@@ -129,8 +129,12 @@ Nothing in the list chooses the single-player route.
 - [x] Sight: each type uncovers a square 5, 7, 8, 9 or 11 map cells wide (`w1r-port units`)
 - [x] Walking pace of every unit, from the unit script (ticks to cross one cell)
 - [x] Equipment upgrade prices (750 and 1500 gold) and the ten research times
-- [ ] The spells' research prices and magic costs; which research slot is which; the Keep and
-      Castle step
+- [x] What every spell costs to cast, and what its routine does (2026-11-29, `w1r-port units`):
+      Healing 3 magic a hit point, Far Seeing and Dark Vision 50, Invisibility and Unholy
+      Armor 125, Raise Dead 70 a body, the two great summons 255, Spiders and Scorpions 60
+      each, Rain of Fire and Poison Cloud 50
+- [x] The six spells' research prices: 750, 1500 and 3000 gold, twice over (slots 3 to 8)
+- [ ] Which research slot is which spell; the Keep and Castle step
 
 ## 2. Writing Warcraft II maps and tilesets
 

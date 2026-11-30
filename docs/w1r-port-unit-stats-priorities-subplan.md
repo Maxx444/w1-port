@@ -15,8 +15,9 @@ production weights go with the third job and wait for its turn.
 **Done 2026-11-29:** the tables are read from the installed program when the tool runs (the
 typed numbers are gone; the 187 maps came out byte for byte the same); sight, walking pace,
 the equipment upgrade prices and the ten research times are read (`w1r-port units`,
-`docs/formats.md`). **Still open:** the spells' research prices and magic costs, which
-research slot is which, the Keep and Castle step, and the checks in the game.
+`docs/formats.md`); so are the six spells' research prices and what every spell costs to cast.
+**Still open:** which research slot is which spell, the Keep and Castle step, and the checks
+in the game.
 
 ## Purpose
 

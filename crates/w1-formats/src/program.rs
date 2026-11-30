@@ -37,9 +37,31 @@ const NAMES: u32 = 0x0070_E058; // 8 bytes per type: u16 portrait, u16 "has magi
 const SIGHT: u32 = 0x0070_82C0; // a routine's address per type; the routine holds the width
 const UPGRADE_PRICE: u32 = 0x0070_82BC; // u8 per step: a tenth of the gold
 const RESEARCH_TIME: u32 = 0x0070_8818; // u8 per research slot, ten slots
+const SPELL_NEEDS: u32 = 0x0070_C398; // u16 per order number: the magic a caster must have
+const RESEARCH_PRICE_ROUTINE: u32 = 0x004F_66B0; // the six spells' prices are numbers in its code
 
 /// How many things can be researched: four kinds of equipment and six spells.
 pub const RESEARCH_SLOTS: usize = 10;
+
+/// How many order numbers the game has (0-27). Orders 17-27 are the spells.
+pub const ORDERS: usize = 28;
+
+/// The spells by their order number, with what each one's routine in the program does (read
+/// 2026-11-29; the routines are found through the table at `0070C4F8`). The names are ours:
+/// each fits what its routine does, and OdinWar1 names them the same way.
+pub const SPELLS: &[(u8, &str, &str)] = &[
+    (17, "Healing", "3 magic for each hit point, at most 40 points a cast; it takes hit points from a Daemon"),
+    (18, "Far Seeing / Dark Vision", "uncovers the map round a spot"),
+    (19, "Invisibility", "sets a timer of 3000 on the unit"),
+    (20, "Raise Dead", "for each body raised"),
+    (21, "Unholy Armor", "sets a timer of 1000 on the unit and halves its hit points"),
+    (22, "Summon Water Elemental", "makes unit type 31"),
+    (23, "Summon Daemon", "makes unit type 28"),
+    (24, "Summon Spiders", "makes unit type 21, up to four while the magic lasts"),
+    (25, "Summon Scorpions", "makes unit type 24, up to four while the magic lasts"),
+    (26, "Rain of Fire", "four fires a cast, and it goes on while the magic lasts"),
+    (27, "Poison Cloud", "one cloud"),
+];
 
 /// `Warcraft.exe`, opened for reading by address.
 pub struct Program {
@@ -136,6 +158,8 @@ pub struct Numbers {
     sight: [u8; TYPES],
     upgrade_price: [u8; 2],
     research_time: [u8; RESEARCH_SLOTS],
+    spell_needs: [u16; ORDERS],
+    spell_research: [u32; 6],
 }
 
 impl Numbers {
@@ -167,6 +191,23 @@ impl Numbers {
             }
             *width = across as u8;
         }
+        // The price of researching a spell is not in a table: the routine that prices research
+        // branches on the slot through a jump table, and for slots 3 to 8 each branch loads a
+        // number (`mov eax, n`) and multiplies it by ten (`lea eax, [eax+eax*4]; add eax, eax`).
+        let pricing = program.bytes_at(RESEARCH_PRICE_ROUTINE, 0x19)?;
+        let unexpected = || Error::Layout("the routine that prices research is not laid out as expected".into());
+        if pricing[0x12..0x15] != [0xFF, 0x24, 0x8D] {
+            return Err(unexpected());
+        }
+        let branches = program.bytes_at(u32le(pricing, 0x15), RESEARCH_SLOTS * 4)?;
+        let mut spell_research = [0u32; 6];
+        for (i, price) in spell_research.iter_mut().enumerate() {
+            let code = program.bytes_at(u32le(branches, (3 + i) * 4), 0x1B)?;
+            if code[0x0F] != 0xB8 || code[0x14..0x19] != [0x8D, 0x04, 0x80, 0x03, 0xC0] {
+                return Err(unexpected());
+            }
+            *price = u32le(code, 0x10) * 10;
+        }
         let numbers = Numbers {
             hit_points: program.words_of(HIT_POINTS)?,
             gold: program.bytes_of(GOLD)?,
@@ -184,6 +225,8 @@ impl Numbers {
             sight,
             upgrade_price: program.bytes_of(UPGRADE_PRICE)?,
             research_time: program.bytes_of(RESEARCH_TIME)?,
+            spell_needs: program.words_of(SPELL_NEEDS)?,
+            spell_research,
         };
         // Numbers everybody knows, as a last check that the tables are where they should be:
         // a Footman has 60 hit points, armor 2 and costs 400 gold; a Farm is 2 x 2; the Footman's
@@ -258,6 +301,23 @@ impl Numbers {
         (self.upgrade_price[0] as u32 * 10, self.upgrade_price[1] as u32 * 10)
     }
 
+    /// Gold for researching what is in a slot. Slots 0, 1, 2 and 9 are equipment, whose price
+    /// goes by the steps already held (`steps_held`: 0 or 1; nothing more can be bought after
+    /// two). Slots 3 to 8 are the six spells, each with one price.
+    pub fn research_price(&self, slot: usize, steps_held: usize) -> Option<u32> {
+        match slot {
+            0..=2 | 9 => self.upgrade_price.get(steps_held).map(|p| *p as u32 * 10),
+            3..=8 => Some(self.spell_research[slot - 3]),
+            _ => None,
+        }
+    }
+
+    /// The magic a caster must have to be given a spell's order, which is also what the cast
+    /// takes (for Healing: for each hit point). `None` for an order that is not a spell.
+    pub fn spell_needs(&self, order: u8) -> Option<u16> {
+        self.spell_needs.get(order as usize).copied().filter(|n| *n > 0)
+    }
+
     /// How long each of the ten research slots takes, in the game's own count.
     pub fn research_times(&self) -> [u8; RESEARCH_SLOTS] {
         self.research_time
@@ -318,6 +378,24 @@ mod tests {
         let (first, second) = n.upgrade_prices();
         assert!(first > 0 && second > first);
         assert!(n.research_times().iter().all(|t| *t > 0));
+        // research: equipment by the step held, then three spell prices twice over
+        assert_eq!(n.research_price(0, 0), Some(first));
+        assert_eq!(n.research_price(9, 1), Some(second));
+        assert_eq!(n.research_price(1, 2), None);
+        let spells: Vec<u32> = (3..9).map(|slot| n.research_price(slot, 0).unwrap()).collect();
+        assert!(spells[0] < spells[1] && spells[1] < spells[2]);
+        assert_eq!(spells[..3], spells[3..]);
+        assert_eq!(n.research_price(10, 0), None);
+        // spells: every one named here has a cost, nothing else does; the two great summons
+        // take a full bar of magic, and each race's twin spell costs the same
+        for &(order, name, _) in SPELLS {
+            assert!(n.spell_needs(order).is_some(), "{name}");
+        }
+        assert!((0..17).all(|order| n.spell_needs(order).is_none()));
+        assert_eq!((n.spell_needs(22), n.spell_needs(23)), (Some(255), Some(255)));
+        assert_eq!(n.spell_needs(24), n.spell_needs(25));
+        assert_eq!(n.spell_needs(19), n.spell_needs(21));
+        assert_eq!(n.spell_needs(26), n.spell_needs(27));
         assert!(n.stats(52).is_none());
         // things nobody can make have no price
         assert_eq!(n.stats(14).unwrap().gold, 0);
