@@ -155,11 +155,40 @@ pub struct Level {
     pub choices: Vec<Vec<Entry>>,
     /// The mission objective, as stored (lines separated by a line feed).
     pub objective: String,
+    /// What kind of goal the level has, one bit for each kind (header byte 0x8E). See `GOALS`.
+    pub goal_flags: u8,
+    /// How many heroes must be rescued (header word 0x92); 0 where the goal is not a rescue.
+    pub rescue_count: u16,
     /// True for the older layout (only `test.bin`): the header is 20 bytes shorter and there are
     /// no number lists. Everything else is the same.
     pub old_layout: bool,
     /// Set when some bytes of the file are not accounted for.
     pub layout_warning: Option<String>,
+}
+
+/// The bits of a level's goal byte. Which levels carry which bit is read from the game's own
+/// files, and fits the missions (the two tutorials, the two rescues, the dungeons). What the
+/// game does for each bit is the War1Edit editor's description and has not been read in the
+/// program by us; see `docs/references/war1edit-war1load-reference-2026-11-29.md`.
+pub const GOALS: &[(u8, &str)] = &[
+    (0x01, "tutorial (its own build goal)"),
+    (0x02, "destroy the enemy"),
+    (0x04, "rescue"),
+    (0x10, "leave one enemy building"),
+    (0x20, "two players"),
+    (0x40, "the computer also sends single units"),
+    (0x80, "reach the exit"),
+];
+
+impl Level {
+    /// The level's goal kinds in words, in bit order; a bit nobody has named is given as a number.
+    pub fn goal_names(&self) -> Vec<String> {
+        (0..8)
+            .map(|bit| 1u8 << bit)
+            .filter(|bit| self.goal_flags & bit != 0)
+            .map(|bit| GOALS.iter().find(|g| g.0 == bit).map_or(format!("unnamed bit {bit:02X}"), |g| g.1.to_string()))
+            .collect()
+    }
 }
 
 /// The older layout's header lacks 20 bytes near the start (four of the ten 5-byte per-player
@@ -388,6 +417,8 @@ impl Level {
             number_lists,
             choices,
             objective,
+            goal_flags: b[at(0x8E)],
+            rescue_count: u16le(b, at(0x92)),
             old_layout,
             layout_warning,
         })
@@ -402,7 +433,7 @@ impl Level {
     ///
     /// Custom maps write every block as player 0 with Human units. The game gives an entry's
     /// second block to the other side, and turns a side's units into their Orc twins if that side
-    /// plays Orc (`other_race`). Here the second block becomes player 1 and types stay as stored.
+    /// plays Orc (`program::Numbers::other_race`). Here the second block becomes player 1 and types stay as stored.
     pub fn placement(&self, variant: usize) -> Placement {
         let mut out = Placement::default();
         let mut v = variant;
@@ -421,15 +452,6 @@ impl Level {
             }
         }
         out
-    }
-}
-
-/// The same unit or building for the other race (Footman <-> Grunt, Farm <-> Farm). Heroes,
-/// creatures and the gold mine have no twin. This is the game's own table (at 00706400).
-pub fn other_race(kind: u8) -> u8 {
-    match kind {
-        0..=13 | 32..=49 => kind ^ 1,
-        _ => kind,
     }
 }
 
@@ -493,20 +515,8 @@ pub fn unit_name(kind: u8) -> &'static str {
     }
 }
 
-/// Hit points per unit type, from the game's own table (at 00708390). 0 for numbers past the table.
-pub fn hit_points(kind: u8) -> u16 {
-    const HP: [u16; 52] = [
-        60, 60, 40, 40, 120, 120, 90, 90, 60, 60, 40, 40, 40, 40, 150, 50, 40, 30, 30, 60, 250, 30, 150, 200,
-        30, 40, 40, 30, 300, 250, 250, 250, 400, 400, 800, 800, 700, 700, 900, 900, 2500, 2500, 600, 600, 500,
-        500, 800, 800, 5000, 5000, 25500, 255,
-    ];
-    HP.get(kind as usize).copied().unwrap_or(0)
-}
-
-/// Width and height in tiles, from the game's own table (at 007084D8, two `u16` per type).
-/// Every unit is 1 x 1. The Kennel is 3 x 2 while the Stables are 3 x 3.
-/// The numbers of a Warcraft I unit type, from tables in `Warcraft.exe` (see `docs/formats.md`,
-/// "Unit numbers").
+/// The numbers of a Warcraft I unit type. They are read from the installed game's `Warcraft.exe`
+/// when the tool runs (`program::Numbers`); see `docs/formats.md`, "Unit numbers".
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stats {
     pub hit_points: u16,
@@ -526,67 +536,61 @@ pub struct Stats {
     pub time: u8,
 }
 
-/// The numbers for a unit type, or `None` past the last type.
-pub fn stats(kind: u8) -> Option<Stats> {
-    // 0070842C, 00708464, 0070849C: one byte per type, 52 types
-    const GOLD: [u8; 52] = [
-        40, 40, 40, 40, 90, 90, 85, 85, 45, 45, 90, 90, 70, 70, 250, 250, 250, 250, 250, 90, 0, 20, 20, 150, 20, 50,
-        10, 40, 200, 0, 0, 200, 50, 50, 60, 60, 80, 80, 140, 140, 40, 40, 60, 60, 100, 100, 90, 90, 250, 250, 0, 0,
-    ];
-    const LUMBER: [u8; 52] = [
-        0, 0, 0, 0, 20, 20, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 30, 30, 50, 50, 50, 50, 30, 30, 40, 40, 50, 50, 40, 40, 40, 40, 200, 200, 10, 0,
-    ];
-    const TIME: [u8; 52] = [
-        60, 60, 75, 75, 100, 100, 80, 80, 70, 70, 90, 90, 80, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 100, 100, 150, 150, 200, 200, 200, 200, 100, 100, 150, 150, 150, 150, 150, 150, 200, 200, 150, 0,
-    ];
-    // 00708688, 007086A8, 00708748, 00708768: one byte per type, units only (32 types)
-    const RANGE: [u8; 32] = [
-        1, 1, 1, 1, 8, 8, 1, 1, 5, 4, 3, 2, 1, 2, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3,
-    ];
-    const ARMOR: [u8; 32] = [
-        2, 2, 0, 0, 0, 0, 5, 5, 1, 1, 0, 0, 0, 0, 0, 5, 0, 0, 0, 3, 0, 0, 10, 0, 0, 4, 1, 2, 0, 0, 0, 0,
-    ];
-    const BASIC: [u8; 32] = [
-        9, 9, 0, 0, 255, 255, 13, 13, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 12, 0, 3, 0, 40, 0, 9, 4, 9, 65, 0, 0, 0,
-    ];
-    const PIERCING: [u8; 32] = [
-        1, 1, 0, 0, 0, 0, 1, 1, 4, 5, 6, 6, 6, 6, 10, 1, 0, 0, 0, 1, 0, 1, 1, 0, 3, 1, 1, 1, 0, 0, 0, 40,
-    ];
-    let k = kind as usize;
-    if k >= 52 {
-        return None;
-    }
-    let unit = |t: &[u8; 32]| t.get(k).copied().unwrap_or(0);
-    // The game's tables also hold numbers for things nobody can make (Medivh 2500 gold, a spider
-    // 200, a build time for the two keeps and the gold mine). They are not prices: only the
-    // fourteen units a player can train and the sixteen buildings a player can build are for sale.
-    let made = TIME[k] > 0 && (k < 14 || (32..48).contains(&k));
-    Some(Stats {
-        hit_points: hit_points(kind),
-        armor: unit(&ARMOR),
-        basic_damage: unit(&BASIC),
-        piercing_damage: unit(&PIERCING),
-        range: unit(&RANGE),
-        gold: if made { GOLD[k] } else { 0 },
-        lumber: if made { LUMBER[k] } else { 0 },
-        time: if made { TIME[k] } else { 0 },
-    })
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::{Path, PathBuf};
 
-pub fn footprint(kind: u8) -> (usize, usize) {
-    match kind {
-        32 | 33 | 38 | 39 | 46 | 47 => (2, 2),
-        45 => (3, 2),
-        34..=37 | 40..=44 | 50 => (3, 3),
-        48 | 49 => (4, 4),
-        _ => (1, 1),
+    /// The installed game's `x86` folder, if this computer has the game (`W1R_GAME` names another
+    /// place). The tests that need it pass without doing anything where there is none.
+    fn installed() -> Option<PathBuf> {
+        let game = std::env::var("W1R_GAME").unwrap_or_else(|_| r"C:\Program Files (x86)\Warcraft I Remastered".into());
+        let root = crate::resources::data_root(Path::new(&game));
+        root.join("data").join("maps").is_dir().then_some(root)
     }
-}
 
-/// True for the types the game gives a magic bar: the four spell casters and the five summoned
-/// creatures (flag in the game's name table at 0070E058).
-pub fn has_magic(kind: u8) -> bool {
-    matches!(kind, 10..=13 | 21 | 24 | 26 | 28 | 31)
+    fn level(root: &Path, name: &str) -> Level {
+        let bytes = crate::resources::read_path(root, &format!("data/maps/{name}.bin")).expect("the level file is there");
+        Level::parse(&bytes, LevelKind::from_name(name)).expect("the level reads")
+    }
+
+    #[test]
+    fn every_level_of_the_installed_game_reads_with_nothing_left_over() {
+        let Some(root) = installed() else { return };
+        let mut read = 0;
+        for entry in std::fs::read_dir(root.join("data").join("maps")).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_some_and(|x| x.eq_ignore_ascii_case("bin")) {
+                let name = path.file_stem().unwrap().to_string_lossy().to_lowercase();
+                let lv = level(&root, &name);
+                assert!(lv.layout_warning.is_none(), "{name}: {:?}", lv.layout_warning);
+                read += 1;
+            }
+        }
+        assert!(read >= 71, "only {read} level files found");
+    }
+
+    #[test]
+    fn goal_bytes_fit_the_missions() {
+        let Some(root) = installed() else { return };
+        // the two first missions are the build tutorials
+        assert_eq!(level(&root, "human01").goal_flags, 0x01);
+        assert_eq!(level(&root, "orc01").goal_flags, 0x01);
+        // the two rescues, and only they, name someone to rescue
+        let (lothar, garona) = (level(&root, "human04"), level(&root, "orc08"));
+        assert_eq!((lothar.goal_flags, lothar.rescue_count), (0x04, 1));
+        assert_eq!((garona.goal_flags, garona.rescue_count), (0x06, 1));
+        assert_eq!(level(&root, "human05").rescue_count, 0);
+        // custom maps: two-player ones carry the two-player bit, dungeons the exit bit
+        assert_eq!(level(&root, "two_f01").goal_flags, 0x20);
+        assert_eq!(level(&root, "one_d01").goal_flags, 0x80);
+        assert_eq!(garona.goal_names(), vec!["destroy the enemy".to_string(), "rescue".to_string()]);
+        assert!(!level(&root, "human01").objective.is_empty());
+    }
+
+    #[test]
+    fn a_goal_bit_nobody_has_named_is_shown_as_a_number() {
+        assert!(GOALS.iter().all(|g| g.0.count_ones() == 1));
+        assert!(!GOALS.iter().any(|g| g.0 == 0x08));
+    }
 }

@@ -3,6 +3,7 @@
 //! fact is based on. Nothing here contains game data: it only reads the player's own install.
 
 pub mod level;
+pub mod program;
 pub mod pud;
 pub mod render;
 pub mod resources;

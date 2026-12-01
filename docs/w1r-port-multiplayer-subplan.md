@@ -5,6 +5,17 @@
 **Status:** Draft for review  
 **Priority:** Seventh subplan (after single-player content is solid)
 
+## Standing, 2026-11-29: waits for its turn (not ONHOLD)
+
+The seventh job. It does not wait for Beau's answer: the extension packages (`.w2rx`) already
+work in Arcade games and stay the multiplayer route. One small ask is with Beau, a test lobby
+that is not listed to other players.
+
+Since 2026-11-29 the port has an interim plugin for rules (`TRACKER.md`, "Do it now", list
+F), single player first. A plugin that changes rules has to be on every machine of a
+multiplayer game and to declare that it affects the simulation, so each of its rules needs
+this looked at before it is switched on outside single player.
+
 ## Purpose
 
 Preserve every existing Warcraft I Remastered multiplayer function and only add to or enhance it, using the Warcraft II Remastered multiplayer system.

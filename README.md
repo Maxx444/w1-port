@@ -2,8 +2,9 @@
 
 Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader. MIT licensed.
 Development build by Maxx444. Work in progress: it builds every Warcraft I level and tileset as
-Warcraft II Remastered maps and tilesets, and one trial unit; missions, buildings and the computer's
-behaviour are not done. `TRACKER.md` says what has been seen working.
+Warcraft II Remastered maps and tilesets, and a first batch of nine units that is **built but
+untested in the game**; missions, buildings and the computer's behaviour are not done. `TRACKER.md`
+says what has been seen working.
 
 It converts from **your own installed games**. No Blizzard art, sound or maps are in this repository,
 and nothing it produces may be committed or hosted (see `.gitignore`).
@@ -15,17 +16,30 @@ cargo run -p w1r-port -- check                       # read every level, list wh
 cargo run -p w1r-port -- info human01                # resources, units, roads, objective
 cargo run -p w1r-port -- render human01              # out\human01.png: the map as a picture
 cargo run -p w1r-port -- render one_f01 --variant 3  # custom maps have several possible starts
-cargo run -p w1r-port -- units                       # every unit type, its hit points, size, where it is used
+cargo run -p w1r-port -- units                       # every unit type: hit points, size, sight, walking pace, shot, where it is used
+cargo run -p w1r-port -- goals                       # every mission's kind of goal, rescue count and objective text
 cargo run -p w1r-port -- tileset forest              # a tileset as Warcraft II files (classic, tables, HD, minimap), in out\
 cargo run -p w1r-port -- pud human01                 # a level as a Warcraft II map with Warcraft I's unit numbers, in out\maps
 cargo run -p w1r-port -- all                         # every level and every start of every custom map: 187 maps
-cargo run -p w1r-port -- unit footman                # a trial: Warcraft I's Footman in place of Warcraft II's, as a Mod Loader extension folder in out\ext
+cargo run -p w1r-port -- unit human                  # Footman, Peasant, Catapult, Knight, Archer and Lothar in place of Warcraft II's, as one Mod Loader extension folder in out\ext
+cargo run -p w1r-port -- unit orc                    # Grunt, Peon and Catapult the same way
+cargo run -p w1r-port -- unit footman                # one unit alone
 cargo run -p w1r-port -- unit footman --new-slot 20  # the same art as a new unit beside Warcraft II's
+cargo run -p w1r-port -- icons                       # those units' card pictures in copies of Warcraft II's portrait sheets, in out\icons
 cargo run -p w1r-port -- save <file.SAV>             # say what a saved game of the 1994 game (a fan level) holds
 cargo run -p w1r-port -- pud <file.SAV>              # a fan level as a Warcraft II map, in out\fan-maps
-cargo run -p w1r-port -- install --copy <test copy> forest dungeon   # copy built tilesets and maps into a TEST COPY of Warcraft II
+cargo run -p w1r-port -- install --copy <test copy> forest dungeon icons   # copy built tilesets, card pictures and maps into a TEST COPY of Warcraft II
 cargo run -p w1r-port -- frames <sheet.json> --list  # look inside a picture sheet of either game; name frames to cut them out
+cargo run -p w1r-port -- pngbench <sheet.png>        # how fast a sheet decodes, as it is and with each encoder setting
 ```
+
+**The `unit` commands write Mod Loader extensions (`.w2rx` once packed), and those are for
+multiplayer only at this time.** The loader runs an extension only in an Arcade game; a
+single-player game does not carry one. The nine units of `unit human` and `unit orc` have not
+been tested in a game. Single player will get the units by a different route, which is not chosen
+yet. For rules a map cannot carry (building requirements, goals that end a mission, spell costs,
+speed) the port will use a plugin of its own in the meantime, decided on 2026-11-29 and not
+built yet; see `TRACKER.md`.
 
 `seam` and `fit` are measuring tools for HD tile sheets (see `docs/formats.md`).
 

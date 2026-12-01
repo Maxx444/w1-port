@@ -5,6 +5,15 @@
 **Status:** Draft for review  
 **Priority:** Fourth subplan (after units port, stats tables, and reminder/rebuild plugin)
 
+## Standing, 2026-11-29: waits for its turn (not ONHOLD)
+
+The fourth job, after the computer's rebuild behaviour. It does not wait for Beau's answer.
+One piece is converter work that needs nothing from the loader, the route file written beside
+each map. It can be brought forward on Maxx444's word (`TRACKER.md`, "Do it now").
+
+Since 2026-11-29 the port has an interim plugin for rules (list F there). The routes go into
+that same plugin when their turn comes.
+
 ## Purpose
 
 Warcraft I levels contain attack route data (waypoints / weighted routes the computer uses to send groups against the player).  
@@ -29,8 +38,8 @@ Related systems (focus/target selection, full production priorities) sit next to
 
 *Reviewed 2026-11-29 against the working folder, the game tests of 2026-11-28/29, OdinWar1 and War1Edit (`docs/plan-review-2026-11-29.md`).*
 
-- **Phase 1's first step is done.** The layout is in `docs/formats.md` (checked on all 70
-  levels, 2026-11-24): a first list of `{chance, offset}` pairs, one per route, then each route
+- **Phase 1's first step is done.** The layout is in `docs/formats.md` (checked on 70 level
+  files on 2026-11-24; the game has 71, see the note in `docs/formats.md`): a first list of `{chance, offset}` pairs, one per route, then each route
   as points `{units, x, y}` in tiles. 20 levels have routes; the chances add up to exactly 100
   in every one.
 - **The data model below needs three changes.** A route belongs to the map, not to a player.
@@ -126,7 +135,7 @@ The converter already has (or can easily emit) the raw route tables. The plugin 
 
 ## Open questions
 
-- Exact binary layout of route records in the original level files (needs a short RE pass or confirmation from existing notes).
+- ~~Exact binary layout of route records in the original level files.~~ Closed: the layout is in `docs/formats.md` (see the review above).
 - Whether the plugin should own force selection or simply consume a “send group N along route X” command that another system issues.
 - Safest way to issue move orders without `hooks.raw` if a host function becomes available.
 - Multiplayer: later, AI decisions must be deterministic or host-authoritative so all clients stay in sync.

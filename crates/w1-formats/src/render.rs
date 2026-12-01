@@ -1,7 +1,8 @@
 //! Draws a level as a picture: the real terrain tiles, with roads, walls, units and buildings as
 //! plain coloured marks (their sprites are not read yet). 16 pixels per tile, 1024x1024.
 
-use crate::level::{footprint, Placement, Segment, GOLD_MINE};
+use crate::level::{Placement, Segment, GOLD_MINE};
+use crate::program::Numbers;
 use crate::terrain::{Terrain, MAP_SIZE};
 use crate::tileset::{Tileset, TILE};
 
@@ -56,7 +57,7 @@ fn segment(rgba: &mut [u8], s: &Segment, c: [u8; 3], alpha: u32) {
     }
 }
 
-pub fn render(placed: &Placement, terrain: &Terrain, tileset: &Tileset) -> Picture {
+pub fn render(placed: &Placement, terrain: &Terrain, tileset: &Tileset, numbers: &Numbers) -> Picture {
     let mut rgba = vec![0u8; SIZE * SIZE * 4];
     for y in 0..MAP_SIZE {
         for x in 0..MAP_SIZE {
@@ -70,7 +71,7 @@ pub fn render(placed: &Placement, terrain: &Terrain, tileset: &Tileset) -> Pictu
         segment(&mut rgba, s, [200, 200, 200], 240);
     }
     for u in &placed.units {
-        let (tiles_w, tiles_h) = footprint(u.kind);
+        let (tiles_w, tiles_h) = numbers.footprint(u.kind);
         let (w, h) = ((tiles_w * TILE) as i32, (tiles_h * TILE) as i32);
         let c = if u.kind == GOLD_MINE { [240, 210, 60] } else { player_colour(u.player) };
         if (tiles_w, tiles_h) == (1, 1) {

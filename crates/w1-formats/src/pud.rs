@@ -127,6 +127,24 @@ const UD_REACT_PLAYER: (usize, usize) = (2 + 3546, 1);
 const UD_ARMOR: (usize, usize) = (2 + 3656, 1);
 const UD_BASIC: (usize, usize) = (2 + 3986, 1);
 const UD_PIERCING: (usize, usize) = (2 + 4096, 1);
+/// What a unit shoots, one byte per unit (read 2026-11-29 from the game's `unitdato.dat`: 29 for
+/// the close fighters, Ballista 14, Catapult 13, Archer 15, Axethrower 16).
+const UD_MISSILE: (usize, usize) = (2 + 4426, 1);
+
+/// Warcraft I's Human Catapult and Warcraft II's two siege engines.
+pub const W1_HUMAN_CATAPULT: u8 = 4;
+const W2_BALLISTA: u8 = 4;
+const W2_CATAPULT: u8 = 5;
+
+/// What the stock Catapult shoots, read from the game's own unit data file (`Rez\unitdato.dat`,
+/// which is a map's `UDTA` section without its first word). For giving the Ballista the stone
+/// where there is no map to do it: an extension's rules take a `missile` number per unit.
+pub fn stock_catapult_shot(unit_data_file: &[u8]) -> Option<u8> {
+    if unit_data_file.len() != UnitData::LEN - 2 {
+        return None;
+    }
+    unit_data_file.get(UD_MISSILE.0 - 2 + W2_CATAPULT as usize).copied()
+}
 
 impl UnitData<'_> {
     pub const LEN: usize = 5696;
@@ -152,6 +170,14 @@ impl UnitData<'_> {
     /// Makes sure the section is the kind this code knows, by reading numbers everyone knows
     /// (the stock Footman: 60 hit points, 600 gold, armor 2, damage 6 and 3, sight 4).
     pub fn check_stock(&self) -> Result<()> {
+        // the length first: the readers below take it for granted
+        if self.0.len() != Self::LEN {
+            return Err(Error::Layout(format!(
+                "the borrowed unit data is {} bytes long, not the {} this tool knows",
+                self.0.len(),
+                Self::LEN
+            )));
+        }
         let footman = (
             self.0.len(),
             self.get(UD_HIT_POINTS, 0),
@@ -180,6 +206,10 @@ impl UnitData<'_> {
     /// range where they were shorter, and otherwise left. Cost and time are only written for
     /// things that can be made; armor, damage and range only for units (Warcraft I's buildings
     /// have none).
+    ///
+    /// The shot: Warcraft I's two catapults throw the same stone (its table of shots at
+    /// `00708788` has 1 for both), but Warcraft II's Ballista shoots a bolt. So the Ballista,
+    /// standing for the Human Catapult, is given whatever the stock Catapult shoots.
     pub fn set_from_w1(&mut self, unit: u8, w1_kind: u8, s: &crate::level::Stats) -> (u32, u32, u32, u32, u32) {
         let before = (
             self.get(UD_HIT_POINTS, unit),
@@ -201,6 +231,10 @@ impl UnitData<'_> {
                     self.put(field, unit, s.range as u32);
                 }
             }
+            if w1_kind == W1_HUMAN_CATAPULT && unit == W2_BALLISTA {
+                let stone = self.get(UD_MISSILE, W2_CATAPULT);
+                self.put(UD_MISSILE, unit, stone);
+            }
         }
         if s.time > 0 {
             self.put(UD_TIME, unit, s.time as u32);
@@ -217,7 +251,8 @@ pub fn stand_in(w1_kind: u8) -> Option<(u8, &'static str, bool)> {
         1 => (1, "Grunt", true),
         2 => (2, "Peasant", true),
         3 => (3, "Peon", true),
-        4 => (4, "Ballista", false),
+        // the same siege engine under another name; its shot is changed in `set_from_w1`
+        4 => (4, "Ballista", true),
         5 => (5, "Catapult", true),
         6 => (6, "Knight", true),
         7 => (7, "Ogre", false),
@@ -257,4 +292,88 @@ pub fn stand_in(w1_kind: u8) -> Option<(u8, &'static str, bool)> {
         50 => (UNIT_GOLD_MINE, "Gold Mine", true),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::level::Stats;
+
+    /// A unit data section with nothing in it but the stock Footman's numbers that `check_stock`
+    /// looks for, and the two siege engines' shots.
+    fn section() -> Vec<u8> {
+        let mut bytes = vec![0u8; UnitData::LEN];
+        bytes[0] = 1;
+        let mut data = UnitData(&mut bytes);
+        data.put(UD_HIT_POINTS, 0, 60);
+        data.put(UD_GOLD, 0, 60);
+        data.put(UD_ARMOR, 0, 2);
+        data.put(UD_BASIC, 0, 6);
+        data.put(UD_PIERCING, 0, 3);
+        data.put(UD_SIGHT, 0, 4);
+        data.put(UD_MISSILE, W2_BALLISTA, 14);
+        data.put(UD_MISSILE, W2_CATAPULT, 13);
+        bytes
+    }
+
+    const CATAPULT: Stats = Stats { hit_points: 120, armor: 0, basic_damage: 255, piercing_damage: 0, range: 8, gold: 90, lumber: 20, time: 100 };
+
+    #[test]
+    fn the_stock_check_knows_the_footman() {
+        let mut bytes = section();
+        assert!(UnitData(&mut bytes).check_stock().is_ok());
+        bytes[UD_HIT_POINTS.0] = 61;
+        assert!(UnitData(&mut bytes).check_stock().is_err());
+        assert!(UnitData(&mut [0u8; 100]).check_stock().is_err());
+    }
+
+    #[test]
+    fn warcraft_1_numbers_go_in_and_the_section_is_marked_use_these() {
+        let mut bytes = section();
+        let mut data = UnitData(&mut bytes);
+        let before = data.set_from_w1(W2_BALLISTA, W1_HUMAN_CATAPULT, &CATAPULT);
+        assert_eq!(before, (0, 0, 0, 0, 0));
+        assert_eq!((data.get(UD_HIT_POINTS, 4), data.get(UD_BASIC, 4), data.get(UD_RANGE, 4)), (120, 255, 8));
+        assert_eq!((data.get(UD_GOLD, 4), data.get(UD_LUMBER, 4), data.get(UD_TIME, 4)), (90, 20, 100));
+        // sight and the two reaction ranges are raised to the range where they were shorter
+        assert_eq!((data.get(UD_SIGHT, 4), data.get(UD_REACT_COMPUTER, 4), data.get(UD_REACT_PLAYER, 4)), (8, 8, 8));
+        assert_eq!(&bytes[..2], &[0, 0]);
+    }
+
+    #[test]
+    fn the_human_catapult_throws_the_catapults_stone() {
+        let mut bytes = section();
+        let mut data = UnitData(&mut bytes);
+        data.set_from_w1(W2_BALLISTA, W1_HUMAN_CATAPULT, &CATAPULT);
+        assert_eq!(data.get(UD_MISSILE, W2_BALLISTA), 13);
+        // nothing else changes what it shoots
+        data.put(UD_MISSILE, 8, 15);
+        data.set_from_w1(8, 8, &CATAPULT);
+        assert_eq!(data.get(UD_MISSILE, 8), 15);
+        assert_eq!(stock_catapult_shot(&section()[2..]), Some(13));
+        assert_eq!(stock_catapult_shot(&[0u8; 10]), None);
+    }
+
+    #[test]
+    fn a_building_gets_hit_points_and_price_only() {
+        let mut bytes = section();
+        let mut data = UnitData(&mut bytes);
+        let hall = Stats { hit_points: 2500, armor: 9, basic_damage: 9, piercing_damage: 9, range: 9, gold: 40, lumber: 40, time: 100 };
+        data.set_from_w1(74, 40, &hall);
+        assert_eq!((data.get(UD_HIT_POINTS, 74), data.get(UD_ARMOR, 74), data.get(UD_RANGE, 74)), (2500, 0, 0));
+        assert_eq!(data.get(UD_GOLD, 74), 40);
+    }
+
+    #[test]
+    fn every_stand_in_is_a_warcraft_2_unit_number() {
+        for kind in 0..52u8 {
+            if let Some((unit, name, _)) = stand_in(kind) {
+                assert!(unit < 110 && !name.is_empty(), "type {kind}");
+            }
+        }
+        // the port's nine built units are true counterparts
+        for kind in [0u8, 1, 2, 3, 4, 5, 6, 8, 15] {
+            assert!(stand_in(kind).unwrap().2, "type {kind}");
+        }
+    }
 }

@@ -5,6 +5,19 @@
 **Status:** Draft for review  
 **Priority:** Third subplan (after units & buildings port and unit stats tables)
 
+## Standing, 2026-11-29: waits for its turn (not ONHOLD)
+
+This is the third job and is not started before the first two. It does not wait for Beau's
+answer: plugins run in single-player games. One piece is converter work that needs nothing from
+the loader, the list of what the computer starts with, written beside each map. It can be
+brought forward on Maxx444's word (`TRACKER.md`, "Do it now").
+
+Since 2026-11-29 the port has an interim plugin for rules (list F there). This work goes into
+that same plugin when its turn comes, and uses the same file the converter writes for each
+map. Two things the loader's plugin guide settles for the design below: the safe calls give
+orders only to the local player's own units, and there is no event for each tick. So giving
+the computer its orders needs `hooks.raw`, as this plan already expected.
+
 ## Purpose
 
 Approximate original Warcraft I computer AI behavior: when a computer player loses a building or fighter that was present at match start, rebuild or retrain it on (or as close as possible to) the original tile/post.
@@ -18,7 +31,7 @@ OdinWar1 supplies the reverse-engineered reminder/rebuild system as a design ref
 
 ## Scope
 
-- Snapshot computer-side starting buildings and fighters on match start.
+- Know the computer's starting buildings and fighters at match start (from the list the converter writes, not from a snapshot of the game: see the review below).
 - Detect when a reminded entity is missing.
 - Rebuild buildings on original coordinates when resources and an idle worker are available.
 - Retrain fighters and send them to their original posts.
@@ -55,12 +68,12 @@ A converted map played against the computer in W2R shows the computer restoring 
 
 A 32-bit Rust plugin (cdylib) that:
 1. Subscribes to `W2R_EVT_MATCH_START` and `W2R_EVT_MATCH_END`.
-2. Uses `game.read` to snapshot computer-side starting buildings/units.
+2. Reads what the computer starts with from the file the converter writes for each map. The game is not snapshotted: `game.read` cannot see what the fog hides (see the review above).
 3. On a periodic check, detects missing reminded entities.
 4. If the player has resources + an idle worker, triggers a rebuild/retrain on the original coordinates.
 
 **Capabilities required:**
-- `game.read` — snapshot starting state, poll unit lists and resources.
+- `game.read` — poll unit lists and resources. The starting state comes from the converter's file, not from a snapshot.
 - `hooks.raw` — almost certainly required to call game create/build functions or detour destruction. Flagged dangerous; needs two maintainer approvals.
 - `affects_simulation: true` — changes gameplay for all players.
 
@@ -93,8 +106,8 @@ Pure logic (snapshot, mark missing, pick next rebuild) lives in a unit-testable 
 ## Phased implementation
 
 1. **Logging-only milestone**
-   - Plugin that only snapshots starting state and logs missing buildings/units (`game.read` only, no hooks).
-   - Confirm in-game that the snapshot matches the converted map.
+   - Plugin that reads the converter's starting list and only logs which entries are gone (`game.read` only, no hooks).
+   - Confirm in-game that the list matches the converted map.
 
 2. **Single rebuild**
    - Add the least-dangerous path the maintainers will accept to create one building on its original tile.
@@ -137,7 +150,7 @@ Pure logic (snapshot, mark missing, pick next rebuild) lives in a unit-testable 
 
 ## Suggested first milestone
 
-Plugin that only logs the starting snapshot and missing buildings (game.read only, no hooks). Once logging works in-game, add the actual rebuild via the least-dangerous path the maintainers will accept.
+Plugin that reads the converter's starting list and only logs which buildings and units are gone (game.read only, no hooks). Once logging works in-game, add the actual rebuild via the least-dangerous path the maintainers will accept.
 
 ---
 

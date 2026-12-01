@@ -22,7 +22,10 @@ entries, ids 2 to 585.
 
 Evidence: with this table `human01` asks for 50, 51 (a matching `.vmp` / `.vcm` pair) and 176-178 (one
 tileset's three files), and its "next level" field (106) is `human02.bin`. All 70 levels resolve to a
-matching pair and a tileset.
+matching pair and a tileset. (That count is of 2026-11-24. The game has 71 level files: 24
+campaign, 42 custom, 4 demo and the test level. Which one the count of 70 left out is not
+recorded; most likely the test level, which has an older layout. By the tool on 2026-11-30,
+`w1r-port check`: all 71 read cleanly and resolve.)
 
 ## Tileset: `.vmx`, `.vra`, `.ppl`
 
@@ -126,7 +129,7 @@ The loader (`004EB6B0`) reads on from the byte after the colour cycles:
 1. **Number lists: the computer's attack routes.** `u16` values, each list ended by `FFFF`; an
    `FFFF` where the next list would start ends the set. The game keeps a pointer to them and skips
    them here. Empty in most levels (so the file shows `FF FF FF FF`).
-   Meaning (a hint from Zelya on forum.war2.ru, topic 3128, checked on all 70 files 2026-11-24):
+   Meaning (a hint from Zelya on forum.war2.ru, topic 3128, checked on 70 files on 2026-11-24, of the game's 71: see the note above):
    the first list is pairs `{i16 chance, u16 offset}`, one per route; each later list is one
    route, as points `{i16 units, i16 x, i16 y}` in tiles. A pair's offset counts 16-bit words
    from the start of this data to its route. In all 20 levels that have routes the chances add up
@@ -197,7 +200,15 @@ A mine **without** the suffix keeps what the unit-creation routine (`005095A0`) 
 | 50 | Gold Mine | |
 | 51 | **a dead body** | never placed by a level: the game turns a man's own record into type 51 when he has finished dying (`004DF745`), and Raise Dead looks for exactly these (`004F52E0`). See "The dead" under "Saved games". The name table calls the slot "Blacksmith" (a copy of 46's entry); 255 hit points, 1 x 1 |
 
-Three tables in the game give one entry per type, and `w1r-port units` prints them all:
+**Since 2026-11-29 none of these numbers is typed into the tool.** `program.rs` reads them from
+the installed `Warcraft.exe` each time the tool runs, by the addresses below. An address holds
+for one build only, so the program is checked first: 3,545,808 bytes and header stamp
+`699E136E`, which is Warcraft I Remastered 1.0.0.2762; any other is refused, with the reason.
+Before the typed tables were removed, every number of every type was compared with what the
+program gives (60 type numbers, all equal), and afterwards the 187 maps were rebuilt and came
+out byte for byte the same.
+
+Tables in the game give one entry per type, and `w1r-port units` prints them all:
 
 - **Hit points** at `00708390`, one `u16` per type (`level::hit_points`).
 - **Unit numbers** (2026-11-25, `level::stats`), one byte per type:
@@ -214,8 +225,93 @@ Three tables in the game give one entry per type, and `w1r-port units` prints th
 
   The cost and time tables also hold numbers for things nobody can make (Medivh 2500 gold, a
   spider 200, a time for the keeps and the mine); `stats` only reports them for the fourteen
-  trainable units and the sixteen buildings. Not found: a sight table (units 0-31 have a byte
-  table at `00708788`, mostly 12, whose meaning is not worked out, and one at `00708254`).
+  trainable units and the sixteen buildings. The byte table at `00708788` (units 0-31, mostly 12)
+  is what a unit shoots (see "The Human Catapult and its shot"). One at `00708254` (52 entries:
+  Footman 40, Peasant 60, catapults 105, Farm 20) is still not worked out.
+- **Sight** (2026-11-29) is not a number in a table. At `007082C0` each type has the address
+  of a small routine, and there are five of them (`004EBB30`, `004EBB80`, `004EBBD0`,
+  `004EBC20`, `004EBC70`). They differ only in one number, stored as the width and the height
+  of a square, and in the stencil they name (five stencils of `u16` cells from `0070A5FC`,
+  each a square with its corners cut). So a type uncovers a square of that many map cells:
+
+  | Square | Types |
+  |---|---|
+  | 5 | Footman, Grunt, Peasant, Peon, Cleric, Spider, Scorpion, Brigand, raised Skeleton, Gold Mine |
+  | 7 | Knight, Raider, Warlock, Necrolyte, the heroes, Ogre, Slime, Fire Elemental, Skeleton, Daemon |
+  | 8 | every building |
+  | 9 | Archer, Spearman, Conjurer, Water Elemental |
+  | 11 | both catapults |
+
+  The two races are not quite twins here: the Conjurer has 9 and the Warlock 7, the Cleric 5
+  and the Necrolyte 7. Taken as cells each way from the unit that is 2, 3, 4 and 5, against
+  Warcraft II's sight of 4 for a Footman and 9 for a Ballista. That the cells are whole map
+  cells (not half cells, which is how a level file places units) is not checked in a game.
+  OdinWar1's `native_vision_data.odin` named the stencils' place.
+- **Walking pace** (2026-11-29) is in the unit script: the walking state moves the unit a
+  pixel at a time with waits between (`unitscript::pace`). Ticks to cross one map cell, before
+  any upgrade: Spider and Scorpion 30; Peasant, Peon, Knight, Raider, Archer, Spearman,
+  Lothar 40; Water Elemental 44; Footman, Grunt, Ogre, Daemon 47; the four casters 56;
+  Skeleton 63; the catapults 88. Warcraft II by the same count: Footman, Peasant, Archer 15;
+  Knight, Ogre, Lothar 11; Mage 17; Ballista and Catapult 31. The two games' ticks are not
+  the same length, so only the order within a game compares: in Warcraft I a Peasant
+  outwalks a Footman and a Knight is no faster than an Archer until its mount is upgraded
+  (the script's code 7 is the wait an upgrade shortens). Speed cannot travel in a map:
+  Warcraft II's unit data has no field for it.
+- **Research** (2026-11-29). An equipment upgrade costs 750 gold for its first step and 1500
+  for its second (`007082BC`: 75, 150, a tenth each). The ten research slots take 140, 120,
+  140, 140, 140, 140, 120, 120, 120, 120 (`00708818`). Both tables were pointed at by
+  OdinWar1's `research.odin`, which names the slots (0 arrows and spears, 1 swords and axes,
+  2 horses and wolves, 3-5 the Tower's spells, 6-8 the Church's and Temple's, 9 shields).
+  **Which slot is which is now read from the game** (2026-11-29). Its command buttons are a
+  table of 24-byte records at `0070C970` (189 of them), each with a picture number, the
+  game's own name for the button, a number it carries and the routine it calls. A research
+  button (it calls `004ECCE0`) carries its slot; a spell's button (it calls `004ECC60`)
+  carries its order; and the two that belong together show the same picture:
+
+  | Slot | The game's names | Unlocks | Gold | Time |
+  |---|---|---|---|---|
+  | 0 | `upgrade_arrow`, `upgrade_spear` | | 750, then 1500 | 140 |
+  | 1 | `upgrade_sword`, `upgrade_axe` | | 750, then 1500 | 120 |
+  | 2 | `upgrade_horse`, `upgrade_wolf` | | 750, then 1500 | 140 |
+  | 3 | `research_minorsum` | `summon_scorpion` (order 25), `summon_spider` (24) | 750 | 140 |
+  | 4 | `research_fire`, `research_poison` | `summon_fire` (26), `summon_poison` (27) | 1500 | 140 |
+  | 5 | `research_majorsum` | `summon_elemental` (22), `summon_daemon` (23) | 3000 | 140 |
+  | 6 | `research_healing`, `research_raising` | `spell_healing` (17), `spell_raise` (20) | 750 | 120 |
+  | 7 | `research_seeing`, `research_vision` | `spell_seeing`, `spell_vision` (both 18) | 1500 | 120 |
+  | 8 | `research_invisibility`, `research_armor` | `spell_invisibility` (19), `spell_armor` (21) | 3000 | 120 |
+  | 9 | `upgrade_hshield`, `upgrade_oshield` | | 750, then 1500 | 120 |
+
+  This agrees with OdinWar1's order, and the game's names agree with the names given to the
+  spells below from what their routines do. `w1r-port units` prints the table. The price of researching a spell is
+  not in a table. The routine that prices research (`004F66B0`) branches on the slot: slots
+  0, 1, 2 and 9 look up the equipment table by the steps already held, and slots 3 to 8 each
+  load one number and multiply it by ten: **750, 1500, 3000, 750, 1500, 3000 gold**.
+  `program.rs` reads those six numbers out of the routine's own code, checking the
+  instructions round each one.
+- **Spells** (2026-11-29). A unit's order is a number; orders 17 to 27 are the spells. A table
+  of `u16` at `0070C398` gives the magic a caster must have to be given each order (the only
+  routine that reads it is the command button's, `004ECC60`), and a table of routines at
+  `0070C4F8` gives what each spell does. Every routine was read; each checks for the same
+  amount the table holds and then takes it:
+
+  | Order | Spell | Magic | What its routine does |
+  |---|---|---|---|
+  | 17 | Healing | 3 for each hit point | `004F5020`: mends what the target has lost, at most 40 points a cast and no more than the magic pays for; not on buildings. On a Daemon (type 28) it takes the hit points away instead |
+  | 18 | Far Seeing, Dark Vision | 50 | `004F50F0`: uncovers the map round the chosen spot |
+  | 19 | Invisibility | 125 | `004F5150`: sets a timer of 3000 on the target |
+  | 20 | Raise Dead | 70 for each body | `004F5290` (read as bytes only: it compares with 70 and takes 70) |
+  | 21 | Unholy Armor | 125 | `004F5190`: sets a timer of 1000 on the target and halves its hit points (to 1 if it has 30 or fewer) |
+  | 22, 23 | Water Elemental, Daemon | 255 | `004F5390`: makes unit type 31 or 28 |
+  | 24, 25 | Spiders, Scorpions | 60 each | the same routine: type 21 or 24, up to four while the magic lasts |
+  | 26 | Rain of Fire | 50 | `004F5230`: four fires; the order repeats while there is magic |
+  | 27 | Poison Cloud | 50 | `004F5200`: one cloud |
+
+  The spell names are ours, given by what each routine does (the summons by the unit type they
+  make). The game's own button names say the same (`spell_healing`, `spell_seeing` and
+  `spell_vision`, `spell_invisibility`, `spell_raise`, `spell_armor`, `summon_elemental`,
+  `summon_daemon`, `summon_spider`, `summon_scorpion`, `summon_fire`, `summon_poison`), and so
+  does OdinWar1's `native_ai_spells.odin`, which pointed at the table.
+  How long the two timers last in seconds, and how much a fire or a cloud hurts, are not read.
 - **How a blow is worked out** (routine `004DA8FA`): the attacker's two damage numbers are read;
   the weapon upgrade adds 2 per level (table `00705CC8`) to the armor-reducible part, or for
   Archers and Spearmen to the other part. A random number 0-32767 is drawn (`004E5A30`) and if it
@@ -1094,11 +1190,283 @@ and cutting a tree on a Warcraft I map there still has to be tried.
 place and is left out). Each frame is shrunk from 16 to 13.5 HD pixels per old pixel, the same
 step as the terrain (a cell is 259 HD pixels in one game and 216 in the other), and put on the
 608 canvas so that the middle of the old 48 x 48 canvas is the middle of the new one. Masks go
-the same way. The row order was read off the frames by eye, not from the game's animation
-tables, so the walk cycle's order is a guess until it is seen moving.
+the same way. The row order in this paragraph was read off the frames by eye on 2026-11-28 and
+two of its rows were the wrong way round (9 and 11); since 2026-11-29 the tool works the rows
+out from the games' unit scripts, below.
+
+### Unit scripts: `script.bin` in both games, and the order of a unit's frames
+
+`data\scripts\script.bin` (Warcraft I Remastered, 4964 bytes, resource 199) and
+`Data\Rez\script.bin` (Warcraft II Remastered, 4998 bytes) have the same layout:
+
+- a table of `u16`, one per unit type: where that type's six state pointers are;
+- six `u16` pointers: state 1 is dying, 2 standing, 3 walking, 4 attacking;
+- byte code. A frame number in it is `row * 5`: the game adds the facing.
+
+| Code | Warcraft I | Warcraft II |
+|---|---|---|
+| 0 | checkpoint: a new order may start | the same |
+| 1 n | wait | the same |
+| 2 | stop | the same |
+| 3 nn | jump | the same |
+| 4 f | show frame f | the same |
+| 5 n | move n pixels | the same |
+| 6 n f | move n pixels and show frame f | the same |
+| 7 n | wait, shorter with the speed upgrade | the same |
+| 8 | sound | not seen |
+| 9 | the blow lands | wait n |
+| 10 | wait n, one longer when carrying | sound |
+| 11 | | the blow lands |
+| 12 | | wait n |
+
+Warcraft I's codes were first named by OdinWar1 (`animation.odin`, `native_motion.odin`).
+Evidence that both tables are right: fifteen unit types of each game decode without an unknown
+code, every frame number is a multiple of five, and the rows come out as the sprites show them
+(Warcraft II's Footman: walking rows 0-4, attacking 5-8, dying 9-11). Not decoded: Warcraft
+II's flying units (the Daemon's walking state uses a code 13).
+
+What the scripts say, as rows:
+
+| Unit | Warcraft I: walk / attack before the blow, after / death | Warcraft II |
+|---|---|---|
+| Footman | 0 3 6 3 0 11 9 11 / 1 4 7, 10 12 / 2 5 8 | 0 1 2 0 3 4 / 5 6 7, 8 / 9 10 11 |
+| Grunt | 0 3 6 3 0 11 9 11 / 4 7 10 12, none / 2 5 8 | as the Footman |
+| Peasant | 0 3 6 3 0 11 9 11 / 10 12 1, 4 7 / 2 5 8 | 0 1 2 0 3 4 / 5 6 7, 8 9 / 10 11 12 |
+| Peon | as the Peasant, attack 4 7 10, 12 1 | as the Peasant |
+| Knight | 0 3 6 9 12 / 1 4 7 10, 13 / 2 5 8 11 14 | 0 1 2 3 4 / 5 6 7, 8 / 9 to 13 |
+| Archer | 0 3 6 3 0 9 8 9 / none, 4 / 5 7 | 0 1 2 0 3 4 / 5, 6 / 7 8 9 |
+| Catapult | 0 3 / none, 4 6 8 9 8 9 ... / 2 5 7 | 0 1 / none, 3 2 3 2 ... / none |
+
+Warcraft I walks one leg out and back (0, 3, 6, 3, 0) and then the other (11, 9, 11); Warcraft
+II shows each row once (0, 1, 2, 0, 3, 4). So Warcraft II's rows 1 to 4 take Warcraft I's 3, 6,
+11, 9: the order the script first shows them in.
+
+**How the tool lines them up** (`unitscript.rs`): walking rows in the order each script first
+shows them; the attack split at the blow, so the blow lands on the same picture in both games;
+dying rows in order. Where Warcraft II wants fewer rows than Warcraft I has, the rows the
+script shows most often are kept (the catapult's arm swinging between 8 and 9), or else they
+are taken evenly; where it wants more, rows are held twice. Every such case is printed.
+
+**The nine units built on 2026-11-29** (`w1r-port unit human`, `w1r-port unit orc`): Footman,
+Peasant, Catapult, Knight, Archer and Lothar in one package, Grunt, Peon and Catapult in another,
+each taking the place of its Warcraft II counterpart. The loader's tool packs both and reads them
+back ("Renames Knight to Knight with its own art", 63 and 23 game sounds replaced). **Untested
+in the game: none of the nine has been seen in one.** As extensions they can run only in an
+Arcade game, which is multiplayer; single player needs a different route, not chosen yet
+(Maxx444, 2026-11-29). Their numbers (hit points, armor, both damage parts, range, gold, lumber) go
+into the package's rules; build time does not, because the two games count it differently.
+
+A Warcraft II unit's HD canvas is its old sprite's width at 6.75 to 1 plus 122: 608 for the
+72-pixel units, 554 for the catapult's 64 (read off the game's own HD sheets). The Skeleton's
+sheet does not follow that rule (225 for 56), so it is not built yet.
+
+**Voices.** In Warcraft II the Footman speaks with a shared Human voice, but the Knight, the
+Archer (the Elves' voice) and the Peasant have their own, and the Peon has its own "ready".
+Each unit's own files are replaced by its race's Warcraft I lines.
+
+**Known gaps.** A worker carrying gold or lumber is a separate sprite in both games; a unit
+entry has one `art`, so a loaded Peasant or Peon still shows Warcraft II's picture. Portraits
+stay Warcraft II's.
+
+**The Human Catapult and its shot** (2026-11-29). Warcraft II's Ballista is the Human catapult
+under another name: the same unit number (4), a sprite of the same shape as the Orc Catapult's
+(20 frames of 64 x 64), and the game's own file for it is `Art\unit\Human\catapult.grp`. So
+Warcraft I's Human Catapult takes its place as the Orc one takes the Catapult's
+(`w1r-port unit hcatapult`; Warcraft II's four rows take Warcraft I's rows 0, 3, 4 and 8).
+
+What a unit shoots is one byte per type in both games. Warcraft I: a table at `00708788`, units
+0-31: 12 for the close fighters, **1 for both catapults**, 2 for Archer and Spearman, 0 for the
+four casters and Medivh, 10 for the Water Elemental. The numbers follow the order of the game's
+list of shot sprites (`art\unit\other`: 0 `fireball`, 1 `stone`, 2 `arrow` ... 10 `water`,
+11 `water2`), so 1 is the stone and 12 is none. That reading rests on the order of the two
+lists; the routine that uses the table was not read. Warcraft II: the missile list of the unit
+data (at 4426 in `unitdato.dat`): 29 for the close fighters, Ballista 14, Catapult 13, Archer 15,
+Axethrower 16. A map carries that list, so `pud::set_from_w1` gives the Ballista whatever the
+stock Catapult shoots (read back from a built map: 13). Not seen in the game.
+
+An extension can say it too. The loader's tool (2.3.0) holds the list of keys it takes under
+`rules.units.<number>`: `hp`, `mana`, `build_time`, `gold`, `lumber`, `oil`, `range`,
+`react_computer`, `react_human`, `armor`, `priority`, `basic`, `pierce`, `weapons_upgradable`,
+`armor_upgradable`, `missile`, `decay`, `annoy`, `point_value`, `flags` (read as text in the
+tool, 2026-11-29; only the first seven of ours and `missile` have been tried). So the Human
+package gives unit 4 `"missile": 13`, the number read from the game's `unitdato.dat` when the
+package is built, and the tool reads it back: "Catapult: ... missile 13 ...".
+
+### The Keep and Castle step (2026-11-29)
+
+**Warcraft I has none.** Its command buttons (the table above) include `build_townhall` and no
+button that upgrades a hall: a Town Hall stays a Town Hall. Stormwind Keep and Blackrock Spire
+(types 48 and 49, 5000 hit points) are placed by the last missions and cannot be built.
+
+The step exists in our maps only because they play in Warcraft II, whose Town Hall has an
+upgrade button. Read from a built map and from the game's stock unit data:
+
+| | Hit points | Gold | Lumber | Oil | Where the numbers come from |
+|---|---|---|---|---|---|
+| Town Hall, Great Hall | 2500 | 400 | 400 | 0 | Warcraft I's Town Hall (stock: 1200 hit points, 1200 gold, 800 lumber) |
+| Keep, Stronghold | 1400 | 2000 | 1000 | 200 | stock Warcraft II: nothing of Warcraft I's stands in them |
+| Castle, Fortress | 5000 | 2500 | 1200 | 500 | hit points from Stormwind Keep and Blackrock Spire, which they stand in for; prices stock |
+
+So upgrading a hall first costs it 1100 hit points and then gives it 3600, and both steps ask
+for oil. Our maps give every side 1000 oil to start with (the borrowed map's own figure) and
+none of the 187 has an oil patch, so one hall can be taken to a Castle (700 oil) and a second
+cannot.
+
+Why it matters beyond the numbers: Warcraft II is known to ask for a Keep before Stables and
+for a Castle before a Church or a Mage Tower. That is from how the game plays; it was not read
+from its program here. If it holds on our maps, a player has to take this step to reach
+Knights, Clerics and Conjurers, which Warcraft I never asked for.
+
+**Decided by Maxx444, 2026-11-29: take the step away altogether**, so that a Town Hall is
+enough, as in Warcraft I. Mending the Keep's numbers in the meantime was offered and not
+chosen, so the maps stay as the table above shows until the step can go.
+
+Taking it away has two halves, and one without the other makes things worse:
+
+1. **The upgrade buttons off the halls.** A map can do this itself: its `ALOW` section lists,
+   for each side, which units and buildings may be made, and the Keep, Stronghold, Castle and
+   Fortress can be left off. Our maps write no `ALOW` section today (everything is allowed).
+   Not built: done alone it would lock away whatever Warcraft II puts behind a Keep.
+2. **Warcraft II's requirements lifted.** A map has no say in what a building requires. It
+   takes code running in the game. Two ways are in sight:
+   - the Mod Loader. Its extension rules have no key for requirements today (the keys it
+     takes are listed under "The Human Catapult and its shot"); a Warcraft I conversion, if
+     Beau accepts one, would be the place to ask for it;
+   - a plugin of ours. The loader publishes the game's own tables to plugins by name, and
+     the names include `ProductionRequirements`, `ProductionChecks`, `CommandCardTable`,
+     `AllowedUnits` and `AllowedUpgrades` (read as text in the loader's core, 2026-11-29).
+     Plugins run in single-player games. What the requirements table looks like inside is
+     not read yet, and a change to it has to be seen in a game.
+
+   **Decided by Maxx444, 2026-11-29: the plugin, as an interim choice**, to be changed to
+   whatever suits best once Beau has answered. It is the first rule of the port's plugin
+   (`TRACKER.md`, "Do it now", list F, item 25).
+
+Stormwind Keep and Blackrock Spire stay as they are: placed by the last missions, standing in
+as a Castle and a Fortress of 5000 hit points.
+
+### Load times (2026-11-30)
+
+Asked by Maxx444: make the port's maps load as fast as they can. What decides it, measured:
+
+- **The map file does not.** A converted map is about 36 KB.
+- **Picture decoding does.** The Mod Loader's log times every load ("load: loaded: 1953 ms
+  wall ... 71 images decoded, 3131 ms of decoding") and lists the slowest pictures. In the
+  eight loads it holds, a load took 0.9 to 2.0 seconds, and the two heaviest pictures were
+  always the game's own unit sheets for both races (about 600 ms each to decode). Our forest
+  terrain sheet took 176 to 215 ms, against 158 to 168 ms for the game's own forest sheet,
+  although ours has fewer pixels.
+- **Why ours was slower.** The loader decodes with the same `png` library this tool is built
+  on (its text names `png-0.18.1`), so decoding can be measured here: `w1r-port pngbench
+  <file>` writes a sheet again with each encoder setting and times the decoding. With the
+  encoder's usual settings nearly every row of our sheet used the "paeth" row filter, the
+  slowest to undo.
+
+  | Forest HD sheet, 3924 x 3924 | Size | Decodes in |
+  |---|---|---|
+  | usual settings (as it was) | 15.6 MB | 152 ms |
+  | light compression, "sub" filter | 23.5 MB | 74 ms |
+  | light compression, "up" filter | 21.1 MB | 89 ms |
+  | the game's own forest sheet, 3924 x 4360 | 16.9 MB | 138 ms |
+
+  (One processor core, the middle of nine passes, each measured after the same heavy work;
+  the first measurement of a run is taken on a cool processor and comes out lower.)
+- **What was changed.** The sheets the game opens at the start of every match are now written
+  to decode fast (`Rgba::write_png_fast`: light compression, "sub" filter): the HD terrain
+  sheets, the water sheets and the HD card-picture sheet; the grey mask sheet likewise. They
+  are a third to a half larger and decode in about half the time. Checked that the pictures
+  are the same: every frame of every rebuilt sheet matches the old one pixel for pixel, and
+  two tests write a picture both ways and read it back. Sheets inside an extension package
+  keep the small form, because a package has a size limit.
+- **What to expect.** A small gain: these are two or three of about seventy pictures in a
+  load, so tens of milliseconds in a load of one to two seconds. **Not measured in the
+  game**: the next load of one of our maps will show it in the loader's log.
+- **What the larger files cost in reading** (measured 2026-11-30, at Maxx444's asking, with
+  Windows' file cache bypassed, the middle of nine passes). The sheets together grew from 69.9 MB
+  to 93.3 MB. On the solid-state drive this was measured on, a 15.5 MB sheet read in 5.5 ms from
+  the disk itself and the 23.5 MB one in 5.9 ms; from the file cache, 3.8 ms and 5.9 ms. So the
+  extra size costs under 3 ms a load, against about 78 ms saved in decoding. On a spinning disk
+  it was not measured (there is none here): at the 100 to 150 MB a second such disks manage, 8 MB
+  more would take 50 to 80 ms on the first load of a session, which would cancel the gain there;
+  later loads read from the cache.
+- **Older hardware (decided by Maxx444, 2026-11-30: the fast form only, no switch).** Three
+  settings were weighed for the forest sheet: small (15.6 MB, 152 ms to decode), a middle one
+  (the usual compression with the "up" filter: 16.8 MB, about 110 ms) and fast (23.5 MB, 74 ms).
+  Reading and decoding added together, fast is best on a solid-state drive, on any later load
+  (the file is then in memory) and on a slow processor. Only on the first load of a session
+  from a spinning disk does the middle setting come out ahead, by an estimated 20 ms. No setting
+  is more than about that far from the best in any case worked out, so one setting serves
+  everyone and the tool has no option for it. What an old computer really waits for is not our
+  sheet: a load reads about 239 MB (the loader's log), nearly all of it the game's own unit
+  sheets, which is some two seconds on a spinning disk. Only sheets holding Warcraft I's units
+  alone would change that, and that belongs to the unit-art route.
+- **Where the real time is.** The game's own unit sheets. On a map of the port they could be
+  much smaller, holding only Warcraft I's units, but only if unit art comes by files on disk
+  or a conversion, which is not chosen yet.
+
+### Goals of the levels (2026-11-29)
+
+`w1r-port goals` prints each mission's goal byte (header 0x8E), rescue count (0x92) and
+objective text, and counts the goal byte over all 71 levels:
+
+| Goal byte | Levels |
+|---|---|
+| 01 | Human mission 1, Orc mission 1, `test` (the build tutorials) |
+| 42 | Human mission 2, Orc mission 2 |
+| 02 | 35 levels: the other missions and the one-player custom maps outdoors |
+| 04 | Human mission 4 (find Lothar), with 1 to rescue |
+| 06 | Orc mission 8 (save Garona, destroy the abbey), with 1 to rescue |
+| 12 | Orc mission 6 ("raze Sunnyglade, save tower") |
+| 20 | all 21 two-player custom maps |
+| 80 | the 7 one-player dungeon custom maps |
+
+Every pairing agrees with the names War1Edit gives the bits (01 tutorial, 02 destroy the
+enemy, 04 rescue, 10 leave one enemy building, 20 two players, 40 the computer also sends
+single units, 80 reach the exit): bit 10 is set only on the mission whose text says "save
+tower", bit 80 only on dungeons. What the game does for each bit has not been read in the
+program by us.
+
+### Unit card pictures (2026-11-29)
+
+The face in the selection panel, which is also the picture on a unit's train button. Both
+remasters keep them the same way:
+
+| | Warcraft I Remastered | Warcraft II Remastered |
+|---|---|---|
+| Sheets | `hd\portrait\Portrait-face` and `Portrait-mask` (PNG + TexturePacker JSON) | the same two names, in `Art\hd\HUD` and again in `Art\classic\HUD` |
+| A frame | `forest_<n>`, `swamp_<n>`: 92 pictures in each set, 243 x 171 | `forest_<n>`, `ice_<n>`, `swamp_<n>`, `xswamp_<n>`: 196 in each set; HD 207 x 171, classic 46 x 38 |
+| Player's colour | a grey frame `forest_<n>_team` in the mask sheet (42 of the 92 have one) | the same (111 of the 196 in HD) |
+| File form | face full colour, mask 8-bit grey | HD the same; the classic face is palette indexes, its mask 8-bit grey |
+| Which picture a unit shows | the name table at `0070E058`, first word of 8 bytes per type | a table of 16-byte entries at `008C6308`, first word, one per unit (OdinWar1's `hud_portraits.odin` pointed at it; values read from the program) |
+
+The nine built units, Warcraft I's picture to the Warcraft II picture it replaces: Footman 0 to
+2, Grunt 1 to 3, Peasant 4 to 0, Peon 5 to 1, Human Catapult 6 to 16, Orc Catapult 7 to 17,
+Knight 8 to 8, Archer 10 to 4, Lothar 53 to 32. Drawn side by side, every pair shows the same
+unit, which is the check on both tables.
+
+`w1r-port icons` (`icons.rs`) writes copies of Warcraft II's four sheets with those frames
+replaced, in all four sets (Warcraft I's swamp set goes into `xswamp`, its forest set into the
+other three). A Warcraft I picture is wider for its height, so 18 pixels are cut from each side
+and nothing is squeezed; the mask is cut the same way. The classic face is brought to 46 x 38
+(two pixels for each of Warcraft I's own) and each pixel takes the nearest colour among the
+palette entries the game's own sheet uses. Lothar's Warcraft II picture has no mask frame, so
+his keeps its own colours. `w1r-port install --copy <copy> icons` puts the four sheets into a
+test copy. **Not seen in the game**: whether the game takes our files, and how the player's
+colour looks on Warcraft I's masks (they colour the whole background, Warcraft II's only cloth
+and trim), are both still to be looked at.
+
+This is files on disk, so it serves a test copy only. The Mod Loader's extension format has
+no setting for it: its tool answers "unknown field" to `icon` and to `portrait` in a unit
+entry, and to `icons`, `portraits`, `cards`, `art` and `files` at the top of `extension.json`.
+Its conversion bundles do carry portrait sheets (the tool's own text names
+`Art/hd/HUD/Portrait-face`, `Art/classic/HUD/Portrait-face`, `Portrait-mask` and an
+`icons.bin`), which is one more reason the conversion route was put to Beau. For a **new** unit
+in a free number (20 shows Alleria's face) the picture number is in the program's table, not in
+a file: WC2Wilson's `war2-unit-forge` changes it by writing into the running game (an "icon
+donor"), which a plugin of ours could do the same way; not built.
 
 Frame counts of the other Human units, for later: Knight 75 for Warcraft II's 70, Peasant 65 for
-65, Archer 50 for 50, Conjurer 65 for the Mage's 80, Cleric 60, catapult 50 for the Ballista's 20.
+65, Archer 50 for 50, Conjurer 65 for the Mage's 80, Cleric 60.
 
 ### Where the fan levels came from: the Warcraft Saved Game Editor
 

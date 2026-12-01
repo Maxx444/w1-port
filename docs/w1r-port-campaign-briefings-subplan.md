@@ -5,6 +5,19 @@
 **Status:** Draft for review  
 **Priority:** Fifth subplan (after units port, stats tables, reminder/rebuild, and attack routes)
 
+## Standing, 2026-11-29: ONHOLD, except the inventory
+
+- **DO IT NOW:** phase 1, the inventory. The goal kind, rescue count and objective text of all
+  24 missions by one command, and the door and exit markers confirmed in the program and
+  written into the maps (`TRACKER.md`, "Do it now", items 18 and 19).
+- **PLUGIN** (the interim choice of 2026-11-29; `TRACKER.md`, "Do it now", list F, item
+  26): a goal that ends a single-player mission. The inventory is done (`w1r-port goals`),
+  and the plugin can read the goal byte and the rescue count from the file the converter
+  writes for each map. What the game does for each goal bit still has to be read in the
+  program before it is copied.
+- **ONHOLD:** the briefing screen and the campaign order, which depend on Beau's answer to
+  the notes of 2026-11-29.
+
 ## Purpose
 
 Encode Warcraft I campaign mission goals, briefings, and cinematics so a converted campaign can be played in order inside Warcraft II Remastered with the original presentation layer.
@@ -29,9 +42,10 @@ Out of scope for the first pass: full voice-over recreation, multiplayer lobby c
 
 - **The inventory can be a command.** Every level file holds its objective text (its offset is
   at 0x94) and its goal flags (0x8E: 01 tutorial, 02 destroy, 04 rescue, 80 reach the exit)
-  with a rescue count (0x92). The flags fit ten levels checked so far; the behaviour behind
-  each flag is War1Edit's description and still has to be read in the program. `w1r-port` can
-  print all 24 missions' text and goal kind in one run.
+  with a rescue count (0x92). **Done 2026-11-29:** `w1r-port goals` prints
+  every mission's goal kind, rescue count and text, and the goal byte fits all 24 missions and
+  all 71 levels. What the game does for each bit is still War1Edit's description, not yet read
+  in the program.
 - **Name the blocker.** Triggers run only in Arcade games; a plain single-player game ignores
   them. So goals in a single-player campaign need either a change by Beau or our own plugin
   (the loader knows `MissionWon` and `MissionLost` by name).

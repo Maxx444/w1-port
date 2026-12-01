@@ -5,6 +5,13 @@
 **Status:** Draft for review  
 **Priority:** Sixth subplan (supporting / parallel work)
 
+## Standing, 2026-11-29: DO IT NOW
+
+None of this waits for Beau's answer (`TRACKER.md`, "Do it now", items 12 to 17): starting
+more of the 187 maps, the blast next to rock, walls that break and dungeon doors, stacked
+buildings (Maxx444 decides how), and the leftovers. Only one thing here is **ONHOLD**: terrain
+painted by the loader for players, in place of files swapped on disk.
+
 ## Purpose
 
 Finish the foundation work that is still open: remaining tileset and terrain edge cases, plus a clear tracker for converting all 71 official Warcraft I levels.
@@ -33,7 +40,8 @@ This work can proceed in parallel with unit ports, stats tables, and AI plugins.
   II's, a **stock** forest map crashes when a tree is cut (twice on 2026-11-28; the routine at
   `0x4EB464` swaps a tree's tile for its stump). So Warcraft I terrain must be switched in per
   map, never left in place of a stock tileset. A plain file swap is for the test copy only.
-- **One more test:** cut a tree on a Warcraft I map.
+- ~~**One more test:** cut a tree on a Warcraft I map.~~ Already seen on 2026-11-25, in HD and
+  in classic graphics: workers cut trees and stumps appear (`TRACKER.md`, section 2).
 - **Closed:** alternate starts are separate maps (`<level> start <n>`).
 - **Doors and exits:** terrain markers 12 and 32 in the level's terrain file (War1Edit's
   names; to be confirmed in the program). Wall runs are placed; walls do not break yet. How a
@@ -69,7 +77,7 @@ This work can proceed in parallel with unit ports, stats tables, and AI plugins.
    - Document the decision and any remaining food/placement impact.
 
 4. **71-level sweep**
-   - Convert the remaining official levels in batches (Human, then Orc, then custom).
+   - ~~Convert the remaining official levels in batches.~~ Done 2026-11-28: all 71 are built (187 maps). What remains is playing them (6 of 71 started) and the leftover terrain cases.
    - For each: confirm the tool writes a valid PUD, the map loads in W2R, and (where practical) play far enough to see terrain and starting units.
    - Update the tracker with date and verification method.
 
@@ -86,7 +94,7 @@ This work can proceed in parallel with unit ports, stats tables, and AI plugins.
 ## Open questions
 
 - Best way to handle stacked buildings without waiting for the full units port (spread, cull, or leave).
-- Whether alternate starts on custom maps need separate PUDs or a single map with notes.
+- ~~Whether alternate starts on custom maps need separate PUDs or a single map with notes.~~ Closed above: one map for each start.
 - How much of the wall/door logic can live in the tileset export versus needing runtime help.
 - Priority order inside the 71 (campaign first vs. custom maps that stress edge cases).
 

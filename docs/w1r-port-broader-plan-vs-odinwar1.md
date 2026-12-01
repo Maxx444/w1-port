@@ -28,6 +28,12 @@ OdinWar1 (guffzilla/war1) is a useful reference for reverse-engineered native lo
 - **Tilesets:** forest, swamp and dungeon, classic and HD, checked in the game.
 - **Units:** one trial unit, the Human Footman, built as a Mod Loader extension
   (`w1r-port unit footman`) and seen in an Arcade game on 2026-11-29 beside Warcraft II's.
+  A first batch of nine units with a true Warcraft II counterpart is built the same way
+  (Footman, Peasant, Knight, Archer, Lothar, both Catapults, Grunt, Peon) and is **untested in the
+  game**.
+- **Decided by Maxx444, 2026-11-29: extensions (`.w2rx`) are not the route for single player.**
+  They run only in an Arcade game, so they keep their uses in multiplayer for now. Single
+  player needs a different approach; it is not chosen yet.
 - **Not started:** buildings, mission goals, the computer's behaviour, briefings, packaging.
 
 `TRACKER.md` is the checklist; this section only keeps the plans from quoting old counts.
@@ -60,8 +66,10 @@ A claim without a date in the last column is a lead, not a fact.
 | `native_ai_routes.odin` | `004EB6B0`, `00505F00`, `00505FC0`, `00506760` | route table, weighted choice, next point, waiting at a point | layout only, 2026-11-24 (`docs/formats.md`) |
 | `native_ai_routes.odin` | `00506040` | the computer's new unit draws a route | 2026-11-26 (reminders) |
 | `native_ai_production.odin` | `004DB460`, `004DC560` | production timers from the level header; weights 4, 6, 2, 8 | not yet |
-| `native_vision_data.odin` | `0070A508` | fog tables | not yet |
-| `animation.odin` | `004F3500` | the unit script runner (frame order) | not yet |
+| `native_vision_data.odin` | `0070A508`, `0070A5FC` | fog tables; the sight stencils | sight per type, 2026-11-29 (`program.rs`); the fog table not yet |
+| `research.odin` | `007082BC`, `00708818`, `004F66B0` | equipment upgrade prices; research times; the routine that prices research | 2026-11-29 (`program.rs`); its slot order not checked |
+| `native_ai_spells.odin` | `0070C398`, `004F5020` and after | what each spell needs in magic; the spell routines | 2026-11-29 (`program.rs`, `docs/formats.md`) |
+| `animation.odin` | `004F3500` | the unit script runner (frame order) | the script's codes decoded from the file, 2026-11-29 (`unitscript.rs`); the runner itself not read |
 | `native_wall_attack.odin` | `004EDF70`, `004EE200` | attacking a wall | not yet |
 
 ## Other references
@@ -92,8 +100,115 @@ A claim without a date in the last column is a lead, not a fact.
 - For anyone contributing: no Blizzard art, sound, maps or tables in the repository; say where
   ported code came from; check behaviour against Warcraft I Remastered; tick the tracker only
   for what was seen working.
-- **Needs Beau:** terrain art through the loader, extensions in single-player, a portrait per
-  extension unit, a building's footprint. The list is in the loader limits note (kept locally).
+- **Needs Beau (ONHOLD):** terrain art through the loader, extensions in single-player, a
+  portrait per extension unit, a building's footprint. The list is in the loader limits note
+  (kept locally). Notes and questions went to him on 2026-11-29, with four routes for single
+  player; his answer is awaited.
+
+## What goes on while the answer is awaited (2026-11-29)
+
+`TRACKER.md`, "Do it now", has the numbered list. By sub-plan:
+
+| Sub-plan | Standing |
+|---|---|
+| 1. Units & buildings port | **DO IT NOW** for art, frame rows, sounds, names. **PLUGIN** for spells, upgrades and building requirements. **ONHOLD** for the single-player route for art, a building's size in the game, portraits |
+| 2. Unit stats, priorities & production tables | **DO IT NOW**; the numbers are read. **PLUGIN** for the ones a map cannot carry (spell costs, research, speed, the miss rule) |
+| 3. AI Reminder System | waits for its turn; goes into the same plugin |
+| 4. Attack routes | waits for its turn; goes into the same plugin |
+| 5. Campaign briefings & cinematics | reading every mission's goal: done. **PLUGIN** for a goal that ends a mission. **ONHOLD** for briefings and the campaign order |
+| 6. Tileset edge cases & the 71 levels | **DO IT NOW** |
+| 7. Multiplayer | waits for its turn; every player will need the plugin |
+
+Packaging is **ONHOLD**. **PLUGIN** means the port's own plugin, the interim choice of
+2026-11-29 (next section but one). The balance switch is no longer parked: Maxx444 un-parked
+it on 2026-11-30 as one module of that plugin.
+
+## The interim plugin (decided 2026-11-29)
+
+Decided by Maxx444: for the workarounds the port needs before Beau answers, use a plugin of
+our own, and change each one later to what suits it best. A plugin can reach more than a map
+or an extension, can carry options, and can choose when and in which game mode it acts. In
+the notes sent to Beau this was "Route 3", ranked last because serving files through a
+plugin is heavy and fragile. The decision takes it up for **rules**, not for files.
+
+The terms it is built on:
+
+1. **Rules first; terrain under review.** The plugin takes what has no file: requirements,
+   goals, costs, speed. Pictures, sounds and terrain stay with files on disk in the test
+   copy until Beau answers. Serving files through a plugin is the heavy, crash-prone part.
+   For terrain alone it would also give what nothing else does (switching per map, no second
+   copy of the game), so it was reviewed on 2026-11-30 and is to be built only if Beau's
+   answer is a no (`docs/w1r-port-terrain-by-plugin-review.md`). Unit art stays out.
+2. **Few changes, each with a switch, each undone when the match ends.** The loader's safe
+   calls only read (`symbol_read`, `units_query`, `game_snapshot`). Writing to one of the
+   game's tables needs the `hooks.raw` permission, which the loader shows as dangerous: it
+   runs outside the crash guard and breaks when the game is patched.
+3. **Warcraft I maps only, single player first**, with a setting on the loader's options
+   screen. A plugin that changes rules has to be on every machine of a multiplayer game.
+4. **The converter writes a small file for each map, and the plugin reads it.** The plugin
+   holds no game numbers. The loader's plugin guide has no call that joins a plugin to an
+   extension, so this file is how the pieces agree; a plugin can also read the current map,
+   declare settings, and talk to its own copies in a lobby.
+5. **Interim.** When Beau answers, each feature moves to whatever suits it best, which may be
+   the loader, a conversion, an extension, or staying here.
+6. **Every feature needs a look in the game** before its box is ticked.
+
+**How the plugin is put together (agreed with Maxx444, 2026-11-30).** The idea of a base
+plugin with a plugin for each kind of content (units, cards, sounds, terrain) was weighed and
+not taken: the loader lets a plugin require another but gives no way for one to call another,
+and every extra plugin is one more thing for a player to install, consent to and keep at a
+matching version.
+
+1. **One plugin, for rules,** with a switch for each part.
+2. **Units, cards, sounds and terrain are data sets the converter writes,** each of which can
+   be there or not. They are not code.
+3. **The plugin's shared parts are to be kept as a small library inside the project** (knowing
+   a map of the port, the file the converter writes for each map), so that splitting it later
+   stays cheap. That library is not built yet.
+4. **Swapping the game's files in memory is a fallback only,** looked at again only if Beau's
+   answer on a conversion is a no. It would hand the game Warcraft I's pictures on the
+   player's own computer when the game opens its own; it has nothing to do with sending files
+   to other players. The review is `docs/w1r-port-terrain-by-plugin-review.md`.
+
+What the loader's public plugin guide (`hastinbe/w2r-sdk`, `docs/abi.md`, MIT) offers, read
+2026-11-29: events for a match starting and ending and for the lobby's game modes; reading a
+named table of the game (4,096 bytes a call, never crashing); a list of the units the local
+player may know about; settings declared for the options screen; a data folder of 64 files and
+16 MiB; messages to the same plugin on other machines, in a lobby only; orders for the local
+player's own units only. Writing to a table, or changing what a routine does, is `hooks.raw`.
+There is no event for each tick and none for a map being loaded.
+
+What the decision changes:
+
+| What | Before | With the plugin |
+|---|---|---|
+| The Keep and Castle step | on hold | the plugin's first rule (with the upgrade buttons taken off in the map) |
+| A goal that ends a mission | on hold: triggers run only in Arcade games | by the plugin, from the goal byte the converter reads |
+| Spell costs, research prices and times, upgrades | on hold | by the plugin's balance module |
+| Walking speed; one blow in five missing | no place in a map | by the plugin's balance module |
+| Sight | could go into a map, not carried | unchanged: a map can carry it |
+| The Warcraft I balance switch | parked | **un-parked 2026-11-30:** one module of the plugin with one switch, Warcraft I's numbers by default on a Warcraft I map; the spell, research, upgrade, speed and miss-rule numbers are its content |
+| How the computer plays; the attack routes | third and fourth jobs, planned as a plugin | the same plugin; their order is unchanged |
+| The card picture of a new unit | on hold | possible; not looked at |
+| Unit art, sounds, terrain | on hold (files on disk in a test copy meanwhile) | unchanged: not the plugin's work |
+| A building's size in the game | on hold | unchanged; not looked at |
+| Briefings, the campaign played in order | on hold | unchanged |
+| Multiplayer | seventh job | every player needs the plugin, so single player comes first |
+| Packaging | on hold | one more thing to install, and the player must allow it |
+
+The numbered work is in `TRACKER.md`, "Do it now", list F. The plugin's first rule is the
+Keep and Castle step (`docs/formats.md`).
+
+**The balance module (un-parked by Maxx444, 2026-11-30).** The balance switch that was parked
+on 2026-11-27 is folded into the plugin as one module, so that the plugin does not apply half
+of Warcraft I's balance with no way to turn it off. One switch covers all of it, Warcraft I's
+numbers by default on a Warcraft I map: hit points, armor, damage and the miss rule, range,
+every cost from magic to gold and lumber, build and research times, what upgrades add, sight
+and speed. What is read, what is applied and what is still to read is listed under item 27
+of list F. **Decided by Maxx444, 2026-11-30: the maps keep their numbers, and the plugin puts
+Warcraft II's back when the switch says so**, so the maps still play right without the
+plugin. Terrain and placed units are the same either way; the switch touches the table of
+numbers only.
 
 ## Comparison Table
 
@@ -115,7 +230,7 @@ A claim without a date in the last column is a lead, not a fact.
 ### 1. Foundation (current focus)
 - ~~Finish converting all 71 official Warcraft I levels.~~ Done 2026-11-28 (187 maps). What is left is playing them: 6 of 71 played.
 - Resolve remaining terrain edge cases: a blast next to rock; walls that break (wall runs are placed already); dungeon doors and mission exits (terrain markers 12 and 32).
-- Cut a tree on a Warcraft I map (not tried yet).
+- ~~Cut a tree on a Warcraft I map.~~ Seen on 2026-11-25: trees are cut and leave stumps.
 - Address stacked buildings (currently written as piles; game keeps only one).
 - Keep the existing unit-spreading logic for stacked men.
 

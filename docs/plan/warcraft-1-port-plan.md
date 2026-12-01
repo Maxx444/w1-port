@@ -208,36 +208,17 @@ Done, in `w2rML-w1r-port` (see its `docs/phase0-findings.md` and `docs/formats.m
 
 ## Open questions for Maxx444
 
+The items keep the numbers they were given when they were raised, which other files refer to
+("plan item 4", "item 5"); since 2026-11-30 they are listed in number order.
+
 1. Source of art: **decided 2026-11-23: both.** HD art from Warcraft I Remastered (`hd\units` atlases + masks) for
    HD mode, classic art from the `.grp` sprites (W1R `art\unit`, or the DOS edition's `DATA.WAR`) for Classic
    Graphics mode. The loader's `extensions hdart` / `grp` tools convert between the two where one is missing.
 2. Is the first milestone "Human mission 1 playable with stock W2 units" the right one?
-3. Talk to Beau now about a Total conversions entry, or only once Layer 1 works? (Terrain art of our
-   own depends on it: see the Phase 0 result.)
-6. **Decided (Maxx444, 2026-11-28): how units and buildings come in.**
-   - Units replace the stock Warcraft II ones (the loader renames and redraws a stock unit). The
-     maps, the computer's scripts and the buttons name stock units, and Warcraft I's roster does
-     not fit in the loader's 15 free unit numbers anyway.
-   - Buildings get Warcraft I's size and the cells Warcraft I gives them, not the stand-in's.
-   - Both games' units in one match is a separate project with its own session. The port builds
-     each unit's art once so that project can reuse it.
-5. **Parked with the units port (Maxx444, 2026-11-27): a Warcraft I balance switch.**
-   - Wanted: on a Warcraft I map the balance defaults to Warcraft I's, unless the host selects
-     otherwise.
-   - Today: each map carries Warcraft I's numbers in its own unit data and the game uses them
-     (seen in the game on 2026-11-27). There is no way to switch them off short of rebuilding the
-     map with `--stock-units`.
-   - The idea: a plugin modelled on Beau's Classic Balance (`w2r-classic-balance` 0.5.0: a lobby
-     setting the host turns on, off by default; it hooks scenario load and patches unit data,
-     upgrade data and the damage roll). Ours would default to Warcraft I when the map is marked
-     as a Warcraft I map, and would also hold what a map cannot: upgrades, spells, Warcraft I's
-     damage luck rule, sight and speed, buildings the map does not mention (the Keep). When it
-     exists the numbers move out of the maps into it, so they live in one place.
-   - The mark: maps already have a description starting "Warcraft I" and a file name starting
-     "W1". A dedicated section in the map is possible but not tested (does the game accept a
-     section it does not know?).
-   - Not checked: whether a plugin of ours can add its own lobby setting; what happens on our
-     maps when the host turns Classic Balance on.
+3. ~~Talk to Beau now about a Total conversions entry, or only once Layer 1 works?~~ **Done
+   2026-11-29:** notes and questions sent to Beau, with four routes for single player and the
+   question whether he would accept a Warcraft I conversion. His answer is awaited. What waits for
+   it is marked **ONHOLD** in `TRACKER.md`; what goes on meanwhile is its "Do it now" list.
 4. **Decided 2026-11-29 (Maxx444): how the computer should play is the third job**, after the units
    port and the unit numbers, as `docs/w1r-port-ai-reminder-system-subplan.md` orders it. (Saved
    for review on 2026-11-26; no longer parked.)
@@ -254,3 +235,46 @@ Done, in `w2rML-w1r-port` (see its `docs/phase0-findings.md` and `docs/formats.m
      computer goes by turned out to mean "was there when the level started" (set on every unit
      of every side during level set-up), which is why the starting force is the plan. The same
      flag stops a level's own Spiders and Scorpions from withering as summoned ones do.
+5. **A Warcraft I balance switch. Parked with the units port on 2026-11-27; un-parked by
+   Maxx444 on 2026-11-30 and folded into the port's plugin as one module** (item 7 below;
+   `TRACKER.md`, "Do it now", list F, item 27). What was written when it was parked:
+   - Wanted: on a Warcraft I map the balance defaults to Warcraft I's, unless the host selects
+     otherwise.
+   - Today: each map carries Warcraft I's numbers in its own unit data and the game uses them
+     (seen in the game on 2026-11-27). There is no way to switch them off short of rebuilding the
+     map with `--stock-units`.
+   - The idea: a plugin modelled on Beau's Classic Balance (`w2r-classic-balance` 0.5.0: a lobby
+     setting the host turns on, off by default; it hooks scenario load and patches unit data,
+     upgrade data and the damage roll). Ours would default to Warcraft I when the map is marked
+     as a Warcraft I map, and would also hold what a map cannot: upgrades, spells, Warcraft I's
+     damage luck rule, sight and speed, buildings the map does not mention (the Keep). ~~When it
+     exists the numbers move out of the maps into it, so they live in one place.~~
+     **Replaced on 2026-11-30:** the maps keep the numbers they carry; the plugin adds what a
+     map cannot carry and puts Warcraft II's numbers back when the switch says so, so a map
+     still plays right without the plugin (item 7; `TRACKER.md`, list F, item 27).
+   - The mark: maps already have a description starting "Warcraft I" and a file name starting
+     "W1". A dedicated section in the map is possible but not tested (does the game accept a
+     section it does not know?).
+   - Not checked: whether a plugin of ours can add its own lobby setting; what happens on our
+     maps when the host turns Classic Balance on.
+6. **Decided (Maxx444, 2026-11-28): how units and buildings come in.**
+   - Units replace the stock Warcraft II ones (the loader renames and redraws a stock unit). The
+     maps, the computer's scripts and the buttons name stock units, and Warcraft I's roster does
+     not fit in the loader's 15 free unit numbers anyway.
+   - Buildings get Warcraft I's size and the cells Warcraft I gives them, not the stand-in's.
+   - Both games' units in one match is a separate project with its own session. The port builds
+     each unit's art once so that project can reuse it.
+7. **Decided 2026-11-29 (Maxx444): a plugin of our own for the workarounds needed before Beau
+   answers**, each to be changed later to what suits it best.
+   - For rules, not for art: building requirements (the Keep and Castle step first), goals
+     that end a mission, spell costs, research, speed. Pictures, sounds and terrain stay
+     with files on disk in the test copy.
+   - On Warcraft I maps only and in single player first, with a switch on the options
+     screen; few changes, each undone when the match ends.
+   - The balance switch (item 5) is one module of this plugin since 2026-11-30: one switch
+     for all of Warcraft I's numbers, on by default on a Warcraft I map. The maps keep the
+     numbers they carry today; the plugin puts Warcraft II's back when the switch says so
+     (decided the same day), so a map still plays right without the plugin. The computer's
+     behaviour (item 4) will live in the same plugin and keeps its place in the order.
+   - The terms and the before-and-after table are in
+     `docs/w1r-port-broader-plan-vs-odinwar1.md`; the numbered work is in `TRACKER.md`.
