@@ -2,9 +2,10 @@
 
 Warcraft: Orcs & Humans inside Warcraft II Remastered, loaded through the W2R Mod Loader. MIT licensed.
 Development build by Maxx444. Work in progress: it builds every Warcraft I level and tileset as
-Warcraft II Remastered maps and tilesets, and a first batch of nine units that is **built but
-untested in the game**; missions, buildings and the computer's behaviour are not done. `TRACKER.md`
-says what has been seen working.
+Warcraft II Remastered maps and tilesets, and eleven units, of which the first nine were **seen
+in a game on 2026-12-05** (in Arcade games) and the Raider and Spearman are built but not yet
+seen; missions, buildings and the computer's behaviour are not done. `TRACKER.md` says what has
+been seen working.
 
 It converts from **your own installed games**. No Blizzard art, sound or maps are in this repository,
 and nothing it produces may be committed or hosted (see `.gitignore`).
@@ -22,7 +23,7 @@ cargo run -p w1r-port -- tileset forest              # a tileset as Warcraft II 
 cargo run -p w1r-port -- pud human01                 # a level as a Warcraft II map with Warcraft I's unit numbers, in out\maps
 cargo run -p w1r-port -- all                         # every level and every start of every custom map: 187 maps
 cargo run -p w1r-port -- unit human                  # Footman, Peasant, Catapult, Knight, Archer and Lothar in place of Warcraft II's, as one Mod Loader extension folder in out\ext
-cargo run -p w1r-port -- unit orc                    # Grunt, Peon and Catapult the same way
+cargo run -p w1r-port -- unit orc                    # Grunt, Peon and Catapult the same way, and the Raider and Spearman in place of the Ogre and the Troll Axethrower
 cargo run -p w1r-port -- unit footman                # one unit alone
 cargo run -p w1r-port -- unit footman --new-slot 20  # the same art as a new unit beside Warcraft II's
 cargo run -p w1r-port -- icons                       # those units' card pictures in copies of Warcraft II's portrait sheets, in out\icons
@@ -31,15 +32,18 @@ cargo run -p w1r-port -- pud <file.SAV>              # a fan level as a Warcraft
 cargo run -p w1r-port -- install --copy <test copy> forest dungeon icons   # copy built tilesets, card pictures and maps into a TEST COPY of Warcraft II
 cargo run -p w1r-port -- frames <sheet.json> --list  # look inside a picture sheet of either game; name frames to cut them out
 cargo run -p w1r-port -- pngbench <sheet.png>        # how fast a sheet decodes, as it is and with each encoder setting
+cargo run -p w1r-port -- logs                        # after a game sitting: what the port's plugin wrote, and its lines in the Mod Loader's log, into out\logs
 ```
 
 **The `unit` commands write Mod Loader extensions (`.w2rx` once packed), and those are for
 multiplayer only at this time.** The loader runs an extension only in an Arcade game; a
-single-player game does not carry one. The nine units of `unit human` and `unit orc` have not
-been tested in a game. Single player will get the units by a different route, which is not chosen
-yet. For rules a map cannot carry (building requirements, goals that end a mission, spell costs,
-speed) the port will use a plugin of its own in the meantime, decided on 2026-11-29 and not
-built yet; see `TRACKER.md`.
+single-player game does not carry one. Nine units of `unit human` and `unit orc` were seen in
+Arcade games on 2026-12-05; what was found wrong there is in `TRACKER.md`. Single player will get
+the units by a different route (the port's plugin, handing the game the files in memory). For
+rules a map cannot carry (building requirements, goals that end a mission, spell costs,
+speed) the port uses a plugin of its own in the meantime, decided on 2026-11-29. Its first
+version only looks and logs, and was first loaded in a game on 2026-12-03. The plugin
+(`crates/w1r-plugin`) is not in this repository yet (Maxx444, 2026-12-05). See `TRACKER.md`.
 
 `seam` and `fit` are measuring tools for HD tile sheets (see `docs/formats.md`).
 

@@ -1,5 +1,6 @@
 mod atlas;
 mod icons;
+mod logs;
 mod pngbench;
 mod unitart;
 mod unitscript;
@@ -266,6 +267,20 @@ enum Command {
         /// Which built tilesets to copy: forest, swamp, dungeon. Each goes to its usual place.
         /// Also `icons`: the unit card pictures built by `w1r-port icons`
         tilesets: Vec<String>,
+    },
+    /// After a sitting of the game: copy what the port's plugin wrote (its own log, the file
+    /// list, the probe file) and the plugin's lines from the Mod Loader's log into one dated
+    /// folder, with a summary on top. Only reads the loader's folders
+    Logs {
+        /// The Mod Loader's folder (default: W2R_ROOT, else Saved Games\Warcraft2Remastered\w2r)
+        #[arg(long)]
+        root: Option<PathBuf>,
+        /// Folder to write into (default: out/logs/<date and time, UTC>)
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// How many of the latest runs of the game to take from the loader's log; 0 takes all
+        #[arg(long, default_value_t = 2)]
+        runs: usize,
     },
 }
 
@@ -1827,6 +1842,7 @@ fn main() {
         Command::Icons { w2, out } => icons::build(&root, &w2_data_dir(&w2), out),
         Command::Pngbench { file, times, high } => pngbench::run(&file, times, high),
         Command::Install { copy, tilesets } => install(&copy, &tilesets),
+        Command::Logs { root, out, runs } => logs::run(root, out, runs),
         Command::Seam { sheet, first, second, vertical } => seam(&sheet, &first, &second, vertical),
         Command::Fit { hd, hd_prefix, classic, classic_prefix } => fit(&hd, &hd_prefix, &classic, &classic_prefix),
         Command::Frames { sheet, names, out, scale, size, columns, edges, list } => {

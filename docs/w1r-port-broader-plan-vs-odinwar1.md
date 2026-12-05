@@ -165,10 +165,19 @@ matching version.
 3. **The plugin's shared parts are to be kept as a small library inside the project** (knowing
    a map of the port, the file the converter writes for each map), so that splitting it later
    stays cheap. That library is not built yet.
-4. **Swapping the game's files in memory is a fallback only,** looked at again only if Beau's
-   answer on a conversion is a no. It would hand the game Warcraft I's pictures on the
-   player's own computer when the game opens its own; it has nothing to do with sending files
-   to other players. The review is `docs/w1r-port-terrain-by-plugin-review.md`.
+4. **Swapping the game's files in memory is the route for art in single player** (decided by
+   Maxx444, 2026-12-02). Until then it was a fallback, to be looked at again only if Beau's
+   answer on a conversion was a no. His answer (2026-12-01) was neither a yes nor a no, and
+   nothing from the loader is to be expected soon for single player. The swap hands the game
+   Warcraft I's pictures on the player's own computer when the game opens its own; it has
+   nothing to do with sending files to other players. The pictures stay data the converter
+   writes (point 2); the plugin only hands them over. **The way (chosen 2026-12-03):** the
+   plugin hooks the two reads the loader itself names and hooks for art, `SFileOpen` and
+   `TextureFileRead`, through the loader's own hook call. **The order:** a watcher that only
+   looks, then one terrain tileset on one Warcraft I map, then wider. If that way fails, the
+   next to try is redirecting Windows' own file calls. Not to be built: a library of our own
+   loaded beside the loader's, or a program that starts or wraps the game. The review of
+   2026-11-30 is `docs/w1r-port-terrain-by-plugin-review.md`.
 
 What the loader's public plugin guide (`hastinbe/w2r-sdk`, `docs/abi.md`, MIT) offers, read
 2026-11-29: events for a match starting and ending and for the lobby's game modes; reading a
@@ -198,6 +207,14 @@ What the decision changes:
 
 The numbered work is in `TRACKER.md`, "Do it now", list F. The plugin's first rule is the
 Keep and Castle step (`docs/formats.md`).
+
+**The frame is built (2026-11-30, `crates/w1r-plugin`; version 0.2.0 since 2026-12-03) and
+not yet loaded in the game.** It changes nothing. Besides logging what it would do, it can
+write what it reads of the game's named tables to a file, so that the tables the rules need
+are learned from one started match instead of from taking the game apart. Since 0.2.0 it can
+also watch the game's file reads and list them, passing every request on unchanged: the first
+step of handing the game Warcraft I's files in memory (point 4 above). For that it asks for
+the loader's hooks permission besides reading.
 
 **The balance module (un-parked by Maxx444, 2026-11-30).** The balance switch that was parked
 on 2026-11-27 is folded into the plugin as one module, so that the plugin does not apply half

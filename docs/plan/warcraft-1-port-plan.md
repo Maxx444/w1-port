@@ -217,8 +217,9 @@ The items keep the numbers they were given when they were raised, which other fi
 2. Is the first milestone "Human mission 1 playable with stock W2 units" the right one?
 3. ~~Talk to Beau now about a Total conversions entry, or only once Layer 1 works?~~ **Done
    2026-11-29:** notes and questions sent to Beau, with four routes for single player and the
-   question whether he would accept a Warcraft I conversion. His answer is awaited. What waits for
-   it is marked **ONHOLD** in `TRACKER.md`; what goes on meanwhile is its "Do it now" list.
+   question whether he would accept a Warcraft I conversion. He answered on 2026-12-01, neither a
+   yes nor a no. Decided from it by Maxx444 on 2026-12-02: the port's own plugin hands the game
+   Warcraft I's files in memory (`TRACKER.md`, "Do it now", list F, point 4).
 4. **Decided 2026-11-29 (Maxx444): how the computer should play is the third job**, after the units
    port and the unit numbers, as `docs/w1r-port-ai-reminder-system-subplan.md` orders it. (Saved
    for review on 2026-11-26; no longer parked.)

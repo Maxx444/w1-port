@@ -1250,10 +1250,24 @@ are taken evenly; where it wants more, rows are held twice. Every such case is p
 **The nine units built on 2026-11-29** (`w1r-port unit human`, `w1r-port unit orc`): Footman,
 Peasant, Catapult, Knight, Archer and Lothar in one package, Grunt, Peon and Catapult in another,
 each taking the place of its Warcraft II counterpart. The loader's tool packs both and reads them
-back ("Renames Knight to Knight with its own art", 63 and 23 game sounds replaced). **Untested
-in the game: none of the nine has been seen in one.** As extensions they can run only in an
-Arcade game, which is multiplayer; single player needs a different route, not chosen yet
-(Maxx444, 2026-11-29). Their numbers (hit points, armor, both damage parts, range, gold, lumber) go
+back ("Renames Knight to Knight with its own art", 63 and 23 game sounds replaced). **Seen in
+the game on 2026-12-05** by Maxx444, in Arcade games, with HD and with classic graphics (the
+tracker says which, and what was found wrong). As extensions they can run only in an Arcade
+game, which is multiplayer; single player gets them by the port's plugin (decided 2026-12-02).
+
+**Two units that have only a stand-in, built on 2026-12-05:** the Raider in the place of
+Warcraft II's Ogre (unit 7) and the Spearman in the place of the Troll Axethrower (unit 9), both
+in the Orc package (0.6.0). Warcraft I's files call them `orc\knight` and `orc\spear`. The
+stand-in keeps its behaviour, its place on the build buttons and its upgrades. The Spearman's
+sprite has ten rows and uses them all (attack 1 before the throw and 4 after it, death 2, 5, 7);
+the Human Archer's has ten rows too and a different order (attack 4, death 5 and 7), so each is
+taken from its own script. The Raider's last death row, the bare bones, has no player's colour,
+so the package has 65 masks for its 70 frames. The Spearman shoots the stock Archer's arrow
+(missile 15) in place of the axe (16): Warcraft I has one arrow, and its Archer and Spearman
+both shoot it. The package says so; **a map's own unit data does not yet**, so in a game without
+the package a Spearman's stand-in still throws axes. The Ogre's and the Troll's voice files are
+replaced by Warcraft I's Orc lines; the Troll's are also the Berserker's. Not seen in a game.
+Their numbers (hit points, armor, both damage parts, range, gold, lumber) go
 into the package's rules; build time does not, because the two games count it differently.
 
 A Warcraft II unit's HD canvas is its old sprite's width at 6.75 to 1 plus 122: 608 for the
@@ -1267,6 +1281,60 @@ Each unit's own files are replaced by its race's Warcraft I lines.
 **Known gaps.** A worker carrying gold or lumber is a separate sprite in both games; a unit
 entry has one `art`, so a loaded Peasant or Peon still shows Warcraft II's picture. Portraits
 stay Warcraft II's.
+
+**The carrying workers** (2026-12-05). Both games name the files alike: beside a side's
+`peon.grp` there is `peong.grp` (with gold) and `peonl.grp` (with lumber), each with the worker's
+own 65 frames in the worker's own rows, so the row order worked out for the worker serves all
+three. Warcraft II Remastered finds a sprite's HD frames through `Art\hd\sprites.json`, which
+gives for each sprite file a sheet and a frame prefix: `art/unit/human/peong.grp` is the sheet
+`human_common`, prefix `peong_`. The loader redraws a stock unit by giving the game a sprite file
+of its own for that unit's number (`w2r\art\slot2.grp`, with its own line in a merged copy of
+`sprites.json`); the game picks the loaded sprite itself, by file, and the loader does not touch
+it. That is why a loaded worker turns back. Its tool takes no key for it either: a unit entry
+may have `slot`, `name`, `like`, `art`, `art_eras`, `train`, `hotkey` and nothing else, and the
+package has no table of files other than `sounds`, which takes `.wav` paths only.
+
+`w1r-port unit peasant` and `unit peon` (and `human`, `orc`) also build the two loaded looks:
+`w1peasant_gold`, `w1peasant_lumber`, `w1peon_gold`, `w1peon_lumber`, each a sheet and a mask
+sheet of 65 frames in Warcraft II's order. Since the packages' 0.7.0 (2026-12-05) each is in
+the package as a unit type of its own in a free number (Peasant with Gold 20, with Lumber 21,
+Peon with Gold 22, with Lumber 23; the reason is below). The loader's tool makes the classic
+sprite from each when it packs (65 frames of 72 x 72). Looked at as pictures: the Peasant carries his sack and
+the Peon his planks in every row. **Not in the game yet.**
+
+**How the game keeps and picks a unit's look** (traced in the game's program, build 1.0.2.2818,
+on 2026-12-05; places are given for the program loaded at 0x400000; **not yet confirmed in a
+running game**, which is what the probe of plugin 0.2.2 is for).
+
+- *The look table.* At 0x91D3B0 the game keeps 127 pointers, one a "look", each to a sprite
+  file read whole into memory. Looks 0 to 109 are the unit types' own. Higher ones are extra
+  looks: 0x6E and 0x6F are the Peasant and the Peon with lumber, 0x70 and 0x71 the two with
+  gold, 0x72 and 0x73 the loaded tankers (which is which among these six follows from the order
+  the files are opened in, and is to be confirmed). A list of 127 words at 0x917208 says which
+  file each look is (a resource number; `0xFFFF` for none; bit 15 for "the same file as an
+  earlier look"); four more lists, one a tileset, hold the looks that differ by tileset.
+- *Once a run.* The looks of the first list are loaded when the first match of a game run
+  loads (a byte at 0x91D624 says it is done) and kept until the game closes. The tileset's list
+  is loaded and freed with every match. That is why the worker's files are opened only once.
+- *The look is stored in the unit.* One routine (0x4C95D0) sets a unit's look whenever its
+  state changes: for a worker, when the unit holds a load, look 0x6E or 0x70 (plus one for the
+  Peon); otherwise the look equal to its type. The number is kept in the unit (a byte, 0x2B
+  into it), and drawing takes the sprite at that place in the look table.
+- *The sprite file holds no pixels the game draws.* In both graphics modes the frames come from
+  sheets. When a sprite file is loaded the game notes its path (0x510750): HD looks the path up
+  in the list read from `Art\hd\sprites.json` and draws frame "prefix + number" from that
+  sheet; classic graphics draws frame "folder/indexed_name + number" from one sheet a tileset,
+  `Art\hd\classic\classic_<tileset>`. A path that is not in the sprite list is refused. So
+  handing the game a different `peong.grp` would change nothing that is seen.
+- *The sheets.* The sprite list is read once, when the game starts, before plugins are loaded.
+  The sheets themselves are read again with every map: the frame lists through the game's file
+  call (`SFileOpen`), the pictures by a loading thread that opens the file itself, through
+  neither of the two reads the loader names. Nothing is kept from one match to the next.
+
+What follows for the carrying workers: the pictures have to be in sheets the game already
+knows, and the only sheets that can take new pictures are the loader's own, one a unit slot,
+which it fills while an extension is in force. A unit's look can then be pointed at such a slot
+by changing one pointer in the look table for the length of a match.
 
 **The Human Catapult and its shot** (2026-11-29). Warcraft II's Ballista is the Human catapult
 under another name: the same unit number (4), a sprite of the same shape as the Orc Catapult's
@@ -1467,6 +1535,139 @@ donor"), which a plugin of ours could do the same way; not built.
 
 Frame counts of the other Human units, for later: Knight 75 for Warcraft II's 70, Peasant 65 for
 65, Archer 50 for 50, Conjurer 65 for the Mage's 80, Cleric 60.
+
+### The game's tables at the start of a match (read 2026-12-05)
+
+*Since plugin 0.2.1 (built 2026-12-05, first run in a match the same day; what it showed is at
+the end of this section) the probe reads more than is described here: the unit data from the hit points to its end (4328 bytes), the upgrades whole
+(836), the card pictures whole (1768), and after the tables every different card's buttons,
+each under a line `Card <entry>: <n> buttons at <place>, also the card of ...; read`. The first
+line of that part gives the place of `CardTable` in that run, so a card in the game's own program
+can be told from one built while the game runs.*
+
+The port's plugin writes `probe.txt` at the start of every match: 512 bytes (4096 for the cards
+and the production tables) from each of 22 tables it asks the Mod Loader for by name. Three were
+worked through: `war8.pud` (shipped inside the game) and `Broken Woods.pud` in single player, and
+`Stonewood Valley.pud` in a multiplayer match. An address in a table is the running game's; to
+compare runs, take the game's base off it (the loader's log gives it for each run).
+
+**Unit numbers.** `UnitTypeMaxHp`, `UnitTypeFootprint` and `UnitTypeFlags` are tables of the unit
+data file the game asks for before a map loads, `Rez\unitdata.dat`, in the file's own order with
+each table rounded up to a multiple of eight bytes (a table of 110 bytes takes 112, the 220 of
+the hit points 224). Compared byte for byte:
+
+| Name | What it is | Against `unitdata.dat` |
+|---|---|---|
+| `UnitTypeMaxHp` | hit points, a word a unit type; the read runs on into mana, build time and the first 64 of gold / 10 | the same but for the Skeleton (60 for the file's 40) and the gold of the Gryphon Rider and the Dragon (225 for 250) |
+| `UnitTypeFootprint` | size in cells, two words a type; the read runs on into the box in pixels | the same |
+| `UnitTypeFlags` | the flags, a double word a type | the same |
+
+Against `unitdato.dat`, the kind a map carries, ten more differ: that file has zeros for Alleria,
+Teron Gorefiend, Kurdran, Dentarg, Khadgar, Grom Hellscream, Deathwing, Turalyon, Danath and
+Korgath (hit points, mana, build time, gold and flags alike).
+
+What the flag bits mean can be told from which units have them: 0 walks, 1 flies, 3 sails, 5 a
+building, 8 a worker, 9 a tanker, 10 a transport, 12 a hall (Town Hall, Great Hall, Keep,
+Stronghold, Castle, Fortress), 15 undead, 17 a spell caster, 18 a lumber mill, 19 can attack,
+20 a tower, 21 the oil patch, 22 the gold mine, 23 a hero (Cho'gall, Lothar, Gul'dan, Uther,
+Zuljin), 27 a living thing. A hall can be told by bit 12 as well as by its number.
+
+**Upgrade numbers.** `UpgradeTimes` is the first table of `Rez\upgrades.dat` (52 bytes, then
+four of padding) and `UpgradeGold` the rest: gold, lumber, oil, picture and group, 52 words
+each. Oil, picture and group are the file's. Time, gold or lumber differ in twelve of the 52
+(time, gold, lumber; the game's against the file's):
+
+| Upgrade | In the game | In `upgrades.dat` |
+|---|---|---|
+| 4 and 6 | 150, 200, 200 | 200, 300, 300 |
+| 5 and 7 | 200, 600, 300 | 250, 900, 500 |
+| 25 and 29 | 200, 1000, 300 | 250, 2000, 0 |
+| 26 and 30 | 150, 500, 200 | 250, 1500, 0 |
+| 27 | 200, 2000, 0 | 250, 2500, 0 |
+| 31 | 150, 1000, 0 | 250, 3000, 0 |
+| 35 | 100, 1000, 0 | 200, 1000, 0 |
+| 36 | 150, 2000, 0 | 200, 2000, 0 |
+
+The differences were the same in all three matches. Where they come from is not read: the
+loader names a routine of the game `UnitDataBalancePatch`, which is the likely place. The numbers
+a match plays with are therefore not the files' alone. **Not known:** whether the same changes
+land on a map that carries its own unit numbers, as the port's maps do.
+
+**Allowed tables.** `AllowedUnits`, `AllowedSpells` and `AllowedUpgrades` are 128 bytes apart,
+each two blocks of sixteen double words, one a player: six blocks in the order of a map's
+allowed section (units allowed, spells at the start, spells allowed, upgrades being researched,
+upgrades allowed, upgrades at the start). In all three matches the three "allowed" blocks were
+all ones, "upgrades being researched" and "upgrades at the start" all zeros, and "spells at the
+start" 00004020 for every player: two spells,
+which fits the Mage and the Death Knight having one each before any research. No map with a
+forbidden unit or upgrade has been probed, so which bit is which is not checked.
+
+**Cards.** `CardTable` (`CommandCardTable` is the same place) has 8 bytes a card: how many
+buttons, and where they are. There are 120 cards up to the picture table: one a unit type and
+ten more, of which nine are in use (the build menus and the like). Units share cards: Footman,
+Ballista, Kurdran, Gryphon Rider and Danath one; Lothar, Uther and Turalyon the Paladin's;
+Gul'dan the Death Knight's; Zuljin the Axethrower's and Berserker's; Cho'gall has his own. The
+units' cards lie in the program's own data, and so do the Guard and Cannon Towers'. The other
+26 building cards (barracks, halls, mills, smiths ...) lie outside it, at a different place in
+each run: something
+builds them while the game runs. It is not the game itself (see the end of this section). A button is 24 bytes: a word for its place on the card (0 to 8), a word for its picture,
+two routine addresses, and bytes and words not worked out. The 4096 bytes read hold the buttons
+of seven cards only (the Footman's, the Grunt's, the Archer's, the Dwarves', the Sappers' and
+the two attack workers'), which 22 unit types use.
+
+**Pictures.** `UnitIconTable` has 16 bytes a unit type: a word for the card picture, three more
+words (the second counts up like a text number) and two routines. The 512 bytes read hold the
+first 32 types: Footman 2, Grunt 3, Peasant 0, Peon 1, Ballista 16, Catapult 17, Knight 8, Ogre
+9, Archer 4, Axethrower 5, Mage 14, Death Knight 15, Paladin 10, Ogre-Mage 11, Ranger 6,
+Berserker 7. These are the numbers `w1r-port icons` uses.
+
+**Tables of routines.** What each routine does has not been read.
+
+| Name | Entries | What is known |
+|---|---|---|
+| `ProductionRequirements` | 4 | three different routines |
+| `ProductionChecks` | 53 (what follows is laid out another way) | 18 different; nineteen entries share one |
+| `UnitVoiceTable` | 58, one a unit type | 34 different. Lothar shares the Knight's, Zuljin the Axethrower's and Berserker's, Gul'dan the Death Knight's, Uther the Paladin's, Cho'gall the Ogre-Mage's; Footman, Grunt, Peon and Attack Peon share one |
+| `HudPortraitByType` | 110, one a unit type | 15 different, by kind of unit (most land units one, archers one, ships one, halls one ...) |
+
+**The match.**
+
+| Name | What was read |
+|---|---|
+| `MapTileset` | first word 0 in `war8.pud`, for which the game loaded `Art\bgs\Forest`, and 2 in `Broken Woods.pud`, for which it loaded `Art\bgs\Swamp` (the folder of the Wasteland); 0 in `Stonewood Valley.pud`. The sixth byte was 1 every time; not known |
+| `PlayerRaces` | a byte a player: 0 and 1 for the two sides; 2 for the sixteenth (neutral); 3 once, not known. The first eight equal the loader's "races at match start" line |
+| `GameSettingsFlags` | the same in all three but for the last double word read; holds 1920 and 1080 |
+| `SpellManaCost` | 38 zero words, then 70, 5, 5, 4, 80, 100, 50, 200, 200, 25, 70, 60, 50, 100, 100, 50, 100, 200, 30. Which spell each is has not been checked |
+| `UpgradeLevels` | 192 zero bytes at the start of a match; layout not known |
+| `SelectedMapPath`, `NetworkedMatch` | as the tracker says: the map's path as text for a map that is a file; first byte 0 in single player |
+
+**The whole unit data, the upgrades and every card (plugin 0.2.1, 2026-12-05).** One match,
+`Garden of war BNE.pud` in multiplayer: 22 of 22 tables read, 64 cards followed, no warning.
+
+- The 4328 bytes from the hit points on are the 27 tables of `unitdata.dat` from its hit points
+  to its end, each rounded up to eight bytes, and they end exactly where the upgrade times
+  begin. 24 tables are the file's byte for byte. Three are not: hit points (Skeleton 60 for 40),
+  gold / 10 (Gryphon Rider and Dragon 225 for 250) and **piercing damage (Elven Archer, Troll
+  Axethrower, Ranger and Berserker 7 for the file's 6)**. So the game changes six numbers of the
+  unit data after reading the file; the last was not seen before, the read was too short.
+- The upgrades are `upgrades.dat` in the same way (times 52 bytes rounded up to 56, then gold,
+  lumber, oil, picture, group and flags). Oil, picture, group and flags are the file's; the twelve
+  differences in time, gold and lumber are the ones listed above.
+- The 120 entries name 64 different cards: 38 in the game's own program and 26 outside it (the
+  building cards named above). The seven cards that the loader's read of the table also holds
+  whole came out byte for byte the same both ways, so the plugin's own read can be trusted.
+- **Other parts loaded into the game have written into the cards.** The last button of each of
+  the 26 building cards (place 8, picture 91) names a routine that is not in the game's
+  program, the same one for all 26: whoever built those cards put it there. And the spell
+  buttons on the cards of the Knight, Ogre, Mage, Death Knight, Paladin and Ogre-Mage name two
+  routines outside the game's program, in another place than the first. Which plugins (or the
+  loader) these are has not been found out. For the port it means that a card may only be
+  changed by adding to what is found there at the time, never by writing back a copy made
+  earlier.
+- A Human Barracks card as an example, place and picture of its seven buttons: 0 and 2
+  (Footman), 1 and 4 (Archer), 1 and 6 (Ranger, the same place), 2 and 16 (Ballista), 3 and 8
+  (Knight), 3 and 10 (Paladin, the same place), 8 and 91 (cancel). The picture is the unit's
+  card picture.
 
 ### Where the fan levels came from: the Warcraft Saved Game Editor
 

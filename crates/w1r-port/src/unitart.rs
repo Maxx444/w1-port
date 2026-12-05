@@ -65,7 +65,7 @@ pub struct UnitArt {
 }
 
 /// The units that have a true counterpart in Warcraft II (the port's own pairing, `stand_in` in
-/// `w1-formats`). Their rows are not listed here: they are worked out from the two games' unit
+/// `w1-formats`), and at the end two that have only a stand-in there. Their rows are not listed here: they are worked out from the two games' unit
 /// scripts (`unitscript.rs`). Left out for now, each for a reason given in the tracker: Ogre,
 /// Skeleton, Daemon.
 pub const UNITS: &[UnitArt] = &[
@@ -81,6 +81,13 @@ pub const UNITS: &[UnitArt] = &[
     UnitArt { key: "knight", side: Side::Human, w1_sprite: "data/art/unit/human/knight", w1_sheet: "human", w1_prefix: "human/knight.grp/knight_", like: "Knight", name: "Knight", w1_kind: 6, w2_slot: 6, w2_pixels: 72, voice: &[&KNIGHT_VOICE] },
     UnitArt { key: "archer", side: Side::Human, w1_sprite: "data/art/unit/human/spear", w1_sheet: "human", w1_prefix: "human/spear.grp/spear_", like: "Archer", name: "Archer", w1_kind: 8, w2_slot: 8, w2_pixels: 72, voice: &[&ELF_VOICE] },
     UnitArt { key: "lothar", side: Side::Human, w1_sprite: "data/art/unit/monster/lothar", w1_sheet: "special", w1_prefix: "lothar.grp/lothar_", like: "Lothar", name: "Lothar", w1_kind: 15, w2_slot: 50, w2_pixels: 72, voice: &[] },
+    // Two that have only a stand-in in Warcraft II (added 2026-12-05, after Maxx444 saw Warcraft
+    // II's own Axethrowers and Ogres beside the Warcraft I units in a game). The stand-in keeps
+    // its behaviour and its upgrades; it is drawn, named, voiced and numbered as Warcraft I's
+    // unit. Warcraft I's files call the Raider `knight` and the Spearman `spear`, as on the Human
+    // side. Warcraft I's own Ogre (type 19) is paired with the same unit 7: see the tracker.
+    UnitArt { key: "raider", side: Side::Orc, w1_sprite: "data/art/unit/orc/knight", w1_sheet: "orc", w1_prefix: "orc/knight.grp/knight_", like: "Ogre", name: "Raider", w1_kind: 7, w2_slot: 7, w2_pixels: 72, voice: &[&OGRE_VOICE] },
+    UnitArt { key: "spearman", side: Side::Orc, w1_sprite: "data/art/unit/orc/spear", w1_sheet: "orc", w1_prefix: "orc/spear.grp/spear_", like: "Troll Axethrower", name: "Spearman", w1_kind: 9, w2_slot: 9, w2_pixels: 72, voice: &[&TROLL_VOICE] },
 ];
 
 /// One of Warcraft II's voices: its folder under `Data\Gamesfx`, and its files. `what`, `yes`
@@ -100,7 +107,10 @@ const ORC_VOICE: VoiceSet = VoiceSet { folder: "orc", what: ("owhat", 6), yes: (
 const PEASANT_VOICE: VoiceSet = VoiceSet { folder: "peasant", what: ("pswhat", 4), yes: ("psyessr", 4), annoyed: ("pspissd", 7), single: &[("psready", "ready"), ("pswrkdon", "wrkdone")] };
 const PEON_VOICE: VoiceSet = VoiceSet { folder: "peon", what: ("", 0), yes: ("", 0), annoyed: ("", 0), single: &[("pnready", "ready")] };
 const KNIGHT_VOICE: VoiceSet = VoiceSet { folder: "knight", what: ("knwhat", 4), yes: ("knyessr", 4), annoyed: ("knpissd", 3), single: &[("knready", "ready")] };
-const ELF_VOICE: VoiceSet = VoiceSet { folder: "elves", what: ("ewhat", 4), yes: ("eyessir", 4), annoyed: ("epissed", 3), single: &[("eready", "ready")] };
+// Read 2026-12-05. The Troll's files are also the Berserker's, so a Berserker speaks with them too.
+const OGRE_VOICE: VoiceSet = VoiceSet { folder: "ogre", what: ("ogwhat", 4), yes: ("ogyessr", 3), annoyed: ("ogpissd", 5), single: &[("ogready", "ready")] };
+const TROLL_VOICE: VoiceSet = VoiceSet { folder: "troll", what: ("trwhat", 3), yes: ("tryessr", 3), annoyed: ("trpissd", 3), single: &[("trready", "ready")] };
+const ELF_VOICE: VoiceSet =VoiceSet { folder: "elves", what: ("ewhat", 4), yes: ("eyessir", 4), annoyed: ("epissed", 3), single: &[("eready", "ready")] };
 
 /// Warcraft II's free unit numbers are mostly its heroes' numbers, and the game still gives a
 /// unit there the hero's portrait and the hero's own nine voice lines (three "what", three "yes",
@@ -384,7 +394,46 @@ struct Converted {
 /// Writes one unit's two sheets into `dir\art`, its frames in the order Warcraft II's script
 /// for the unit `w2_unit` plays them.
 fn convert(root: &Path, scripts: (&[u8], &[u8]), unit: &UnitArt, w2_unit: u8, dir: &Path) -> Result<Converted, AnyError> {
-    let old_path = root.join(format!("{}.grp", unit.w1_sprite));
+    convert_look(root, scripts, unit, w2_unit, dir, (unit.w1_sprite, unit.w1_prefix), &format!("w1{}", unit.key))
+}
+
+/// A worker's two loaded looks. Both games keep them as sprites of their own beside the
+/// worker's (`peon`), with the same 65 frames in the same rows: `peong` with gold, `peonl` with
+/// lumber. The game shows them by itself while the worker carries something. A unit entry of an
+/// extension has one `art`, and the loader redraws unit types only, not these looks (asked of
+/// its tool on 2026-12-05: an entry takes `slot`, `name`, `like`, `art`, `art_eras`, `train`,
+/// `hotkey`; a `slot` above the unit types is refused).
+///
+/// So each loaded look goes into the package as a unit type of its own in one of the free
+/// numbers (decided by Maxx444 on 2026-12-05, "Spare slots"): the loader then carries its
+/// pictures to every player of the match and puts them in its own sheets. Nothing trains such a
+/// unit and no map places one. The port's plugin points the worker's loaded look at it.
+const LOADS: [(&str, &str, &str); 2] = [("peong", "gold", "Gold"), ("peonl", "lumber", "Lumber")];
+
+/// The free unit type a worker's loaded look takes. The plugin knows the same four numbers
+/// (`LOADED_WORKERS` in `w1r-plugin`), so a change here is a change there.
+pub fn loaded_slot(key: &str, what: &str) -> Option<u8> {
+    match (key, what) {
+        ("peasant", "gold") => Some(20),
+        ("peasant", "lumber") => Some(21),
+        ("peon", "gold") => Some(22),
+        ("peon", "lumber") => Some(23),
+        _ => None,
+    }
+}
+
+/// The unit as it looks with a load: the loaded sprite's file and its frames' prefix, or nothing
+/// for a unit that is not a worker.
+fn loaded(unit: &UnitArt, stem: &str) -> Option<(String, String)> {
+    let sprite = unit.w1_sprite.strip_suffix("/peon")?;
+    let prefix = unit.w1_prefix.strip_suffix("peon.grp/peon_")?;
+    Some((format!("{sprite}/{stem}"), format!("{prefix}{stem}.grp/{stem}_")))
+}
+
+/// The same for one look of a unit: `look` is the old sprite (without `.grp`) and the frame-name
+/// prefix in the HD sheet, `art` the name the two sheets and their frames get.
+fn convert_look(root: &Path, scripts: (&[u8], &[u8]), unit: &UnitArt, w2_unit: u8, dir: &Path, look: (&str, &str), art: &str) -> Result<Converted, AnyError> {
+    let old_path = root.join(format!("{}.grp", look.0));
     let old = read_old_sprite(&std::fs::read(&old_path).map_err(|e| format!("{}: {e}", old_path.display()))?)?;
     let sheets = root.join("data").join("hd").join("units");
     let sprites = read_sheet(&sheets.join(format!("units_{}_sprites.json", unit.w1_sheet)))?;
@@ -393,13 +442,12 @@ fn convert(root: &Path, scripts: (&[u8], &[u8]), unit: &UnitArt, w2_unit: u8, di
     let theirs = unitscript::moves(scripts.1, w2_unit as usize, Game::Two).map_err(|e| format!("Warcraft II's script for unit {w2_unit}: {e}"))?;
     let (rows, notes) = unitscript::row_map(&ours, &theirs);
     let canvas = w2_canvas(unit.w2_pixels);
-    let art = format!("w1{}", unit.key);
     let (mut pictures, mut team) = (Vec::new(), Vec::new());
     let mut cut_off = 0;
     for (row, &w1_row) in rows.iter().enumerate() {
         for column in 0..5 {
             let (target, source) = (row * 5 + column, w1_row * 5 + column);
-            let name = format!("{}{source}", unit.w1_prefix);
+            let name = format!("{}{source}", look.1);
             let placed = place(&sprites, &name, &old, source, canvas)?.ok_or_else(|| format!("frame {name} is missing or empty"))?;
             let f = &sprites.frames[&name];
             let scale = W2_HD_PER_W1_PIXEL / W1_HD_PER_PIXEL;
@@ -452,7 +500,7 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
             format!("w1-units-{}", side_name(side).to_lowercase()),
             // the loader allows an extension's name 40 bytes
             format!("Warcraft I units: {}", side_name(side)),
-            format!("For the Warcraft I port: Warcraft II's {} units that Warcraft I also has, drawn with Warcraft I's art, speaking with its voice and given its numbers.", side_name(side)),
+            format!("For the Warcraft I port: Warcraft II's {} units that Warcraft I also has or that stand in for one of its own, drawn with Warcraft I's art, speaking with its voice and given its numbers.", side_name(side)),
         ),
         (None, None) => (
             format!("w1-{}", units[0].key),
@@ -498,13 +546,23 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
         // The Human Catapult throws the stone, as Warcraft II's Catapult does, not the Ballista's
         // bolt. The loader's rules take a `missile` number (its tool names the key; found
         // 2026-11-29), so the package says so itself and does not lean on the map.
+        // The Spearman shoots Warcraft I's one arrow, as its Archer does, not the Axethrower's axe.
         let mut shot = None;
-        if unit.w1_kind == w1_formats::pud::W1_HUMAN_CATAPULT {
+        let borrowed = match unit.w1_kind {
+            w1_formats::pud::W1_HUMAN_CATAPULT => Some(("the stock Catapult's", "the Ballista's bolt", None)),
+            w1_formats::pud::W1_SPEARMAN => Some(("the stock Archer's arrow", "the Axethrower's axe", Some(w1_formats::pud::W2_ARCHER))),
+            _ => None,
+        };
+        if let Some((whose, instead_of, from)) = borrowed {
             let path = w2_data.join("Rez").join("unitdato.dat");
             let table = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-            let stone = w1_formats::pud::stock_catapult_shot(&table).ok_or_else(|| format!("{}: not the unit data this tool knows", path.display()))?;
-            numbers["missile"] = serde_json::json!(stone);
-            shot = Some(stone);
+            let found = match from {
+                Some(unit) => w1_formats::pud::stock_shot(&table, unit),
+                None => w1_formats::pud::stock_catapult_shot(&table),
+            };
+            let missile = found.ok_or_else(|| format!("{}: not the unit data this tool knows", path.display()))?;
+            numbers["missile"] = serde_json::json!(missile);
+            shot = Some((missile, whose, instead_of));
         }
         rules.insert(slot.to_string(), numbers);
         match new_slot {
@@ -532,8 +590,21 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
             stats.gold as u32 * 10,
             stats.lumber as u32 * 10
         );
-        if let Some(stone) = shot {
-            println!("            shot: the stock Catapult's (missile {stone}), in place of the Ballista's bolt");
+        if let Some((missile, whose, instead_of)) = shot {
+            println!("            shot: {whose} (missile {missile}), in place of {instead_of}");
+        }
+        // A worker's loaded looks: each a unit type of its own in a free number, like the worker.
+        if new_slot.is_none() {
+            for (stem, what, title) in LOADS {
+                let (Some((sprite, prefix)), Some(spare)) = (loaded(unit, stem), loaded_slot(unit.key, what)) else { continue };
+                let art = format!("w1{}_{what}", unit.key);
+                let done = convert_look(root, (&w1_script[..], &w2_script[..]), unit, unit.w2_slot, &dir, (&sprite, &prefix), &art)?;
+                entries.push(serde_json::json!({ "slot": spare, "name": format!("{} with {title}", unit.name), "like": unit.like, "art": art }));
+                println!(
+                    "            carrying {what}: {} frames and {} masks from {stem}.grp, in the same rows; in the package as a unit type of its own, free number {spare}",
+                    done.frames, done.masks
+                );
+            }
         }
     }
 
@@ -558,7 +629,7 @@ pub fn build(root: &Path, w2_data: &Path, key: &str, new_slot: Option<u8>, out: 
     let mut extension = serde_json::json!({
         "schema": 1,
         "id": id,
-        "version": "0.5.0",
+        "version": "0.7.0",
         "name": title,
         "description": description,
         "author": "Maxx444",

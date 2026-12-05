@@ -97,8 +97,9 @@ interim route.
 
 **E. Housekeeping**
 
-20. Automated tests for the readers and the map writer. **Started 2026-11-29:** 14 tests
-    (section 8). Not yet covered: the terrain and tileset readers, the map writer as a whole.
+20. Automated tests for the readers and the map writer. **Started 2026-11-29:** 20 tests by
+    2026-11-30 (section 8). Not yet covered: the terrain and tileset readers, the map writer as
+    a whole.
 21. ~~Clear the style warnings from the lint.~~ **Done 2026-11-30:** 19 warnings cleared, each by
     the lint's own suggestion; everything the tool writes came out byte for byte the same
     (section 8).
@@ -153,13 +154,24 @@ matching version.
 3. **The plugin's shared parts are to be kept as a small library inside the project** (knowing
    a map of the port, the file the converter writes for each map), so that splitting it later
    stays cheap. That library is not built yet.
-4. **Swapping the game's files in memory is a fallback only,** looked at again only if Beau's
-   answer on a conversion is a no. It would hand the game Warcraft I's pictures on the
-   player's own computer when the game opens its own; it has nothing to do with sending files
-   to other players. The review is `docs/w1r-port-terrain-by-plugin-review.md`.
+4. **Swapping the game's files in memory is the route for art in single player** (decided by
+   Maxx444, 2026-12-02). Until then it was a fallback, to be looked at again only if Beau's
+   answer on a conversion was a no. His answer (2026-12-01) was neither a yes nor a no, and
+   nothing from the loader is to be expected soon for single player. The swap hands the game
+   Warcraft I's pictures on the player's own computer when the game opens its own; it has
+   nothing to do with sending files to other players. The pictures stay data the converter
+   writes (point 2); the plugin only hands them over. **The way (chosen 2026-12-03):** the
+   plugin hooks the two reads the loader itself names and hooks for art, `SFileOpen` and
+   `TextureFileRead`, through the loader's own hook call. **The order:** a watcher that only
+   looks, then one terrain tileset on one Warcraft I map, then wider. If that way fails, the
+   next to try is redirecting Windows' own file calls. Not to be built: a library of our own
+   loaded beside the loader's, or a program that starts or wraps the game. The review of
+   2026-11-30 is `docs/w1r-port-terrain-by-plugin-review.md`.
 
 24. The plugin's frame: it loads, knows a Warcraft I map from any other, acts in single
     player only, has its switch on the options screen, and changes nothing yet (it logs).
+    **Built 2026-11-30, NOT YET LOADED IN THE GAME** (`crates/w1r-plugin`, version 0.2.0
+    since 2026-12-03; section 5a).
 25. The Keep and Castle step taken away, its first rule: Warcraft II's building requirements
     lifted on a Warcraft I map, and the upgrade buttons taken off the halls by the map's own
     list of allowed units (section 2). The requirements table has to be read first.
@@ -191,12 +203,14 @@ matching version.
     - switched to Warcraft II's, it puts the game's own numbers back, which it reads from
       the game's stock unit data. To get placed units' hit points right in that case it
       must act while the map loads; whether the loader's "match start" comes early enough
-      is not checked.
+      is not checked. The plugin's frame logs what is needed to tell (section 5a).
 28. (Now part of item 27: walking speed, and one blow in five missing.)
 29. The card picture of a new unit in a free number (not looked at).
-30. Terrain handed to the game by the plugin: **reviewed 2026-11-30; a fallback only, looked at
-    again only if Beau's answer on a Warcraft I conversion is a no**
-    (`docs/w1r-port-terrain-by-plugin-review.md`).
+30. Terrain handed to the game by the plugin: reviewed 2026-11-30
+    (`docs/w1r-port-terrain-by-plugin-review.md`), **started 2026-12-02** (point 4 above).
+    First step, a watcher of the game's file reads that only looks: **built 2026-12-03, NOT
+    YET LOADED IN THE GAME** (section 5a). Next, once its list has been read: one terrain
+    tileset on one Warcraft I map.
 
 What the decision changes, item by item:
 
@@ -216,10 +230,11 @@ What the decision changes, item by item:
 | Multiplayer | seventh job | every player needs the plugin, so single player comes first |
 | Packaging | on hold | one more thing to install, and the player must allow it |
 
-**ONHOLD, waiting for Beau's answer**
+**ONHOLD** (Beau answered on 2026-12-01, neither a yes nor a no; what waited for him now
+waits for the plugin's swap of the game's files in memory, list F, point 4 and item 30)
 
-- The route by which units reach single player (section 5).
-- Terrain art through the loader instead of files swapped on disk (section 5).
+- The route by which units reach single player (section 5): the swap, terrain first.
+- Terrain art without files swapped on disk (section 5): the swap's first job.
 - A unit's card picture delivered by the loader (in a test copy it is done by files on disk,
   see section 5), where the carrying pictures go, and a building's size in the game
   (section 5). The art itself is items 5 and 6.
@@ -489,19 +504,120 @@ After the trial:
       says it as well, for Arcade games on any map: the loader's rules take a `missile` number,
       and its tool reads ours back ("missile 13")
 - [ ] The stone seen flying from the Human Catapult in a game
-- [ ] **DO IT NOW (1, 2)** **Seen in a game:** none of the nine yet. As extensions they can only
-      be seen in an Arcade game (multiplayer) with both packages added
+- [x] **Seen in a game (2026-12-05, by Maxx444, two Arcade games on stock Warcraft II maps
+      with both packages, 0.5.0):** the loader took both ("64 table values set"). Maxx444's
+      four pictures show the Footman, Knight, Archer, Peasant, Human Catapult, Peon and Orc
+      Catapult in Warcraft I's art, the Human ones with HD graphics and with classic
+      graphics. Not told for sure from the pictures: the Grunt. Not in them: Lothar. Nothing
+      was said of the voices. What Maxx444 found wrong is in the next three entries
+- [ ] **A worker carrying gold or lumber turns back into Warcraft II's** (seen 2026-12-05,
+      Peasant and Peon). The cause is the entry below: the game has separate pictures for a
+      loaded worker, and the packages do not replace them. Maxx444 asked for the fix on
+      2026-12-05: the pictures are built (entry below); getting them into a game waits on
+      where they go
+- [ ] **An Archer upgraded to Ranger, and a Knight upgraded to Paladin, turn back into
+      Warcraft II's** (seen 2026-12-05). The cause: the upgrade makes the unit another unit
+      number (Ranger 18, Paladin 12; for the Orcs Berserker 19 and Ogre-Mage 13), which the
+      packages do not touch. Warcraft I has no such upgrade. Not decided what to do. Two
+      things that bear on it: the port's maps do not yet forbid these upgrades (the map
+      writer writes no list of what is allowed), and numbers 12 and 13 are the stand-ins of
+      Warcraft I's Cleric and Necrolyte, so they cannot also hold the Knight's and Raider's
+      pictures
+- [x] **The Troll Axethrower and the Ogre are Warcraft II's own** (seen 2026-12-05). They are
+      the stand-ins of Warcraft I's Spearman and Raider. **Built the same day:** the Raider in
+      the Ogre's number (7) and the Spearman in the Axethrower's (9), in the Orc package,
+      now 0.6.0 (16 MB; the Human package is unchanged at 0.5.0). The loader's tool packs it
+      and reads it back ("Renames Ogre to Raider with its own art", "Renames Axethrower to
+      Spearman with its own art", "missile 15"). Looked at as pictures: both units' frames
+      are in the rows where Warcraft II plays them. Their card pictures are added to
+      `w1r-port icons` (Warcraft I's pictures 9 and 11)
+- [ ] The Raider and the Spearman **seen in a game:** not yet. The new package is in the
+      loader's `extensions` folder since 2026-12-05 (byte for byte the built one, and the
+      loader's tool reads it there); the 0.5.0 it replaced is kept in `out\ext\old-packages`.
+      Every player of an Arcade game needs the same version
+- [ ] **Warcraft I's own Ogre shares the Raider's number.** Both are paired with Warcraft
+      II's unit 7, so with the Orc package an Ogre on one of the port's maps (the dungeon
+      missions) is drawn as a Raider. It needs a number of its own; not decided which
+- [ ] The Spearman's arrow is in the package only. A map's own unit data still gives its
+      stand-in the axe, so the 187 maps would have to say it too and be built again
 - [ ] **ONHOLD** **A route for single player** for these units (see the decision of 2026-11-29
-      above): not chosen, not started. Four routes were put to Beau on 2026-11-29: files on disk
-      in a copy of the game, a Warcraft I conversion in the loader (preferred), a plugin of our
-      own, and extensions made to apply in single player
+      above). Four routes were put to Beau on 2026-11-29: files on disk in a copy of the game, a
+      Warcraft I conversion in the loader (preferred), a plugin of our own, and extensions made
+      to apply in single player. His answer (2026-12-01) was neither a yes nor a no. **Chosen
+      2026-12-02: the plugin of our own**, handing the game the files in memory ("Do it now",
+      list F, point 4). Terrain comes first; units follow once that works
 - [ ] **DO IT NOW (3)** Left out of the first batch: Ogre (it shares a stand-in with the Raider;
       a suggestion is open), Skeleton (its HD sheet has a size the rule does not explain), Daemon
       (Warcraft II's flies, and its walking script is not decoded)
-- [ ] A worker carrying gold or lumber: separate sprites, no place for them in a unit entry.
-      **DO IT NOW (6)** for the pictures; **ONHOLD** for where they go
-- [ ] **DO IT NOW (4)** The units with only a stand-in (Raider, Spearman, Conjurer, Warlock,
-      Cleric, Necrolyte ...): their rows can be worked out the same way
+- [x] A worker carrying gold or lumber, **the pictures** (2026-12-05): built for the Peasant
+      and the Peon, with gold and with lumber, four looks of 65 frames each with their
+      masks, in the worker's own rows (both games keep them as `peong` and `peonl` beside
+      `peon`, laid out alike). `w1r-port unit peasant` / `peon` / `human` / `orc` writes
+      them beside the package folder (`out\ext\<id>-carrying`); the loader's tool makes
+      the classic sprite from each. Looked at as pictures, not seen in a game
+- [ ] A worker carrying gold or lumber, **where the pictures go:** both ways, decided by
+      Maxx444 on 2026-12-05. A package cannot hold them: the loader's tool takes no key
+      for a loaded look and no table of art files (asked 2026-12-05). The game picks the
+      loaded sprite by its file (`art/unit/human/peong.grp` and so on), which the loader
+      does not redraw.
+      - [ ] **Ask the loader's author** for a place in a unit entry (then every player of
+            an Arcade game sees them), by email to the loader's support address. Drafted
+            2026-12-05 (`share\to-beau\`, not in the repository); not sent
+      - [ ] **The port's plugin** hands the game these pictures in place of its own, on
+            this computer only. Maxx444's terms (2026-12-05): in multiplayer the plugin's
+            art and sound work goes on and off with the Arcade extension; the probe stays
+            as it is. Found so far (2026-12-05, `out\logs`): the game opens the four files
+            by name through `SFileOpen`, but only in the first match of a game run, so a
+            swap of the file alone could not follow the extension from match to match;
+            the loader has no call or event that tells a plugin an extension is in force
+            (`W2R_EVT_GAME_MODE` carries balance and pathing only); the HD sprite list
+            (`Art\hd\sprites.json`) is read once, when the game starts, before plugins
+            load.
+            **Traced in the game's program the same day** (`docs/formats.md`, "How the
+            game keeps and picks a unit's look"): the game draws no pixels from a sprite
+            file, in either graphics mode; every frame comes from a sheet, found by the
+            sprite file's path. So swapping `peong.grp` would change nothing that is seen.
+            A unit's look is a number stored in the unit, and a table of 127 pointers
+            says which sprite each look is; a worker with a load gets look 0x6E to 0x71.
+            - [x] The way that fits (2026-12-05, checked with the loader's tool on a
+                  trial package): the package carries each loaded look as a spare unit
+                  type ("Adds Peasant with Gold (type 20, like Peasant), with its own
+                  art"), so the loader puts the pictures in its own sheets for every
+                  player while the extension is in force; the plugin then points the
+                  worker's loaded look at that sprite for the length of a match, one
+                  pointer a look, and puts it back at the end. It costs four of the
+                  fifteen free unit slots (two a package), in a match where the port's
+                  packages are in force. **Decided by Maxx444 on 2026-12-05: "Spare
+                  slots"**
+            - [x] Packages 0.7.0 built with the loaded looks (2026-12-05; `w1r-port unit
+                  human` / `orc`; the loader's tool reads them: "Adds Peasant with Gold
+                  (type 20, like Peasant), with its own art", Peasant with Lumber 21,
+                  Peon with Gold 22, Peon with Lumber 23). In the loader's folder since
+                  the same day; the 0.5.0 and 0.6.0 packages were moved to
+                  `out\ext\old-packages`
+            - [x] Why the loader cannot redraw the stock loaded workers themselves
+                  (asked of its tool 2026-12-05): a package's `slot` takes unit types
+                  only. 110, 112 and 127 are refused ("not a free unit type ... or a
+                  stock type to reskin"), 58 (Farm) is taken. The loaded looks are
+                  numbers above the unit types. Where the stock pictures are: HD in
+                  `units_human_common_sprites` and `units_orc_common_sprites` (frames
+                  `peong_0` to `peong_64`, `peonl_0` to `peonl_64`, and their masks);
+                  classic in each tileset's one sheet, `classic_<tileset>`, as
+                  `Human/peong.grp/indexed_0` and so on (260 frames). The loader's own
+                  copy of the classic sheet holds the stock frames and its slots'
+                  frames together
+            - [x] Plugin 0.2.2 built (2026-12-05; 49 tests, lint clean;
+                  `out\plugin\w1r-port-0.2.2.zip`): the probe also writes down the look
+                  table, the lists that say which file each look is, and one line for
+                  every look that has a sprite. Read only. It confirms the trace in a
+                  running game and shows where the loader puts a spare unit's sprite.
+                  Installed the same day with the loader's tool
+            - [ ] Still to do: an Arcade game with the 0.7.0 packages and the probe on;
+                  then the plugin's swap itself, on a switch, on only while the
+                  extension is in force
+- [ ] **DO IT NOW (4)** The units with only a stand-in: Raider and Spearman are built
+      (2026-12-05, above). Left: Conjurer, Warlock, Cleric, Necrolyte and the summoned ones;
+      their rows can be worked out the same way
 - [ ] **DO IT NOW (4)** Warcraft I's unit art, HD and classic, for all of them
 - [ ] Warcraft I's building art at Warcraft I's sizes and cells (decided, see above); the map
       writer then reads the port's sizes and stops moving things. **DO IT NOW (5)** for the art.
@@ -516,6 +632,194 @@ After the trial:
       2026-11-30** and folded into the plugin as one module with one switch
 - [ ] **ONHOLD** Terrain art delivered by the loader instead of files swapped on disk (**needs
       Beau**; asked 2026-11-29)
+
+## 5a. The plugin (started 2026-11-30)
+
+The port's own plugin for the W2R Mod Loader, for rules a map cannot carry ("Do it now",
+list F). It is the crate `crates/w1r-plugin`, built for the 32-bit game against the loader's
+public plugin interface (`hastinbe/w2r-sdk`, MIT, pinned to one commit). **The crate is not in
+the repository yet** (Maxx444, 2026-12-05: everything else is pushed, the plugin is kept back).
+
+- [x] The frame, version 0.1.1, built (2026-11-30): it asks for reading the game only and
+      changes nothing. At the start of a match it reads the map's path and whether other
+      machines are in the match, and logs whether it would act: only on a `W1 ....pud` map,
+      in single player, with its switch on, and anything it cannot read counts as a no
+- [x] Checked by the tool: five tests of its decisions; the built file is a 32-bit library
+      with the one entry point the loader asks for, and needs the same system libraries as
+      an installed plugin of the loader's own; packed as `w1r-port-0.1.1.zip`
+- [x] The timing check is in the frame (0.1.1, 2026-11-30): at the start of a match and
+      again on the first frame drawn it logs a Town Hall's full hit points in the game's
+      table and the hit points of a hall standing on the map (2500 on our maps, 1200 in
+      stock Warcraft II). Reading only
+- [ ] **The timing result written down:** whether the loader's "match start" comes before
+      or after the map's units are placed. The plugin's way of putting Warcraft II's numbers
+      back (item 27) is not to be built before this is known. A hint, not a result: the
+      loader's own text speaks of "units brought to their new full health" when it applies
+      an extension's numbers, which reads like a second pass over units already placed
+- [x] The file watcher, version 0.2.0, built (2026-12-03): the first step of handing the
+      game Warcraft I's files in memory, and it only looks. With its switch on ("Watch File
+      Reads", off by default) the plugin hooks `SFileOpen`, `TextureFileRead` and
+      `GameMapInit` through the loader, writes every request down, passes it on exactly as it
+      came and hands the answer back untouched. The list goes to `reads.txt` in its data
+      folder, cut into sections (map init begins and ends, match start, first frame, match
+      end). For each file: which read, how often, whether the game got it, and whether the
+      asking came from the main thread. The "map init begins" line also holds the map path
+      the game has at that moment. The plugin now asks for the loader's hooks permission
+      (`hooks.raw`, shown as dangerous) besides reading
+- [x] A log of its own (2026-12-03), so that the loader's log stays clean: `log.txt` in the
+      plugin's data folder holds what the plugin says during one run of the game, each line
+      with the seconds since it was loaded and the part that speaks; the run before is kept
+      as `log-previous.txt`. Each line is handed over as it is said, so what was said before
+      a crash is on disk. The loader's log gets only loading, hooks going in and out, and
+      warnings; if the plugin's own log cannot be written, its lines go there instead
+- [x] Answers first (2026-12-03): `reads.txt` begins with a short block that answers the
+      watcher's questions outright, worked out from the list under it: in how many map
+      loadings the game held the map's path when the loading began, and whether that path is
+      one of the port's maps; and for the time before the first map, for each loading and
+      for the time after it, how many files were asked for, through which read, how many the
+      game did not get, how many were asked for off the main thread and how many are terrain
+- [x] `w1r-port logs` (2026-12-03) collects a sitting: it copies the plugin's files and picks
+      the plugin's lines and every error out of the loader's log (the last two runs of the
+      game by default) into `out\logs\<date and time, UTC>\`, with a `summary.txt` on top
+      that repeats the answers block and the plugin's warnings. It only reads the loader's
+      folders, and replaces the Windows user's name in folder paths by `<user>` in what it
+      copies. Tried on this computer without the plugin installed (it says so and writes
+      nothing) and on a made-up loader folder; not yet on a real sitting
+- [x] Checked by the tool: 20 tests, one of which reads `plugin.json` with the loader's own
+      strict reader, so a manifest the loader would refuse fails the tests. The shapes of
+      the three routines are the ones the loader publishes, and each was checked against the
+      game's program (build 1.0.2.2818): `SFileOpen` clears its four arguments itself, the
+      other two leave that to the caller. Packed as `w1r-port-0.2.0.zip`
+- [x] **The watcher's list read** for one stock map (2026-12-03, a single-player game of
+      25 minutes on `OrigMaps\Multi\war8.pud`, forest; 340 requests, none refused, no
+      warning; collected in `out\logs\2026-12-03_212229Z`). What it showed:
+      - **Whether the game holds the map's path depends on where the map comes from**
+        (corrected the same day from a second game, collected in
+        `out\logs\2026-12-03_220355Z`). For a map that ships inside the game
+        (`OrigMaps\Multi\war8.pud`) the loader's `SelectedMapPath` was empty when the map
+        began to load and at the start of the match, and the game asked for the `.pud`
+        through `SFileOpen` before the loading began. For a map that is a file in the game's
+        `Maps` folder (`...\Maps\...\Broken Woods.pud`) it was the other way round:
+        `SelectedMapPath` held the whole path when the loading began, and the `.pud` was not
+        asked for through `SFileOpen` at all. **The port's maps are files in the `Maps`
+        folder, so the frame as it is written should know them in time.** Not yet seen on
+        one of them
+      - Terrain, all through `SFileOpen` by short paths: `Art\bgs\Forest\nf_wall.bin`,
+        `nf_tree.bin`, `nf_rock.bin` before the loading begins; `forest.ppl`, `.vx4`, `.vr4`
+        while it runs, with `Art\hd\bgs\bgs_Forest.json`, `bgs_water_Forest.json`,
+        `bgs_Fow.json`, `Art\hd\classic\classic_forest.json` and `forest_mapColors.bin`;
+        `forest.cv4` after it. The one request through `TextureFileRead` was
+        `classic_forest.png`, by its full path and off the main thread
+      - **Not seen through either read:** the pictures of the HD sheets (`bgs_Forest.png`
+        and the like). Only their `.json` is asked for here, so the HD pictures come in by a
+        routine the watcher does not hook. Open: which
+      - The loader itself hands the game files the same way: 72 requests through `SFileOpen`
+        while the map loaded were for files under the loader's own `art` folder, by full
+        path (its extension units). The loader's hooks on the same three routines and ours
+        were in together for the whole match without an error
+      - Asked for before the map began to load: `rez\unitdata.dat`, `rez\upgrades.dat`,
+        `art\human.grp`, `rez\fileflt2.tbl` (whether again for a second map is not known:
+        one map was loaded). Unit pictures (`.grp`) and sounds are asked for
+        after the loading, and sounds go on being asked for during the match
+      - Still to do: the same on one of the port's maps, and with HD and classic graphics
+        told apart
+- [x] Installed (2026-12-03) with the loader's own tool, from the package file: the loader
+      took the package, lists the plugin as enabled with its two permissions, and the library
+      it put in place is byte for byte the one built here. The loader's core on this computer
+      is 2.15.3 since that day; the routines' shapes were checked against what 2.15.1 published
+- [x] **Loaded in the game** (2026-12-03, by Maxx444, loader core 2.15.3): the loader loaded
+      it, its switches were found on the options screen and turned on, the three hooks went
+      in without a restart and came out again when the switch was turned off, `log.txt` and
+      `log-previous.txt` were written, and `w1r-port logs` collected the sitting. On a stock
+      map it said "not a Warcraft I map; single player; would act: no". Not yet seen: one of
+      the port's maps. Its line for the game closing is not in its log, and the loader's log
+      has no closing line for that run either; nothing was lost, since the list is written
+      at each step
+- [x] **Noticed in that game by Maxx444: pathing and attack commands felt off.** Maxx444's
+      reading (2026-12-03): it was the pathing plugin's "Waypoint pathing (experimental)"
+      option, not the port's plugin. The loader's log fits: the pathing plugin put groups
+      into its "RangedBack" formation 230 times in that match, and formations belong to that
+      option alone (it is off by default); the match also played "with A* pathing (single
+      player: the setting)". The option was switched off after the match. The port's plugin
+      hooked only the two file reads and the map loading. A later game the same day
+      (`Broken Woods.pud`, single player) was played with the option off and "Watch File
+      Reads" on: the pathing plugin logged no formation in it, and Maxx444 found pathing
+      normal in it. So the port's watcher, with its three hooks in, did not cause it
+- [x] **The probe file read** (2026-12-05). Written since 2026-12-03: 22 of 22 tables read
+      in every match, about 120,000 bytes. Three were worked through (`war8.pud` and
+      `Broken Woods.pud` in single player, `Stonewood Valley.pud` in multiplayer) and
+      checked byte for byte against the game's own files. `docs/formats.md`, "The game's
+      tables at the start of a match", has it table by table. In short:
+      - The unit numbers (`UnitTypeMaxHp`, `UnitTypeFootprint`, `UnitTypeFlags`) are the
+        tables of `Rez\unitdata.dat`, and the upgrade numbers (`UpgradeTimes`,
+        `UpgradeGold`) those of `Rez\upgrades.dat`, **with a few changes on top that are
+        in neither file**: Skeleton 60 hit points for the file's 40, Gryphon Rider and
+        Dragon 2250 gold for 2500, and twelve upgrades cheaper or quicker. The same in all
+        three matches (a fourth change, to piercing damage, was found with 0.2.1, below)
+      - `AllowedUnits`, `AllowedSpells` and `AllowedUpgrades` are six blocks of sixteen
+        (one a player), in the order of a map's allowed section. Everything was allowed
+        in all three matches, so a forbidden bit has not been seen yet. This is the lead
+        for the upgrades that change a unit on the port's maps (Ranger, Berserker,
+        Paladin, Ogre-Mage)
+      - `CardTable` is 120 cards: the 110 unit types and ten more. The units' cards are in
+        the program's own data; 26 building cards are somewhere else at every run, so
+        something builds them while the game runs. The read (4096 bytes) holds the
+        buttons of seven cards only: to read every card the plugin has to follow each
+        card's own pointer
+      - `ProductionRequirements`, `ProductionChecks`, `UnitVoiceTable` and
+        `HudPortraitByType` hold routines, not numbers. Which unit types share one is
+        read; what each routine does is not
+      - `MapTileset` tells the terrain and `PlayerRaces` the sides (it matched the loader's
+        own line). `UnitIconTable` gives the card pictures: it confirms the ten picture
+        numbers `w1r-port icons` uses, all but Lothar's, which lies past the read
+- [ ] Not settled by the probe: which spell each number in `SpellManaCost` belongs to;
+      what `UpgradeLevels` holds (all zeros at a match's start); and whether a port map's
+      own unit numbers are the ones in these tables during its match (no port map has
+      been played with the plugin yet)
+- [x] The plugin read the three unit tables 512 bytes each, which ends inside the gold
+      column and before most of the others (range, armor, damage, missile), and the buttons
+      of seven cards only. **Made whole in 0.2.1** (built 2026-12-05): the unit data is read
+      from the hit points to its end, the upgrades and the card pictures whole, and every
+      different card is followed to its buttons. The building cards lie outside the game's
+      program, where the loader's read does not go, so the buttons are read with Windows'
+      own call (`ReadProcessMemory` on the game itself): it only reads, and says "not
+      readable" where a plain read would bring the game down. 24 tests. Packed as
+      `w1r-port-0.2.1.zip`
+- [x] 0.2.1 **installed** (2026-12-05) with the loader's tool, from the file ("updated
+      w1r-port 0.2.0 -> 0.2.1"): enabled, the installed library is the built one, and the
+      settings and the data folder of 0.2.0 were kept ("Watch File Reads" still on)
+- [x] 0.2.1 **run in a match** (2026-12-05, `Garden of war BNE.pud`, multiplayer; collected
+      in `out\logs\2026-12-05_091628Z`): 22 of 22 tables read, every one of the 64 different
+      cards followed to its buttons (38 in the game's program, 26 outside it), no warning.
+      The seven cards that were readable both ways came out the same both ways. What it
+      showed (`docs/formats.md`, the end of "The game's tables at the start of a match"):
+      - The unit data in memory is `unitdata.dat` table for table, each rounded up to
+        **eight** bytes (the note said four; corrected), with six numbers changed by the
+        game: Skeleton hit points, the gold of Gryphon Rider and Dragon, and, new, the
+        **piercing damage of the Archer, Axethrower, Ranger and Berserker: 7 for the
+        file's 6**
+      - Other parts loaded into the game write into the cards: the 26 building cards are
+        built by one of them, and the casters' spell buttons carry routines of another.
+        Which plugins these are is not found out. The port's plugin must add to a card as
+        it finds it, not write back an earlier copy
+- [ ] Still to see: a probe from one of the port's own maps (whether the map's own unit
+      numbers are in these tables during its match, and a hall "found")
+- [x] The two readings the frame made on trust (2026-12-03): `SelectedMapPath` is the path of
+      the map being played, as text, for a map that is a file in the `Maps` folder, and is
+      empty for a map that ships inside the game (see the watcher's list above); the first
+      byte of `NetworkedMatch` was 0 in three single-player matches, and the frame said
+      "multiplayer" in six networked ones (2026-12-04 and 2026-12-05), so it tells the two
+      apart
+- [ ] The frame's line on a hall standing on the map said "no hall is among them" at the
+      start of every match so far. Looked into on 2026-12-05: the question the plugin puts
+      to the loader is right (any owner; unit types 74 and 75), and the loader's own log
+      shows each of those matches beginning with one or two idle workers, so most likely
+      no hall stood yet. Proven only when a match that starts with a hall says "found":
+      a port map does, its halls are placed
+- [ ] For a map that ships inside the game the frame cannot name the map (it says "no map
+      path"). No harm to the port, whose maps are files; the `.pud` the game asks for
+      through `SFileOpen` would name it if that is ever wanted. Not planned
+- [ ] A list of its maps from the converter, in place of knowing them by file name
 
 ## 6. Missions
 
@@ -555,12 +859,12 @@ item 26. Briefings and the campaign order wait.
 - [x] Claude can drive the game itself for tests (2026-11-28). It needed the "run as
       administrator" compatibility setting taken off Battle.net, and clicks sent as press, short
       wait, release
-- [ ] Automated tests: 14 since 2026-11-29 (`cargo test`). Seven need no game: the frame
-      rows, the walking pace, and a map's unit data (numbers going in, the Human Catapult's
-      shot, a building's fields). The others read the installed game where there is one
-      (every level file reads with nothing left over, the goal bytes, the program's numbers)
-      and pass idle where there is none. Not covered: terrain, tilesets, the map writer as a
-      whole
+- [ ] Automated tests: 14 since 2026-11-29, 20 by 2026-11-30 (`cargo test`). Thirteen need no
+      game: the frame rows, the walking pace, a map's unit data (numbers going in, the Human
+      Catapult's shot, a building's fields), and the plugin's decisions. The others read the
+      installed game where there is one (every level file reads with nothing left over, the
+      goal bytes, the program's numbers) and pass idle where there is none. Not covered:
+      terrain, tilesets, the map writer as a whole
 - [x] The style warnings from the lint are cleared (by the tool, 2026-11-30): 19 warnings, and
       `cargo clippy --workspace --all-targets -- -D warnings` now passes. Checked that nothing
       the tool writes changed: the 187 maps, both unit packages and the card pictures (76
@@ -580,7 +884,8 @@ See "Open questions" in `docs/plan/warcraft-1-port-plan.md`.
 - ~~A Warcraft I balance switch (item 5)~~ decided 2026-11-30: un-parked, one module of the
   plugin ("Do it now", list F, item 27)
 - ~~When to talk to Beau about a total conversion entry (item 3)~~ done 2026-11-29: notes and
-  questions sent; his answer is awaited
+  questions sent. He answered on 2026-12-01, neither a yes nor a no; decided from it on
+  2026-12-02: the plugin hands the game the files in memory ("Do it now", list F, point 4)
 - Stacked buildings: spread them, drop the extras or leave them ("Do it now", item 15)
 - ~~The Keep and Castle step in our maps~~ decided 2026-11-29: take it away altogether
   (section 2)

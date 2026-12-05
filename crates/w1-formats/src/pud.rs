@@ -140,10 +140,20 @@ const W2_CATAPULT: u8 = 5;
 /// which is a map's `UDTA` section without its first word). For giving the Ballista the stone
 /// where there is no map to do it: an extension's rules take a `missile` number per unit.
 pub fn stock_catapult_shot(unit_data_file: &[u8]) -> Option<u8> {
+    stock_shot(unit_data_file, W2_CATAPULT)
+}
+
+/// Warcraft I's Spearman and the Warcraft II Archer. Warcraft I has one arrow, which its Archer
+/// and its Spearman both shoot; the Spearman's stand-in, the Troll Axethrower, throws an axe.
+pub const W1_SPEARMAN: u8 = 9;
+pub const W2_ARCHER: u8 = 8;
+
+/// What a stock unit shoots, read from the same file.
+pub fn stock_shot(unit_data_file: &[u8], unit: u8) -> Option<u8> {
     if unit_data_file.len() != UnitData::LEN - 2 {
         return None;
     }
-    unit_data_file.get(UD_MISSILE.0 - 2 + W2_CATAPULT as usize).copied()
+    unit_data_file.get(UD_MISSILE.0 - 2 + unit as usize).copied()
 }
 
 impl UnitData<'_> {

@@ -29,8 +29,11 @@ struct Card {
     w2_icon: usize,
 }
 
-/// The nine units built so far (`unitart::UNITS`). Numbers read from the two programs' tables.
+/// The units built so far (`unitart::UNITS`). Numbers read from the two programs' tables; the
+/// Raider's and the Spearman's were told from the pictures themselves (2026-12-05).
 const CARDS: &[Card] = &[
+    Card { name: "Raider", w1_portrait: 9, w2_icon: 9 },
+    Card { name: "Spearman", w1_portrait: 11, w2_icon: 5 },
     Card { name: "Footman", w1_portrait: 0, w2_icon: 2 },
     Card { name: "Grunt", w1_portrait: 1, w2_icon: 3 },
     Card { name: "Peasant", w1_portrait: 4, w2_icon: 0 },
